@@ -246,6 +246,8 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 
 /* image: one big still */
 .hero--image .m-img { max-height: 90vh; }
+.hero--band .m { margin: 0; }
+.hero--band .m-img { max-height: none; }
 
 /* ---------- next project ---------- */
 .next { position: relative; display: block; margin: clamp(40px, 8vh, 100px) 0 0; padding: clamp(50px, 10vh, 120px) 0; border-top: 1px solid var(--hair);

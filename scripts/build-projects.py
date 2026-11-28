@@ -37,7 +37,7 @@ LAYOUT = {
     ),
     "mirza": dict(
         accent="#DF769C",
-        hero=dict(type="image", src="mriza1.webp"),
+        hero=dict(type="image", src="mriza1.webp", band=True),
         # the film gets its own place below the brief: a vertical card that opens the player
         after={0: [("vvideo", "MAIhNe21YVg", "film-poster.jpg", "frame by frame")], 2: [("trio", "mirza1.webp", "mirza3.webp", "mirza4.webp")]},
         pulls=["Mirza nije samo influenser", "Note i self rimajnder"],
@@ -308,6 +308,9 @@ def hero_html(slug, h, meta):
                        f'<figcaption><span class="duo-a">{html.escape(a)}</span><span class="duo-b mono">{html.escape(b)}</span></figcaption></figure>'
                        for s, a, b in h["items"])
         return f'<section class="hero hero--duo" data-reveal><div class="duo">{figs}</div></section>'
+    if t == "image" and h.get("band"):  # a wide sliver like the in-story bands: pans as you scroll, opens full size
+        return (f'<section class="hero hero--image hero--band" data-reveal><figure class="m m--full"><div class="m-cell" data-frame data-tilt data-lb>'
+                f'<div class="m-img">{img(slug, h["src"], title, eager=True)}</div></div></figure></section>')
     if t == "image":
         return f'<section class="hero hero--image" data-reveal><div class="m-cell" data-frame data-tilt data-lb><div class="m-img">{img(slug, h["src"], title, eager=True)}</div></div></section>'
     return ""
@@ -369,7 +372,7 @@ def page(slug, meta, body, cfg, nxt, others):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=9">
+<link rel="stylesheet" href="../projekat.css?v=10">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
