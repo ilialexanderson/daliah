@@ -345,7 +345,7 @@ def page(slug, meta, body, cfg, nxt, others):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(meta.get("seo_title") or title)}: daliah</title>
+<title>{e(meta.get("seo_title") or title)} · daliah</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#150b17">
 <meta name="color-scheme" content="dark">

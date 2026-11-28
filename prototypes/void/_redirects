@@ -1,0 +1,7 @@
+# Old Webflow addresses had no trailing slash: send them on permanently (301), not with the default 307.
+/radovi /radovi/ 301
+/projekat/cupra /projekat/cupra/ 301
+/projekat/bash /projekat/bash/ 301
+/projekat/mirza /projekat/mirza/ 301
+/projekat/kodeks /projekat/kodeks/ 301
+/projekat/omg /projekat/omg/ 301

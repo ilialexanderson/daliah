@@ -2,12 +2,12 @@
 const I18N = {
   bs: {
     title: "svi <em>radovi</em>", foot: "imate projekat? <em>pričajmo</em>.", contact: "kontakt", other: "EN",
-    all: "sve", count: (n) => `${n} ${n === 1 ? "projekat" : "projekata"}`, doc: "radovi: daliah",
+    all: "sve", count: (n) => `${n} ${n === 1 ? "projekat" : "projekata"}`, doc: "radovi · daliah",
     tags: { integrisane: "integrisane", "foto-video": "foto-video", dizajn: "dizajn", social: "social", web: "web" },
   },
   en: {
     title: "all <em>work</em>", foot: "got a project? <em>let's talk</em>.", contact: "contact", other: "BS",
-    all: "all", count: (n) => `${n} ${n === 1 ? "project" : "projects"}`, doc: "work: daliah",
+    all: "all", count: (n) => `${n} ${n === 1 ? "project" : "projects"}`, doc: "work · daliah",
     tags: { integrisane: "integrated", "foto-video": "photo-video", dizajn: "design", social: "social", web: "web" },
   },
 };
