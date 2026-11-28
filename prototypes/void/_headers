@@ -9,3 +9,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
+
+# v2 stays reachable for previews but out of search results (the main site is www.daliah.ba)
+https://v2.daliah.ba/*
+  X-Robots-Tag: noindex

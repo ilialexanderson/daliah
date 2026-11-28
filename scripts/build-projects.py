@@ -16,7 +16,7 @@ import html, json, re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "content" / "projects"
 OUT = ROOT / "prototypes" / "void" / "projekat"
-SITE = "https://v2.daliah.ba"
+SITE = "https://www.daliah.ba"
 
 ORDER = ["cupra", "bash", "mirza", "kodeks", "omg"]  # the radovi order; the end link picks another project at random (this order without JS)
 
@@ -347,7 +347,6 @@ def page(slug, meta, body, cfg, nxt, others):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(meta.get("seo_title") or title)}: daliah</title>
 <meta name="description" content="{e(desc)}">
-<meta name="robots" content="noindex, nofollow"><!-- prototype on v2: switch to index,follow at launch -->
 <meta name="theme-color" content="#150b17">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/media/daliah-logo.svg" type="image/svg+xml">
