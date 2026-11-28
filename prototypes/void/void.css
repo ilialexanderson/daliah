@@ -7,7 +7,7 @@
   --hair-strong: rgba(214, 198, 222, 0.42);
   --gutter: clamp(16px, 2.2vw, 28px);
   --display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --accent: "Cormorant Garamond", Georgia, serif; /* highlight words only */
+  --accent: "DM Serif Display", Georgia, serif; /* highlight words only */
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --lilac: #c9a2cf; /* brand purple #642969 lifted for text on the dark void */
 }
@@ -218,8 +218,8 @@ main { position: relative; z-index: 5; }
 .tagline em {
   font-family: var(--accent);
   font-style: italic;
-  font-weight: 600;
-  font-size: 1.37em; /* Cormorant's x-height is 0.73 of Jakarta's: this makes the lowercase letters match */
+  font-weight: 400;
+  font-size: 1.08em; /* DM Serif's lowercase is a little smaller than Jakarta's: this makes them match */
   line-height: 0.7;
   letter-spacing: 0;
   color: var(--lilac);
@@ -285,7 +285,7 @@ body.no-motion .tile-meta { position: static; }
   margin: 0; max-width: 14em; font-family: var(--display); font-weight: 400; letter-spacing: -0.03em; line-height: 1.02;
   font-size: clamp(40px, 7.4vw, 124px); color: var(--ink-strong);
 }
-.contact-line em { font-family: var(--accent); font-style: italic; font-weight: 600; font-size: 1.37em; line-height: 0.8; letter-spacing: -0.01em; color: var(--lilac); }
+.contact-line em { font-family: var(--accent); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: 0.8; letter-spacing: -0.02em; color: var(--lilac); }
 .contact-main { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: clamp(4px, 2vw, 28px); }
 .contact-mail {
   display: inline-flex; align-items: baseline; gap: 0.35em; text-decoration: none; color: var(--ink-strong);

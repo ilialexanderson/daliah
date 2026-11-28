@@ -25,7 +25,7 @@ Cursor layer (grid only, off on touch): card tilt, camera parallax, a soft light
 cards and a displacement push in the post pass. Values in `CFG.cursor`.
 
 Look: purple void `#150b17`, fog tinted from `#642969`, lavender light, grain, no bloom.
-Type: Plus Jakarta Sans, with Cormorant Garamond italic for the highlight word ("mirišu"),
+Type: Plus Jakarta Sans, with DM Serif Display italic for the highlight word ("mirišu"),
 IBM Plex Mono for the chrome. Reduced motion or no WebGL2: static text and a plain grid.
 
 Review aid: `__hook.paused = true; __hook.step(frames)` in the console steps the animation.

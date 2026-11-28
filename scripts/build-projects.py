@@ -8,7 +8,7 @@ page is staged (hero type, where images sit, pull quotes, accent) comes from LAY
 Images are expected in prototypes/void/media/p/<slug>/ (copied from content/projects/<slug>/media/).
 
 Hero types: video, set, design, site, duo, image, none.
-Media blocks: full, inset, offset-l, offset-r, pair, trio, site.
+Media blocks: full, inset, offset-l, offset-r, pair, trio, site, vvideo (youtube id, poster, label: a vertical card that opens the film).
 This is the prototype's stand-in for the Astro build; the same config maps to frontmatter later.
 """
 import html, json, re, pathlib
@@ -37,8 +37,9 @@ LAYOUT = {
     ),
     "mirza": dict(
         accent="#DF769C",
-        hero=dict(type="video", youtube="MAIhNe21YVg", poster="mriza1.webp", label="frame by frame"),
-        after={2: [("trio", "mirza1.webp", "mirza3.webp", "mirza4.webp")]},
+        hero=dict(type="image", src="mriza1.webp"),
+        # the film gets its own place below the brief: a vertical card that opens the player
+        after={0: [("vvideo", "MAIhNe21YVg", "film-poster.jpg", "frame by frame")], 2: [("trio", "mirza1.webp", "mirza3.webp", "mirza4.webp")]},
         pulls=["Mirza nije samo influenser", "Note i self rimajnder"],
         drop=[r"^\[frame by frame"],
     ),
@@ -170,6 +171,13 @@ def img(slug, src, alt="", cls="", eager=False):
 
 def figure(slug, kind, srcs, title):
     alt = lambda i: f"{title}: {i + 1}"
+    if kind == "vvideo":
+        yt, poster, label = srcs
+        return (f'<figure class="m m--vvideo" data-reveal><button type="button" class="vv" data-yt-open="{yt}" aria-label="pogledaj film: {html.escape(label)}">'
+                f'<span class="vv-card" data-frame><span class="m-img">{img(slug, poster, label)}</span>'
+                f'<span class="vv-play" aria-hidden="true"><span class="hv-dot"></span></span></span>'
+                f'<span class="vv-meta"><span class="vv-k mono">film</span><span class="vv-t">{html.escape(label)}</span>'
+                f'<span class="vv-go mono"><span data-t="play">pogledaj film</span> →</span></span></button></figure>')
     if kind in ("pair", "trio"):
         cells = "".join(f'<div class="m-cell" data-frame data-tilt data-lb><div class="m-img">{img(slug, s, alt(i))}</div></div>' for i, s in enumerate(srcs))
         return f'<figure class="m m--{kind}" data-reveal>{cells}</figure>'
@@ -360,8 +368,8 @@ def page(slug, meta, body, cfg, nxt, others):
 <meta property="og:image" content="{SITE}/media/p/{slug}/{hero_src}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../fonts.css?v=7">
-<link rel="stylesheet" href="../projekat.css?v=7">
+<link rel="stylesheet" href="../../fonts.css?v=8">
+<link rel="stylesheet" href="../projekat.css?v=9">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -406,7 +414,7 @@ def page(slug, meta, body, cfg, nxt, others):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=5" data-slug="{slug}"></script>
+<script src="../projekat.js?v=6" data-slug="{slug}"></script>
 </body>
 </html>
 """

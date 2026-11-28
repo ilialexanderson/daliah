@@ -2,7 +2,7 @@
 :root {
   --void: #150b17; --ink: rgba(232, 222, 236, 0.9); --ink-strong: #f6eff8; --ink-dim: rgba(214, 198, 222, 0.56);
   --hair: rgba(214, 198, 222, 0.18); --hair-strong: rgba(214, 198, 222, 0.42); --lilac: #c9a2cf;
-  --display: "Plus Jakarta Sans", system-ui, sans-serif; --accent: "Cormorant Garamond", Georgia, serif;
+  --display: "Plus Jakarta Sans", system-ui, sans-serif; --accent: "DM Serif Display", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace; --gutter: clamp(18px, 3.2vw, 44px);
 }
 * { box-sizing: border-box; }
@@ -36,7 +36,7 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .head { padding: clamp(120px, 20vh, 220px) 0 clamp(26px, 5vh, 54px); }
 .eyebrow { margin: 0 0 18px; color: var(--ink-dim); }
 .title { margin: 0; font-weight: 400; letter-spacing: -0.035em; line-height: 0.95; font-size: clamp(54px, 10.5vw, 176px); color: var(--ink-strong); }
-.title em { font-family: var(--accent); font-style: italic; font-weight: 600; font-size: 1.37em; line-height: 0.7; letter-spacing: -0.01em; color: var(--lilac); }
+.title em { font-family: var(--accent); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: 0.7; letter-spacing: -0.02em; color: var(--lilac); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(28px, 6vh, 56px); }
 .chip { appearance: none; cursor: pointer; font: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
@@ -72,7 +72,7 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 
 .foot { max-width: 1680px; margin: clamp(80px, 16vh, 180px) auto 0; padding: 0 var(--gutter) 9vh; }
 .foot-line { margin: 0 0 28px; font-size: clamp(32px, 5vw, 80px); letter-spacing: -0.03em; line-height: 1.02; color: var(--ink-strong); }
-.foot-line em { font-family: var(--accent); font-style: italic; font-weight: 600; font-size: 1.37em; line-height: .8; color: var(--lilac); letter-spacing: -0.01em; }
+.foot-line em { font-family: var(--accent); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: .8; color: var(--lilac); letter-spacing: -0.02em; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 12px 30px; padding-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) { .tile, .thumb img, .thumb::after, .thumb::before { transition: none; } }

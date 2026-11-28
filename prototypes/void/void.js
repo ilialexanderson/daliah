@@ -313,7 +313,7 @@ function loadImage(src) {
 }
 async function buildAtlas() {
   const { cols, rows, cw, ch } = ATLAS;
-  try { await Promise.all([document.fonts.load('400 40px "Plus Jakarta Sans"'), document.fonts.load('italic 600 40px "Cormorant Garamond"')]); } catch {}
+  try { await Promise.all([document.fonts.load('400 40px "Plus Jakarta Sans"'), document.fonts.load('italic 400 40px "DM Serif Display"')]); } catch {}
   const cv = document.createElement("canvas");
   cv.width = cols * cw; cv.height = rows * ch;
   const g = cv.getContext("2d");
@@ -329,12 +329,12 @@ async function buildAtlas() {
       if (c.ar > 2.5) { // slim band: "svi radovi →" on one line
         g.fillStyle = "#f6eff8"; g.font = `400 ${Math.round(h0 * 0.34)}px "Plus Jakarta Sans", sans-serif`; g.fillText(T.all[0], x + w0 * 0.05, y + h0 * 0.62);
         const w1 = g.measureText(T.all[0] + " ").width;
-        g.fillStyle = "#c9a2cf"; g.font = `italic 600 ${Math.round(h0 * 0.46)}px "Cormorant Garamond", serif`; g.fillText(T.all[1], x + w0 * 0.05 + w1, y + h0 * 0.62);
+        g.fillStyle = "#c9a2cf"; g.font = `italic 400 ${Math.round(h0 * 0.37)}px "DM Serif Display", serif`; g.fillText(T.all[1], x + w0 * 0.05 + w1, y + h0 * 0.62);
         g.fillStyle = "#f6eff8"; g.font = `400 ${Math.round(h0 * 0.34)}px "Plus Jakarta Sans", sans-serif`; g.textAlign = "right"; g.fillText("→", x + w0 * 0.95, y + h0 * 0.62); g.textAlign = "left";
         return;
       }
       g.fillStyle = "#f6eff8"; g.font = `400 ${Math.round(h0 * 0.2)}px "Plus Jakarta Sans", sans-serif`; g.fillText(T.all[0], x + w0 * 0.08, y + h0 * 0.46);
-      g.fillStyle = "#c9a2cf"; g.font = `italic 600 ${Math.round(h0 * 0.27)}px "Cormorant Garamond", serif`; g.fillText(T.all[1], x + w0 * 0.08, y + h0 * 0.76);
+      g.fillStyle = "#c9a2cf"; g.font = `italic 400 ${Math.round(h0 * 0.22)}px "DM Serif Display", serif`; g.fillText(T.all[1], x + w0 * 0.08, y + h0 * 0.76);
       g.fillStyle = "#f6eff8"; g.font = `400 ${Math.round(h0 * 0.2)}px "Plus Jakarta Sans", sans-serif`; g.textAlign = "right"; g.fillText("→", x + w0 * 0.92, y + h0 * 0.76); g.textAlign = "left";
       return;
     }

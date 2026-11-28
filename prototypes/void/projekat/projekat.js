@@ -242,6 +242,28 @@
   requestAnimationFrame(frame);
   addEventListener("resize", sizeFrames);
 
+  // ---- film card: opens the film in a large player over the page; the player loads only on click ----
+  const films = $$("[data-yt-open]");
+  if (films.length) {
+    const vl = document.createElement("div");
+    vl.className = "vl"; vl.setAttribute("role", "dialog"); vl.setAttribute("aria-modal", "true");
+    vl.innerHTML = `<div class="vl-box"></div><button class="vl-x mono" type="button">${T.close} ✕</button>`;
+    document.body.appendChild(vl);
+    const box = vl.querySelector(".vl-box");
+    let opener = null;
+    const close = () => { vl.classList.remove("open"); box.innerHTML = ""; document.documentElement.style.overflow = ""; opener?.focus?.(); };
+    films.forEach((b) => b.addEventListener("click", () => {
+      opener = b;
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.ytOpen}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.title = b.getAttribute("aria-label") || document.title;
+      box.appendChild(f); vl.classList.add("open"); document.documentElement.style.overflow = "hidden"; vl.querySelector(".vl-x").focus();
+    }));
+    vl.querySelector(".vl-x").onclick = close;
+    vl.addEventListener("click", (e) => { if (e.target === vl) close(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && vl.classList.contains("open")) close(); });
+  }
+
   // ---- lightbox for every image marked data-lb ----
   const lbItems = $$("[data-lb]");
   if (lbItems.length) {

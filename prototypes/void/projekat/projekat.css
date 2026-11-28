@@ -3,7 +3,7 @@
 :root {
   --void: #150b17; --ink: rgba(232, 222, 236, 0.9); --ink-strong: #f6eff8; --ink-dim: rgba(214, 198, 222, 0.56);
   --hair: rgba(214, 198, 222, 0.18); --hair-strong: rgba(214, 198, 222, 0.42); --lilac: #c9a2cf; --accent: var(--lilac);
-  --display: "Plus Jakarta Sans", system-ui, sans-serif; --serif: "Cormorant Garamond", Georgia, serif;
+  --display: "Plus Jakarta Sans", system-ui, sans-serif; --serif: "DM Serif Display", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace; --gutter: clamp(18px, 3.2vw, 44px);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -106,7 +106,7 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .list--big { border: 0; }
 /* variations on one phrase: the phrase in the display face, only the changing word in italic */
 .list--big li { border: 0; padding: .06em 0; font-family: var(--display); font-weight: 400; letter-spacing: -0.035em; font-size: clamp(28px, 3.2vw, 54px); line-height: 1.15; color: var(--ink-strong); }
-.list--big li em, .pull--phrase em { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.3em; line-height: .8; letter-spacing: -0.01em; color: var(--accent); }
+.list--big li em, .pull--phrase em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.05em; line-height: .8; letter-spacing: -0.02em; color: var(--accent); }
 .pull.pull--phrase { font-family: var(--display); font-style: normal; font-weight: 400; letter-spacing: -0.035em; color: var(--ink-strong); }
 .pull.pull--phrase em { font-size: 1.3em; }
 .list--big li::before { content: none; }
@@ -158,6 +158,33 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
   color: var(--ink-strong); cursor: none; transform: translate3d(var(--px, 50%), var(--py, 50%), 0) translate(-50%, -50%);
   transition: background .3s, border-color .3s, scale .3s var(--ease); }
 .hv-dot { width: 0; height: 0; border-left: 10px solid var(--accent); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+
+/* film card: a vertical poster in the text column with a play button; opens the player (.vl) */
+.m--vvideo { grid-column: 5 / span 7; }
+.vv { appearance: none; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  display: flex; align-items: flex-end; gap: clamp(20px, 3vw, 44px); }
+.vv-card { position: relative; display: block; flex: none; width: clamp(200px, 21vw, 320px); aspect-ratio: 9 / 16; }
+.vv-card .m-img { display: block; height: 100%; overflow: hidden; }
+.vv-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), filter .6s; filter: saturate(.9) brightness(.82); }
+.vv:hover .vv-card img { transform: scale(1.04); filter: none; }
+.vv-play { position: absolute; z-index: 2; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(246, 239, 248, .55); background: rgba(21, 11, 23, .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .3s, border-color .3s, scale .4s var(--ease); }
+.vv-play .hv-dot { margin-left: 4px; border-left-width: 15px; border-top-width: 9px; border-bottom-width: 9px; }
+.vv:hover .vv-play { scale: 1.1; border-color: var(--accent); background: rgba(21, 11, 23, .55); }
+.vv:active .vv-play { scale: .94; }
+.vv-meta { display: grid; gap: 10px; padding-bottom: 6px; }
+.vv-k { color: var(--accent); }
+.vv-t { font-size: clamp(28px, 3vw, 46px); letter-spacing: -0.035em; line-height: 1; color: var(--ink-strong); }
+.vv-go { color: var(--ink-dim); transition: color .3s; }
+.vv:hover .vv-go { color: var(--ink-strong); }
+.vv:focus-visible { outline: none; }
+.vv:focus-visible .vv-card { outline: 1px solid var(--accent); outline-offset: 6px; }
+.vl { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(12, 6, 14, .94); opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+.vl.open { opacity: 1; pointer-events: auto; }
+.vl-box { width: min(92vw, calc(86vh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; } /* the film is a vertical Short */
+.vl-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+.vl-x { appearance: none; position: absolute; top: 10px; right: 10px; padding: 18px; background: none; border: 0; color: var(--ink-strong); cursor: pointer; font: inherit; }
 .hv:hover .hv-play { background: rgba(21, 11, 23, .55); border-color: var(--accent); }
 .hv:active .hv-play { scale: .94; }
 .hv-label { position: absolute; z-index: 2; left: clamp(16px, 2.4vw, 36px); bottom: clamp(16px, 2.4vw, 32px); color: var(--ink-strong); }
@@ -236,7 +263,7 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 /* ---------- footer ---------- */
 .foot { max-width: 1680px; margin: 0 auto; padding: clamp(80px, 16vh, 180px) var(--gutter) 9vh; }
 .foot-line { margin: 0 0 28px; font-size: clamp(32px, 5vw, 80px); letter-spacing: -0.03em; line-height: 1.02; color: var(--ink-strong); }
-.foot-line em { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.37em; line-height: .8; color: var(--accent); letter-spacing: -0.01em; }
+.foot-line em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: .8; color: var(--accent); letter-spacing: -0.02em; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 12px 30px; padding-top: 18px; }
 
 /* ---------- lightbox ---------- */
@@ -256,6 +283,9 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
   .ch-title { grid-column: 1 / -1; position: static; }
   .ch-body { grid-column: 1 / -1; }
   .m--inset, .m--offset-r, .m--offset-l, .m--trio { grid-column: 1 / -1; }
+  .m--vvideo { grid-column: 1 / -1; }
+  .vv { gap: 18px; }
+  .vv-card { width: 52vw; }
   .m--full .m-img img { aspect-ratio: 16 / 10; }
   .m--pair .m-cell:nth-child(2) { margin-top: 40px; }
   .m--trio { grid-template-columns: repeat(3, 72vw); overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(var(--gutter) * -1); padding-right: var(--gutter); }
