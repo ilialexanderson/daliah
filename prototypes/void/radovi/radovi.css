@@ -40,7 +40,7 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(28px, 6vh, 56px); }
 .chip { appearance: none; cursor: pointer; font: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-dim); background: none; border: 1px solid var(--hair); border-radius: 999px; padding: 9px 16px; transition: color .25s, border-color .25s, background .25s; }
+  color: var(--ink-dim); background: none; border: 1px solid var(--hair); border-radius: 0; padding: 9px 16px; transition: color .25s, border-color .25s, background .25s; }
 .chip:hover, .chip:focus-visible { color: var(--ink-strong); border-color: var(--hair-strong); }
 .chip[aria-pressed="true"] { color: var(--void); background: var(--lilac); border-color: var(--lilac); }
 .chip sup { font-size: 9px; margin-left: 5px; opacity: .7; vertical-align: 0.35em; }

@@ -49,14 +49,21 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 /* ---------- intro ---------- */
 .intro { padding: clamp(120px, 20vh, 230px) 0 clamp(40px, 7vh, 90px); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
 .intro > * { grid-column: 1 / -1; }
-.eyebrow { margin: 0 0 26px; color: var(--accent); }
+.eyebrow-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; margin: 0 0 26px; }
+.eyebrow { margin: 0; color: var(--accent); }
+.back-all { color: var(--ink-dim); text-decoration: none; transition: color .3s; }
+.back-all span:first-child { display: inline-block; transition: transform .35s var(--ease); }
+.back-all:hover, .back-all:focus-visible { color: var(--ink-strong); }
+.back-all:hover span:first-child, .back-all:focus-visible span:first-child { transform: translateX(-5px); }
 .p-title { margin: 0; max-width: 15ch; font-weight: 400; letter-spacing: -0.04em; line-height: .98; font-size: clamp(42px, 7.4vw, 132px); color: var(--ink-strong); text-wrap: balance; }
 .p-tagline { grid-column: 1 / span 7; max-width: 34ch; margin: clamp(22px, 4vh, 44px) 0 0; font-family: var(--serif); font-style: italic; font-weight: 500;
   font-size: clamp(22px, 2.3vw, 38px); line-height: 1.18; color: var(--ink); text-wrap: pretty; }
-.facts { grid-column: 1 / -1; margin: clamp(40px, 8vh, 90px) 0 0; display: flex; flex-wrap: wrap; gap: 18px clamp(28px, 5vw, 80px); }
+.facts { grid-column: 1 / -1; margin: clamp(40px, 8vh, 90px) 0 0; display: flex; flex-wrap: wrap; gap: 30px clamp(40px, 6vw, 100px); }
 .facts div { min-width: 0; }
-.facts dt { color: var(--ink-dim); margin-bottom: 8px; }
-.facts dd { margin: 0; color: var(--ink-strong); display: flex; flex-wrap: wrap; gap: 4px 14px; letter-spacing: .08em; }
+.facts dt { color: var(--ink-dim); margin-bottom: 12px; }
+.facts dd { margin: 0; color: var(--ink-strong); display: flex; flex-wrap: nowrap; align-items: center; letter-spacing: .08em; }
+/* services: a small dot between them */
+.facts dd [data-tag] + [data-tag]::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 0 clamp(16px, 1.8vw, 26px); vertical-align: middle; position: relative; top: -1px; }
 
 /* split text: words rise like the hook's tagline */
 [data-split] .w { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(8px);
@@ -131,10 +138,16 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 /* full: a wide band across the page; the photo pans inside it as you scroll, a click opens it whole */
 .m--full { grid-column: 1 / -1; }
 .m--full .m-img img { aspect-ratio: 3 / 1; max-height: 44vh; object-position: 50% var(--oy, 50%); }
-.m-open { position: absolute; z-index: 3; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
-  background: rgba(21, 11, 23, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(246, 239, 248, .28);
-  color: var(--ink-strong); opacity: .75; transition: opacity .3s, border-color .3s; pointer-events: none; }
-.m--full .m-cell:hover .m-open { opacity: 1; border-color: var(--accent); }
+/* the magnifier: over an image that opens full size, a mouse cursor becomes a square magnifier that follows the pointer */
+.zoom-cur { position: fixed; left: 0; top: 0; z-index: 90; width: 48px; height: 48px; display: grid; place-items: center; pointer-events: none; will-change: transform;
+  background: rgba(21, 11, 23, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--accent); color: var(--ink-strong);
+  opacity: 0; scale: .5; transition: opacity .25s ease, scale .45s var(--ease); }
+.zoom-cur.on { opacity: 1; scale: 1; }
+.zoom-cur.on.press { scale: .88; }
+@media (hover: hover) and (pointer: fine) { [data-lb] { cursor: none; } }
+/* touch screens have no cursor: a faint square magnifier sits in the image's corner instead */
+.zoom-ic { position: absolute; z-index: 4; right: 12px; bottom: 12px; width: 38px; height: 38px; display: grid; place-items: center; pointer-events: none; opacity: .7;
+  background: rgba(21, 11, 23, .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(246, 239, 248, .5); color: var(--ink-strong); }
 .m--inset { grid-column: 5 / 12; }
 .m--offset-r { grid-column: 5 / -1; width: min(100%, 940px); justify-self: start; }   /* starts on the text column's left edge */
 .m--offset-l { grid-column: 1 / 12; width: min(100%, 940px); justify-self: end; }     /* ends on the text column's right edge */
@@ -153,7 +166,7 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .hv { position: relative; aspect-ratio: 16 / 9; max-height: 88vh; width: 100%; cursor: none; }
 .hv .m-img { height: 100%; }
 .hv iframe, .hv video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 3; background: #000; }
-.hv-play { position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 16px 22px 16px 18px; border-radius: 999px;
+.hv-play { position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 16px 22px 16px 18px; border-radius: 0;
   border: 1px solid rgba(246, 239, 248, .5); background: rgba(21, 11, 23, .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   color: var(--ink-strong); cursor: none; transform: translate3d(var(--px, 50%), var(--py, 50%), 0) translate(-50%, -50%);
   transition: background .3s, border-color .3s, scale .3s var(--ease); }
@@ -282,6 +295,11 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 /* ---------- narrow screens ---------- */
 @media (max-width: 860px) {
   .p-tagline { grid-column: 1 / -1; }
+  /* narrow: the services stack into a vertical list, one dot per line */
+  .facts { gap: 28px 40px; }
+  .facts div:has([data-tag]) { flex-basis: 100%; }
+  .facts dd:has([data-tag]) { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .facts dd [data-tag]::before, .facts dd [data-tag] + [data-tag]::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 0 14px 0 0; vertical-align: middle; position: relative; top: -1px; }
   .ch-title { grid-column: 1 / -1; position: static; }
   .ch-body { grid-column: 1 / -1; }
   .m--inset, .m--offset-r, .m--offset-l, .m--trio { grid-column: 1 / -1; }

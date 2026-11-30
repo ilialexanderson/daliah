@@ -19,7 +19,7 @@
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"daliah","url":"https://www.daliah.ba/","telephone":"+38761919909","address":{"@type":"PostalAddress","addressLocality":"Sarajevo","addressCountry":"BA"},"sameAs":["https://www.instagram.com/daliah.agency/","https://www.linkedin.com/company/100072371/"]}</script>
 <link rel="stylesheet" href="fonts.css?v=8">
-<link rel="stylesheet" href="void.css?v=28">
+<link rel="stylesheet" href="void.css?v=32">
 </head>
 <body class="is-loading">
 <noscript><style>#loader{display:none}</style><p style="position:relative;z-index:9;padding:24px;color:#ccc;font:14px sans-serif">daliah, kreativna agencija iz Sarajeva. <a href="radovi/" style="color:#fff">radovi</a> · <a href="mailto:hello@daliah.ba" style="color:#fff">hello@daliah.ba</a></p></noscript>
@@ -73,19 +73,33 @@
   <!-- Grid links: positioned over the 3D cards once they settle; a plain grid without WebGL -->
   <nav class="grid-ui" id="grid-ui" aria-label="radovi"></nav>
 
-  <!-- Kontakt: one big line, email and phone underneath, social as small links. No form. -->
+  <!-- Kontakt: one big line; email and phone on the left, a placeholder form on the right; social as small links. -->
   <section class="contact" id="kontakt" aria-labelledby="contact-line">
     <div class="contact-glow" aria-hidden="true"></div>
     <p class="contact-eyebrow mono" id="contact-eyebrow">kontakt</p>
     <h2 class="contact-line" id="contact-line">pričajmo o nečemu što <em>miriše</em>.</h2>
-    <div class="contact-main">
-      <a class="contact-mail" href="mailto:hello@daliah.ba" data-copy="hello@daliah.ba">
-        <span class="contact-mail-text">hello@daliah.ba</span>
-        <span class="contact-mail-arrow" aria-hidden="true">↗</span>
-      </a>
-      <button type="button" class="contact-copy mono" id="copy-mail" aria-live="polite">kopiraj</button>
+    <div class="contact-body">
+      <div class="contact-direct">
+        <div class="contact-main">
+          <a class="contact-mail" href="mailto:hello@daliah.ba" data-copy="hello@daliah.ba">
+            <span class="contact-mail-text">hello@daliah.ba</span>
+            <span class="contact-mail-arrow" aria-hidden="true">↗</span>
+          </a>
+          <button type="button" class="contact-copy mono" id="copy-mail" aria-live="polite">kopiraj</button>
+        </div>
+        <a class="contact-phone" href="tel:+38761919909">+387 61 919 909</a>
+      </div>
+      <!-- placeholder: sends nothing yet (see the submit handler in void.js) -->
+      <form class="contact-form" id="contact-form" aria-labelledby="contact-eyebrow">
+        <label class="field"><span class="field-l mono" id="form-l-name">ime</span><input type="text" name="name" autocomplete="name" required></label>
+        <label class="field"><span class="field-l mono" id="form-l-mail">email</span><input type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span class="field-l mono" id="form-l-msg">poruka</span><textarea name="message" rows="4" required></textarea></label>
+        <div class="form-row">
+          <button type="submit" class="form-send mono" id="form-send">pošalji <span aria-hidden="true">→</span></button>
+          <p class="form-note mono" id="form-note" aria-live="polite"></p>
+        </div>
+      </form>
     </div>
-    <a class="contact-phone" href="tel:+38761919909">+387 61 919 909</a>
     <div class="contact-foot mono">
       <a class="link" href="https://www.instagram.com/daliah.agency/" rel="noopener">instagram ↗</a>
       <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
@@ -94,6 +108,6 @@
   </section>
 </main>
 
-<script type="module" src="void.js?v=35"></script>
+<script type="module" src="void.js?v=40"></script>
 </body>
 </html>

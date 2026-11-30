@@ -28,7 +28,7 @@ Neki izazovi su previše dobri da bismo ih odbili. KODEKS je jedan od njih.
 
 ## Brief
 
-Kad smo otvorili KODEKS kejs i napravili početnu analizu – znali smo da ulazimo u nešto ozbiljno (spooky muzika u pozadini ).
+Kad smo otvorili KODEKS kejs i napravili početnu analizu – znali smo da ulazimo u nešto ozbiljno (spooky muzika u pozadini).
 
 Ok. Već imamo izazov: IT kompanija koja ne priča s krajnjim korisnikom, ali ipak treba glas koji će je predstaviti.
 

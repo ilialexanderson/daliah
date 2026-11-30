@@ -27,6 +27,7 @@ LAYOUT = {
         hero=dict(type="duo", items=[("cupra2-vrbas.webp", "Banjaluka", "Vrbas"), ("cupra3-neretva.webp", "Mostar", "Neretva")]),
         after={1: [("full", "cupra1-hero.webp")], 3: [("offset-r", "cupra4-grad-pokret.webp")]},
         pulls=["voda nije bila pozadina.", "kad ih gledaš zajedno"],
+        en=dict(pulls=["water wasn't a backdrop.", "watch them together"]),
     ),
     "bash": dict(
         accent="#E0714E",
@@ -41,6 +42,7 @@ LAYOUT = {
         # the film gets its own place below the brief: a vertical card that opens the player
         after={0: [("vvideo", "MAIhNe21YVg", "film-poster.jpg", "frame by frame")], 2: [("trio", "mirza1.webp", "mirza3.webp", "mirza4.webp")]},
         pulls=["Mirza nije samo influenser", "Note i self rimajnder"],
+        en=dict(pulls=["Mirza isn't just an influencer", "Note to self"]),
         drop=[r"^\[frame by frame"],
     ),
     "kodeks": dict(
@@ -48,12 +50,14 @@ LAYOUT = {
         hero=dict(type="design", items=["kdk_ig_2.jpg", "kdk_ig_1.jpg", "kdk_ig_3.jpg"]),
         after={3: [("full", "kodeks1.webp")]},
         pulls=["I da, dizajnirali i isprintali"],
+        en=dict(pulls=["And yes, we designed and printed"]),
     ),
     "omg": dict(
         accent="#C9B95F",
         hero=dict(type="site", url="https://omg.care/", label="omg.care", desktop="site-desktop.jpg", mobile="site-mobile.jpg"),
         after={1: [("full", "omg1-hero-spray.webp")], 3: [("pair", "omg2-range-three.webp", "omg3-ritual-leg.webp")], 4: [("offset-l", "omg4-koverte.webp")]},
         pulls=["nismo dobili brief.", "kad recenzija ne zvuči"],
+        en=dict(pulls=["we didn't get a brief.", "when a review doesn't sound"]),
     ),
 }
 
@@ -142,6 +146,7 @@ def para_html(lines):
 STAT_RX = [
     (re.compile(r"^(\d[\d.,]*\+?%?)\s+(.+)$"), lambda m: (m.group(1), m.group(2))),
     (re.compile(r"^(.+?)\s+za\s+(\d[\d.,]*%)$"), lambda m: ("+" + m.group(2), m.group(1))),
+    (re.compile(r"^(.+?)\s+up\s+(\d[\d.,]*%)$"), lambda m: ("+" + m.group(2), m.group(1))),  # the English copy: "Reel reach up 65%"
     (re.compile(r"^(.+?)\s+(\d[\d.,]*/\d+)$"), lambda m: (m.group(2), m.group(1))),
     (re.compile(r"^(\S+)\s+(\d[\d.,]*\+?)\s+(.+)$"), lambda m: (m.group(2), f"{m.group(1)} {m.group(3)}")),
 ]
@@ -316,7 +321,8 @@ def hero_html(slug, h, meta):
     return ""
 
 
-def page(slug, meta, body, cfg, nxt, others):
+def story_parts(slug, body, cfg, meta):
+    """The chapters of one language, with the media blocks between them."""
     chunks = re.split(r"^## (.+)$", body, flags=re.M)
     chapters = [(chunks[i].strip(), chunks[i + 1]) for i in range(1, len(chunks), 2)]
     parts = []
@@ -324,6 +330,20 @@ def page(slug, meta, body, cfg, nxt, others):
         parts.append(chapter_html(slug, idx, t, md, cfg, meta))
         for blk in cfg.get("after", {}).get(idx, []):
             parts.append(figure(slug, blk[0], list(blk[1:]), meta["title"]))
+    return parts
+
+
+def page(slug, meta, body, cfg, nxt, others, en=None):
+    parts = story_parts(slug, body, cfg, meta)
+    # the English copy of the story rides along in a <template>; projekat.js swaps it in when the language is EN
+    en_tpl = ""
+    if en:
+        meta_en, body_en = en
+        cfg_en = {**cfg, **cfg.get("en", {})}
+        story_en = "".join(story_parts(slug, body_en, cfg_en, meta_en))
+        q = html.escape
+        en_tpl = (f'<template id="en-content" data-title="{q(meta_en["title"])}" data-tagline="{q(meta_en.get("tagline", ""))}" '
+                  f'data-seo="{q(meta_en.get("seo_title") or meta_en["title"])}" data-desc="{q(meta_en.get("seo_description") or meta_en.get("tagline", ""))}">{story_en}</template>')
     words = len(re.findall(r"\w+", body))
     minutes = max(1, round(words / 200))
     tags = meta.get("tags", [])
@@ -372,7 +392,7 @@ def page(slug, meta, body, cfg, nxt, others):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=10">
+<link rel="stylesheet" href="../projekat.css?v=13">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -388,7 +408,8 @@ def page(slug, meta, body, cfg, nxt, others):
 
 <main>
   <header class="intro">
-    <p class="eyebrow mono">{e(brand or client or "daliah")}<span aria-hidden="true"> · </span>{e(year)}</p>
+    <div class="eyebrow-row"><p class="eyebrow mono">{e(brand or client or "daliah")}<span aria-hidden="true"> · </span>{e(year)}</p>
+      <a class="back-all mono" href="../../radovi/"><span aria-hidden="true">←</span> <span data-t="backall">nazad na sve radove</span></a></div>
     <h1 class="p-title" data-split>{e(title)}</h1>
     <p class="p-tagline" data-split>{e(meta.get("tagline", ""))}</p>
     <dl class="facts mono">{"".join(facts)}</dl>
@@ -399,6 +420,7 @@ def page(slug, meta, body, cfg, nxt, others):
   <article class="story">
     {"".join(parts)}
   </article>
+  {en_tpl}
 
   <a class="next" href="../{nmeta["slug"]}/" style="--accent:{ncfg["accent"]}" data-others='{e(json.dumps(others, ensure_ascii=False))}'>
     <span class="next-k mono" data-t="next">još jedan projekat</span>
@@ -417,7 +439,7 @@ def page(slug, meta, body, cfg, nxt, others):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=6" data-slug="{slug}"></script>
+<script src="../projekat.js?v=12" data-slug="{slug}"></script>
 </body>
 </html>
 """
@@ -426,20 +448,28 @@ def page(slug, meta, body, cfg, nxt, others):
 WORDMARK = (ROOT / "prototypes" / "void" / "radovi" / "index.html").read_text().split('<a class="brand" href="../" aria-label="daliah">')[1].split("</a>")[0]
 
 
+def read_md(path):
+    meta, body = frontmatter(path.read_text())
+    body = re.sub(r"^# .+\n+(.+\n)?", "", body.lstrip(), count=1)  # H1 + tagline repeat the frontmatter
+    return meta, body
+
+
 def main():
-    metas = {}
+    metas, ens = {}, {}
     for slug in ORDER:
-        meta, body = frontmatter((SRC / slug / "index.md").read_text())
-        body = re.sub(r"^# .+\n+(.+\n)?", "", body.lstrip(), count=1)  # H1 + tagline repeat the frontmatter
-        metas[slug] = (meta, body)
+        metas[slug] = read_md(SRC / slug / "index.md")
+        en_path = SRC / slug / "index.en.md"  # the English copy: same chapters in the same order
+        if en_path.exists():
+            ens[slug] = read_md(en_path)
     for i, slug in enumerate(ORDER):
         meta, body = metas[slug]
         nslug = ORDER[(i + 1) % len(ORDER)]
         d = OUT / slug
         d.mkdir(parents=True, exist_ok=True)
         others = [{"slug": o, "title": metas[o][0].get("grid_title") or metas[o][0]["title"], "accent": LAYOUT[o]["accent"],
-                   "img": pathlib.Path(metas[o][0].get("hero", "")).name} for o in ORDER if o != slug]
-        (d / "index.html").write_text(page(slug, meta, body, LAYOUT[slug], (metas[nslug][0], LAYOUT[nslug]), others))
+                   "img": pathlib.Path(metas[o][0].get("hero", "")).name,
+                   "title_en": (ens[o][0].get("grid_title") or ens[o][0]["title"]) if o in ens else ""} for o in ORDER if o != slug]
+        (d / "index.html").write_text(page(slug, meta, body, LAYOUT[slug], (metas[nslug][0], LAYOUT[nslug]), others, ens.get(slug)))
         print("wrote", d.relative_to(ROOT) / "index.html")
 
 

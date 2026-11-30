@@ -15,9 +15,10 @@ const CFG = {
   camera: { z: 8, dolly: 3, mouse: 0.55, damp: 0.045 },
   focus: { from: 17, to: 7.2 },
   scrollDamp: 0.085,
-  // speed limit for the hook's playhead (hook fractions per second, going forward): a fast flick
-  // can't skip the moments, the animation plays them through and then catches up with the scroll
-  pace: { title: 0.05, text: 0.16, burst: 0.06, rest: 0.25 },
+  // the two explosions are locked animations: scroll into one and the page freezes while it plays through
+  // at this pace (hook fractions per second). Everywhere else (the text writing out, the grid) the
+  // playhead simply follows the scroll, both ways.
+  pace: { title: 0.05, burst: 0.06 },
   grain: 0.075,
   // timeline, as fractions of the hook scroll (5 screens)
   title: { out: 0.075 },
@@ -52,7 +53,9 @@ const I18N = {
       "contact-eyebrow": "kontakt",
       "contact-line": "pričajmo o nečemu što <em>miriše</em>.",
       "copy-mail": "kopiraj",
+      "form-l-name": "ime", "form-l-mail": "email", "form-l-msg": "poruka", "form-send": 'pošalji <span aria-hidden="true">→</span>',
     },
+    formNote: "forma još nije aktivna. pišite nam na hello@daliah.ba",
     copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "o nama", other: "EN", polu: "sarajevski polumaraton",
     tags: { pv: "foto-video", social: "integrisane · social", design: "integrisane · dizajn", web: "integrisane · web" },
     all: ["svi", "radovi"],
@@ -67,7 +70,9 @@ const I18N = {
       "contact-eyebrow": "contact",
       "contact-line": "let's talk about something that <em>smells</em> good.",
       "copy-mail": "copy",
+      "form-l-name": "name", "form-l-mail": "email", "form-l-msg": "message", "form-send": 'send <span aria-hidden="true">→</span>',
     },
+    formNote: "the form isn't live yet. write to us at hello@daliah.ba",
     copy: "copy", copied: "copied", grid: "work", about: "about us", other: "BS", polu: "Sarajevo half marathon",
     tags: { pv: "photo-video", social: "integrated · social", design: "integrated · design", web: "integrated · web" },
     all: ["all", "work"],
@@ -190,7 +195,7 @@ const tiles = PROJECTS.map((c, i) => {
 
 
 // ---------------------------------------------------------------- scroll + pointer state
-const state = { scrollTarget: 0, scroll: 0, gridScroll: 0, mx: 0, my: 0, smx: 0, smy: 0, pmx: 0, pmy: 0, vel: 0, time: 0, mouseSeen: false };
+const state = { gate: null, lockY: 0, scrollTarget: 0, scroll: 0, gridScroll: 0, mx: 0, my: 0, smx: 0, smy: 0, pmx: 0, pmy: 0, vel: 0, time: 0, mouseSeen: false };
 const voidEl = document.getElementById("void");
 function readScroll() {
   const max = voidEl.offsetHeight - innerHeight - gridExtraPx;
@@ -202,8 +207,25 @@ addEventListener("scroll", readScroll, { passive: true });
 // in-page links (skip to work, kontakt) mean "take me there now": finish the hook instead of holding
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.('a[href^="#"]');
-  if (a && a.getAttribute("href").length > 1) { state.skip = true; state.scroll = 1; }
+  if (a && a.getAttribute("href").length > 1) { endGate(); state.skip = true; state.scroll = 1; }
 }, true);
+// a locked explosion freezes the page (html.is-locked) so the animation plays without the scroll fighting it
+function endGate() { state.gate = null; state.carry = 0; document.documentElement.classList.remove("is-locked"); }
+// ...but the scrolling you keep doing while it plays isn't lost: it is added up here and picked up when the explosion ends,
+// so a continuous scroll carries on to the case studies instead of stopping dead (it never carries past the grid)
+state.carry = 0;
+{
+  let ty = null;
+  addEventListener("wheel", (e) => { if (state.gate) state.carry += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1); }, { passive: true });
+  addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => { if (!state.gate || ty == null) return; const y = e.touches[0].clientY; state.carry += ty - y; ty = y; }, { passive: true });
+  addEventListener("keydown", (e) => {
+    if (!state.gate) return;
+    const k = e.key;
+    if (k === "ArrowDown") state.carry += 60; else if (k === "ArrowUp") state.carry -= 60;
+    else if (k === "PageDown" || k === " ") state.carry += innerHeight * 0.9; else if (k === "PageUp") state.carry -= innerHeight * 0.9; else if (k === "End") state.carry += innerHeight * 4;
+  });
+}
 // review aid: ?p=0.6 jumps straight to that point of the hook
 const jumpTo = parseFloat(new URLSearchParams(location.search).get("p"));
 function applyJump() {
@@ -1003,7 +1025,25 @@ function startGL() {
   });
 
   let revealStart = 0;
-  runLoader(() => { if (RESET_SCROLL) scrollTo(0, 0); captureTitle(); body.classList.add("is-ready"); revealStart = performance.now(); applyJump(); });
+  runLoader(() => {
+    if (RESET_SCROLL) scrollTo(0, 0);
+    captureTitle(); body.classList.add("is-ready"); revealStart = performance.now(); applyJump();
+    // arriving with a #link (kontakt from a case study, or the radovi link): skip the hook and land on that section
+    const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (target) {
+      state.skip = true; state.scroll = 1;
+      // the page can still change height after this (the phone grid adds its own), so keep the section pinned
+      // to the top for a few seconds, until the visitor scrolls on their own
+      let moved = false, n = 0;
+      for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
+      const pin = () => {
+        if (moved) return;
+        if (Math.abs(target.getBoundingClientRect().top) > 2) { target.scrollIntoView({ behavior: "instant", block: "start" }); readScroll(); }
+        if (++n < 40) setTimeout(pin, 100);
+      };
+      pin();
+    }
+  });
 
   // ---------- frame loop
   const clock = new THREE.Clock();
@@ -1033,20 +1073,42 @@ function startGL() {
     const dt = forcedDt ?? Math.min(clock.getDelta(), 0.05);
     state.time += dt;
     {
-      let step = (state.scrollTarget - state.scroll) * (1 - Math.pow(1 - CFG.scrollDamp, dt * 60));
-      if (step > 0 && !reduceMotion) {
-        const q = state.scroll, P = CFG.pace;
-        const rate = q < CFG.title.out + 0.01 ? P.title : q < CFG.explode.at ? P.text : q < CFG.explode.end ? P.burst : P.rest;
-        step = Math.min(step, rate * dt);
+      const GATES = [{ a: 0, b: CFG.title.out + 0.01, rate: CFG.pace.title }, { a: CFG.explode.at, b: CFG.explode.end, rate: CFG.pace.burst }];
+      const ENTRY = 5e-4;
+      if (state.gate) {
+        // a locked explosion: plays at its own pace, the page stays where it froze
+        const G = state.gate;
+        state.scroll = Math.min(G.b, state.scroll + G.rate * dt);
+        if (Math.abs(scrollY - state.lockY) > 2) scrollTo({ top: state.lockY, behavior: "instant" }); // a dragged scrollbar can't get past it
+        if (state.scroll >= G.b) {
+          // continue from where the animation ended: if you were frozen short of it, the page moves up to that point,
+          // plus whatever you kept scrolling meanwhile (the title explosion hands over to the text; the blast stops at the grid)
+          const end = voidEl.offsetHeight - innerHeight - gridExtraPx;
+          const grid = CFG.explode.end * end;
+          const carry = G.b >= CFG.explode.end ? 0 : Math.max(0, state.carry);
+          const to = Math.min(Math.max(state.lockY, G.b * end) + carry, grid);
+          endGate();
+          if (scrollY < to) scrollTo({ top: to, behavior: "instant" });
+          readScroll();
+        }
+      } else {
+        const step = (state.scrollTarget - state.scroll) * (1 - Math.pow(1 - CFG.scrollDamp, dt * 60));
+        let next = state.scroll + step;
+        if (step > 0 && !reduceMotion && !state.skip) {
+          for (const G of GATES) {
+            if (state.scroll < G.a - ENTRY && next > G.a - ENTRY) next = G.a - ENTRY; // stop at the entrance
+            if (next >= G.a - ENTRY - 1e-6 && next < G.b && state.scrollTarget > G.a + 0.002) {
+              // freeze the page here; if a flick already carried it past the end of the explosion, bring it back to that point
+              const end = voidEl.offsetHeight - innerHeight - gridExtraPx;
+              state.gate = G; state.lockY = Math.min(scrollY, G.b * end);
+              if (scrollY > state.lockY) scrollTo({ top: state.lockY, behavior: "instant" });
+              document.documentElement.classList.add("is-locked"); break;
+            }
+          }
+        }
+        state.scroll = next;
       }
-      state.scroll += step;
       if (state.skip) { state.scroll = 1; if (state.scrollTarget >= 1) state.skip = false; } // jumping to a link
-      // hold the page at the grid until the build has played out, so a flick can't carry you past it
-      // into kontakt; the skip and kontakt links jump on purpose and finish it at once instead
-      if (!reduceMotion && !state.skip && state.scroll < 0.985) {
-        const end = voidEl.offsetHeight - innerHeight - gridExtraPx;
-        if (scrollY > end + 2) scrollTo(0, end);
-      }
     }
     const damp = 1 - Math.pow(1 - CFG.camera.damp, dt * 60);
     state.smx += (state.mx - state.smx) * damp;
@@ -1140,6 +1202,7 @@ function startGL() {
         t.style.transform = `translate3d(${x0.toFixed(1)}px, ${y0.toFixed(1)}px, 0)`;
         t.style.width = `${(x1 - x0).toFixed(1)}px`; t.style.height = `${(y1 - y0).toFixed(1)}px`;
         t.classList.toggle("is-narrow", x1 - x0 < 210);
+        t.classList.toggle("is-live", c.prog > 0.03); // clickable as soon as the card starts to form
       }
     }
 
@@ -1191,6 +1254,9 @@ function startGL() {
   // review aid for throttled tabs: __hook.step(frames, dt) runs frames at a fixed step
   window.__hook = { state, paused: false, step(n = 1, d = 1 / 60) { for (let i = 0; i < n; i++) frame(performance.now(), d); } };
 }
+
+// kontakt: the form is a placeholder. It sends nothing yet; the note points to the email so nobody is lost.
+document.getElementById("contact-form")?.addEventListener("submit", (e) => { e.preventDefault(); document.getElementById("form-note").textContent = T.formNote; });
 
 // kontakt: copy the email without leaving the page
 (() => {

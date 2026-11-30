@@ -101,6 +101,6 @@ Estetika je jedan od bitnijih aspekata video marketinga, ali ne presudni. Ovaj c
 
 I baš zato smo ponosni što imamo priliku sarađivati s nekim poput Mirze, profesionalcem koji razumije svoj brend, zna kako komunicirati sa svojom zajednicom i uvijek je spreman pomjerati granice. Kada se takva posvećenost spoji s kreativnim konceptima i strateškim pristupom, nastaju priče koje su vrijedne dijeljenja.  
   
-S Mirzom nastavljamo istraživati nove ideje, prihvatati kreativne izazove i podizati standarde video sadržaja. Jer kada se prava priča, prava strategija i prava osoba spoje, šta su, ustvar,i granice? One postaju stepenice prema gore.
+S Mirzom nastavljamo istraživati nove ideje, prihvatati kreativne izazove i podizati standarde video sadržaja. Jer kada se prava priča, prava strategija i prava osoba spoje, šta su, ustvari, granice? One postaju stepenice prema gore.
 
 See you

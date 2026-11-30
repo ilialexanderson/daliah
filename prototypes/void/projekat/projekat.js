@@ -2,10 +2,10 @@
 // The case study text is Bosnian only; the interface around it follows the EN/BS switch.
 (() => {
   const I18N = {
-    bs: { all: "svi radovi", contact: "kontakt", client: "klijent", year: "godina", services: "usluge", read: "čitanje", next: "još jedan projekat",
+    bs: { all: "svi radovi", backall: "nazad na sve radove", contact: "kontakt", client: "klijent", year: "godina", services: "usluge", read: "čitanje", next: "još jedan projekat",
       play: "pogledaj film", open: "otvori", visit: "posjeti", foot: "imate projekat? <em>pričajmo</em>.", other: "EN", close: "zatvori",
       tags: { integrisane: "integrisane kampanje", "foto-video": "foto i video", dizajn: "dizajn", social: "društvene mreže", web: "web" } },
-    en: { all: "all work", contact: "contact", client: "client", year: "year", services: "services", read: "read", next: "another project",
+    en: { all: "all work", backall: "back to all our work", contact: "contact", client: "client", year: "year", services: "services", read: "read", next: "another project",
       play: "watch the film", open: "open", visit: "visit", foot: "got a project? <em>let's talk</em>.", other: "BS", close: "close",
       tags: { integrisane: "integrated campaigns", "foto-video": "photo and video", dizajn: "design", social: "social media", web: "web" } },
   };
@@ -17,7 +17,21 @@
   } catch {}
   const T = I18N[LANG];
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // English: every case study is built in both languages; the English copy sits in a <template> and replaces the Bosnian text
+  if (LANG === "en") {
+    const tpl = document.getElementById("en-content");
+    if (tpl) {
+      const d = tpl.dataset;
+      document.documentElement.lang = "en";
+      document.title = `${d.seo || d.title} · daliah`;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", d.desc || "");
+      const h1 = document.querySelector(".p-title"); if (h1) h1.textContent = d.title;
+      const tg = document.querySelector(".p-tagline"); if (tg) tg.textContent = d.tagline;
+      document.querySelector(".story")?.replaceChildren(tpl.content.cloneNode(true));
+    }
+  }
   $$("[data-t]").forEach((el) => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+  $$("[data-yt-open]").forEach((b) => b.setAttribute("aria-label", `${T.play}: ${b.querySelector(".vv-t")?.textContent || ""}`));
   $$("[data-t-html]").forEach((el) => { if (T[el.dataset.tHtml]) el.innerHTML = T[el.dataset.tHtml]; });
   $$("[data-tag]").forEach((el) => { el.textContent = T.tags[el.dataset.tag] || el.textContent; });
   const lang = document.getElementById("lang");
@@ -59,11 +73,41 @@
   sizeFrames();
 
   // full-width bands: a label that says it opens, and the photo pans inside the band as it passes
-  const bands = $$(".m--full .m-cell").map((cell) => {
-    const tag = document.createElement("span"); tag.className = "m-open mono"; tag.setAttribute("aria-hidden", "true");
-    tag.innerHTML = `<span>⤢</span><span>${T.open}</span>`; cell.appendChild(tag);
-    return cell.querySelector("img");
-  });
+  const bands = $$(".m--full .m-cell").map((cell) => cell.querySelector("img"));
+
+  // images that open full size: with a mouse the cursor turns into a square magnifier that follows the pointer
+  // (it replaces the browser's zoom cursor); on touch screens a faint icon sits in the image's corner instead
+  const ZOOM_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M10.5 8v5M8 10.5h5"/></svg>';
+  if (fine) {
+    const cur = document.createElement("div"); cur.className = "zoom-cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = ZOOM_SVG; document.body.appendChild(cur);
+    const pos = { x: 0, y: 0, tx: 0, ty: 0, r: 0, on: false };
+    let raf = 0, lx = -1, ly = -1;
+    // it trails the pointer and leans into the movement, like the next-project preview: as if it hangs from the cursor
+    const loop = () => {
+      const px = pos.x;
+      pos.x = lerp(pos.x, pos.tx, 0.1); pos.y = lerp(pos.y, pos.ty, 0.1);
+      pos.r = lerp(pos.r, clamp((pos.x - px) * 1.4, -9, 9), 0.12);
+      cur.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pos.r.toFixed(2)}deg)`;
+      raf = pos.on || Math.hypot(pos.x - pos.tx, pos.y - pos.ty) > 0.5 || Math.abs(pos.r) > 0.05 ? requestAnimationFrame(loop) : 0;
+    };
+    const check = (x, y) => {
+      pos.tx = x; pos.ty = y;
+      const on = !!document.elementFromPoint(x, y)?.closest("[data-lb]");
+      if (on && !pos.on) { pos.x = x; pos.y = y; }  // it appears at the pointer
+      if (on !== pos.on) { pos.on = on; cur.classList.toggle("on", on); }
+      if (!raf && on) raf = requestAnimationFrame(loop);
+    };
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { lx = e.clientX; ly = e.clientY; check(lx, ly); } }, { passive: true });
+    addEventListener("scroll", () => { if (lx >= 0) check(lx, ly); }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { pos.on = false; cur.classList.remove("on"); });
+    addEventListener("pointerdown", () => cur.classList.add("press"));
+    addEventListener("pointerup", () => cur.classList.remove("press"));
+  } else {
+    $$("[data-lb]").forEach((el) => {
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      const ic = document.createElement("span"); ic.className = "zoom-ic"; ic.setAttribute("aria-hidden", "true"); ic.innerHTML = ZOOM_SVG; el.appendChild(ic);
+    });
+  }
 
   // ---- design hero: equal visual weight per piece (width ∝ √aspect), laid out as one row when fanned ----
   const pieces = $$(".hd-piece");
@@ -104,8 +148,8 @@
     const raw = el.dataset.count;
     const m = raw.match(/^([+]?)([\d.,]+)(.*)$/);
     if (!m || raw.includes("/") || reduce) return;
-    const target = parseInt(m[2].replace(/[.,]/g, ""), 10), dots = m[2].includes(".");
-    const fmt = (n) => (dots ? n.toLocaleString("de-DE") : String(n));
+    const target = parseInt(m[2].replace(/[.,]/g, ""), 10), dots = m[2].includes("."), commas = /,\d{3}/.test(m[2]); // 2.000+ (Bosnian) or 2,000+ (English)
+    const fmt = (n) => (dots ? n.toLocaleString("de-DE") : commas ? n.toLocaleString("en-US") : String(n));
     const t0 = performance.now(), dur = 1600;
     const step = (t) => {
       const k = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 4);
@@ -172,7 +216,7 @@
       const pool = all.filter((o) => o.slug !== prev).length ? all.filter((o) => o.slug !== prev) : all;
       const o = pool[Math.floor(Math.random() * pool.length)];
       next.href = `../${o.slug}/`; next.style.setProperty("--accent", o.accent);
-      next.querySelector(".next-title").textContent = o.title;
+      next.querySelector(".next-title").textContent = (LANG === "en" && o.title_en) || o.title;
       next.querySelector(".next-img img").src = `../../media/p/${o.slug}/${o.img}`;
     } catch {}
   }
