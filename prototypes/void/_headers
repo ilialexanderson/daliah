@@ -10,6 +10,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
 
-# v2 stays reachable for previews but out of search results (the main site is www.daliah.ba)
+# the test sites stay reachable but out of search results (the main site is www.daliah.ba)
+https://staging.daliah.ba/*
+  X-Robots-Tag: noindex
 https://v2.daliah.ba/*
   X-Robots-Tag: noindex
