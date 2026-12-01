@@ -137,6 +137,8 @@ const cellSize = (c) => (c.ar >= 1 ? [ATLAS.cw, ATLAS.cw / c.ar] : [ATLAS.ch * c
 const FORM_DONE = CFG.explode.hold + CFG.form.delay + (NC - 1) * CFG.form.stagger + CFG.form.duration;
 
 const body = document.body;
+// desktop: extra scroll after the grid is built (the void is 25vh longer), so the grid drifts and the logo strip can travel to the middle before the contact section starts rolling in
+const tailPx = () => (PHONE_GRID || body.classList.contains("no-motion") ? 0 : innerHeight * 0.25);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isTouch = matchMedia("(pointer: coarse)").matches;
 const isPhone = isTouch || innerWidth < 760;
@@ -183,6 +185,7 @@ const words = [];
 
 // ---------------------------------------------------------------- grid links (HTML)
 const gridUI = document.getElementById("grid-ui");
+const clientsEl = document.getElementById("klijenti");
 let hovered = -1;
 const tiles = PROJECTS.map((c, i) => {
   const a = document.createElement("a");
@@ -199,10 +202,10 @@ const tiles = PROJECTS.map((c, i) => {
 
 
 // ---------------------------------------------------------------- scroll + pointer state
-const state = { gate: null, lockY: 0, scrollTarget: 0, scroll: 0, gridScroll: 0, mx: 0, my: 0, smx: 0, smy: 0, pmx: 0, pmy: 0, vel: 0, time: 0, mouseSeen: false };
+const state = { gate: null, lockY: 0, scrollTarget: 0, scroll: 0, gridScroll: 0, mx: 0, my: 0, smx: 0, smy: 0, pmx: 0, pmy: 0, vel: 0, time: 0, mouseSeen: false, drift: 0, over: 0, rise: 0 };
 const voidEl = document.getElementById("void");
 function readScroll() {
-  const max = voidEl.offsetHeight - innerHeight - gridExtraPx;
+  const max = voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx();
   state.scrollTarget = max > 0 ? clamp01(scrollY / max) : 0;
   state.gridScroll = Math.max(0, Math.min(gridExtraPx, scrollY - max));
   body.classList.toggle("is-scrolled", scrollY > 8);
@@ -234,7 +237,7 @@ state.carry = 0;
 const jumpTo = parseFloat(new URLSearchParams(location.search).get("p"));
 function applyJump() {
   if (!(jumpTo >= 0)) return;
-  scrollTo(0, jumpTo * (voidEl.offsetHeight - innerHeight - gridExtraPx));
+  scrollTo(0, jumpTo * (voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx()));
   readScroll();
   state.scroll = state.scrollTarget;
 }
@@ -616,7 +619,7 @@ function startGL() {
     }
     const cols = aspect >= 1 ? 3 : 2;
     const gap = Hv * 0.016, label = Hv * (aspect >= 1 ? 0.042 : 0.04);
-    const areaW = Wv * (aspect >= 1 ? 0.94 : 0.95), areaH = Hv * (aspect >= 1 ? 0.87 : 0.82);
+    const areaW = Wv * (aspect >= 1 ? 0.94 : 0.95), areaH = Hv * (aspect >= 1 ? 0.76 : 0.72);
     // desktop: the columns set in PROJECTS; phone: each card goes to the shorter column
     const colOf = [], sum = new Array(cols).fill(0), count = new Array(cols).fill(0);
     PROJECTS.forEach((p, i) => {
@@ -632,7 +635,7 @@ function startGL() {
     cards.forEach((card, i) => {
       const c = colOf[i], w = cw * (PROJECTS[i].small || 1), h = w / PROJECTS[i].ar;
       card.gsize.set(w, h);
-      card.grid.set(-totalW / 2 + cw / 2 + c * (cw + gap), totalH / 2 - y[c] - h / 2 - Hv * 0.01, restCam.z - D);
+      card.grid.set(-totalW / 2 + cw / 2 + c * (cw + gap), totalH / 2 - y[c] - h / 2 + Hv * 0.05, restCam.z - D);
       y[c] += h + gap + label;
     });
   }
@@ -1087,7 +1090,7 @@ function startGL() {
         if (state.scroll >= G.b) {
           // continue from where the animation ended: if you were frozen short of it, the page moves up to that point,
           // plus whatever you kept scrolling meanwhile (the title explosion hands over to the text; the blast stops at the grid)
-          const end = voidEl.offsetHeight - innerHeight - gridExtraPx;
+          const end = voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx();
           const grid = CFG.explode.end * end;
           const carry = G.b >= CFG.explode.end ? 0 : Math.max(0, state.carry);
           const to = Math.min(Math.max(state.lockY, G.b * end) + carry, grid);
@@ -1103,7 +1106,7 @@ function startGL() {
             if (state.scroll < G.a - ENTRY && next > G.a - ENTRY) next = G.a - ENTRY; // stop at the entrance
             if (next >= G.a - ENTRY - 1e-6 && next < G.b && state.scrollTarget > G.a + 0.002) {
               // freeze the page here; if a flick already carried it past the end of the explosion, bring it back to that point
-              const end = voidEl.offsetHeight - innerHeight - gridExtraPx;
+              const end = voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx();
               state.gate = G; state.lockY = Math.min(scrollY, G.b * end);
               if (scrollY > state.lockY) scrollTo({ top: state.lockY, behavior: "instant" });
               document.documentElement.classList.add("is-locked"); break;
@@ -1152,14 +1155,23 @@ function startGL() {
     // cards: each forms tilted and a little deep, and straightens into its grid slot as it builds
     camera.getWorldDirection(fwd);
     const tiltOn = cursorOn ? built : 0;
-    const lift = gridExtraPx ? (state.gridScroll / innerHeight) * gridHv : 0; // phone: the grid scrolls up with the page
+    // desktop: once the grid is built, scrolling doesn't stop; the cards keep rising, slower than the page (a soft parallax), until the contact section takes over
+    const gridY = CFG.explode.end * (voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx()), over = exploded && built > 0.9 ? Math.max(0, scrollY - gridY) : 0;
+    const u = over / innerHeight; // the cards accelerate away: gentle at first, then quickly, so the grid has left before the strip travels up
+    state.drift += (innerHeight * (0.55 * u + 0.9 * u * u) - state.drift) * (1 - Math.exp(-dt * 7));
+    state.over = over;
+    // the strip rises with the scroll to the middle of the screen, zooming 20% on the way, and rests there before the contact section rolls in
+    const rt = gridExtraPx ? 0 : Math.max(0, Math.min(2, (over - innerHeight * 0.3) / (innerHeight * 0.6))), riseT = 0.9 * (1 - Math.pow(1 - Math.min(1, rt), 2)) + 0.45 * rt; // reaches the middle around 60% of the way, then keeps drifting up at a steady slow pace for as long as it is visible (it never stops) // trails just behind the cards as they leave // eases out: it slows as it reaches the middle and then stays there
+    state.rise += (riseT - state.rise) * (1 - Math.exp(-dt * 8));
+    clientsEl?.style.setProperty("--rise", state.rise.toFixed(4));
+    const lift = gridExtraPx ? (state.gridScroll / innerHeight) * gridHv : (state.drift / innerHeight) * gridHv; // phone: the grid scrolls up with the page
     cards.forEach((c, i) => {
       const start = CFG.explode.hold + CFG.form.delay + i * CFG.form.stagger;
       c.prog = exploded ? clamp01((burstT - start) / CFG.form.duration) : 0;
       const ease = 1 - Math.pow(1 - c.prog, 3);
       c.hover += ((hovered === i && built > 0.9 ? 1 : 0) - c.hover) * (1 - Math.exp(-dt * 10));
       c.pos.copy(c.grid);
-      c.pos.y += lift;
+      c.pos.y += gridExtraPx ? lift : lift * (0.75 + ((i * 5) % 7) / 14); // desktop: each card drifts at its own slightly different rate, so the grid keeps breathing while it fades
       c.pos.z += c.zOff * (1 - ease) + c.hover * CFG.cursor.hoverLift;
       tmpE.set(c.rot0.x * (1 - ease), c.rot0.y * (1 - ease), c.rot0.z * (1 - ease));
       tmpQ.setFromEuler(tmpE);
@@ -1187,12 +1199,14 @@ function startGL() {
     // grid links follow the projected cards
     gridUI.classList.toggle("is-on", built > 0.6);
     body.classList.toggle("grid-on", built > 0.6);
+    clientsEl?.classList.toggle("is-on", built > 0.9 && (gridExtraPx ? true : state.over > innerHeight * 0.2));
     // past the hook (kontakt scrolls in): the void, the cards and their links fade out
     const past = clamp01(1 - voidEl.getBoundingClientRect().bottom / innerHeight);
     canvas.style.opacity = (1 - past).toFixed(3);
     gridUI.style.setProperty("--past", past.toFixed(3));
     document.documentElement.style.setProperty("--past", past.toFixed(3));
     gridUI.classList.toggle("is-past", past > 0.15);
+    clientsEl?.classList.toggle("is-past", past > 0.15);
     if (exploded) {
       for (let i = 0; i < GRID_N; i++) {
         const c = cards[i];
@@ -1275,23 +1289,104 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   btn.disabled = false;
 });
 
-// klijenti: a looping strip. Idle it creeps left; the cursor steers it (the further to a side, the faster it flows toward that edge).
+// klijenti: a looping strip pinned under the grid. It drifts left; only at the very edges does the cursor speed it up (toward that edge).
+// Under the cursor the logos swell a little, the nearest neighbours a bit less.
 (() => {
   const strip = document.getElementById("clients-strip"), track = document.getElementById("clients-track");
   if (!strip || !track) return;
   const base = [...track.children];
   for (let i = 0; i < 3; i++) base.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelectorAll("a").forEach((a) => a.tabIndex = -1); track.appendChild(c); });
+  const items = [...track.children].map((li) => li.firstElementChild);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const IDLE = -0.3, MAX = 4.5, DEAD = 0.2;
-  let x = 0, v = IDLE, tv = IDLE, W = 0, run = false;
+  const IDLE = -0.3, MAX = 4, EDGE_BOOST = 7, SWELL = 0.7, R = 250, PUSH = 0.5;
+  let x = 0, v = IDLE, tv = IDLE, W = 0, run = false, cx = null, intro = false;
   const measure = () => { W = track.scrollWidth / 4; };
   measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure);
-  const aim = (cx) => { const b = strip.getBoundingClientRect(), p = ((cx - b.left) / b.width) * 2 - 1, m = Math.abs(p) < DEAD ? 0 : (Math.abs(p) - DEAD) / (1 - DEAD); tv = m === 0 ? IDLE : -Math.sign(p) * Math.pow(m, 1.4) * MAX; };
-  strip.addEventListener("mousemove", (e) => aim(e.clientX));
-  strip.addEventListener("touchmove", (e) => aim(e.touches[0].clientX), { passive: true });
-  const rest = () => { tv = IDLE; };
-  strip.addEventListener("mouseleave", rest); strip.addEventListener("touchend", rest);
-  const tick = () => { if (!run) return; v += (tv - v) * 0.04; x += v; if (W) x = ((x % W) - W) % W; track.style.transform = `translateX(${x.toFixed(1)}px)`; requestAnimationFrame(tick); };
+  // the cursor steers: right of centre the logos flow right, left of centre left; faster toward a side, and much faster in the outer 5%
+  const aim = (px) => {
+    cx = px;
+    const p = Math.max(-1, Math.min(1, (px / innerWidth) * 2 - 1)), a = Math.abs(p);
+    const edge = Math.max(0, (a - 0.9) / 0.1);
+    tv = Math.sign(p) * (MAX * Math.pow(a, 1.5) + EDGE_BOOST * edge * edge * (3 - 2 * edge));
+  };
+  // listens on the window, not the strip: the strip keeps reacting while the contact section's soft gradient is partly over it
+  addEventListener("mousemove", (e) => {
+    if (e.sourceCapabilities?.firesTouchEvents || !host) return;
+    const r = strip.getBoundingClientRect();
+    if (e.clientY >= r.top && e.clientY <= r.bottom && parseFloat(getComputedStyle(host).opacity) > 0.04) aim(e.clientX); else if (cx !== null) rest();
+  }, { passive: true });
+  // touch: grab and drag; letting go keeps a little of the flick, then it settles back to the drift
+  let drag = false, lx = 0;
+  strip.addEventListener("touchstart", (e) => { drag = true; lx = e.touches[0].clientX; }, { passive: true });
+  strip.addEventListener("touchmove", (e) => { const px = e.touches[0].clientX, dx = px - lx; lx = px; x += dx / zoom(); v = Math.max(-8, Math.min(8, dx * 0.6)); }, { passive: true });
+  const rest = () => { tv = IDLE; cx = null; };
+  strip.addEventListener("touchend", () => { drag = false; rest(); }); strip.addEventListener("touchcancel", () => { drag = false; rest(); });
+  document.addEventListener("mouseleave", rest);
+  // fisheye: under the cursor a logo swells, and the ones around it are pushed outward as it does (the cloud lens); everything eases, nothing jumps
+  const lis = [...track.children], cs = items.map(() => ({ s: 1, dx: 0 })); let sx = null;
+  const zoom = () => 1 + 0.45 * Math.pow(parseFloat(host?.style.getPropertyValue("--rise")) || 0, 2);
+  const swell = () => {
+    const z = zoom();
+    if (cx !== null) sx = sx === null ? cx : sx + (cx - sx) * 0.25;
+    lis.forEach((li, i) => {
+      const el = items[i], st = cs[i];
+      let ts = 1, tdx = 0;
+      if (cx !== null && sx !== null) {
+        const r = li.getBoundingClientRect(), mid = r.left + el.offsetWidth / 2, o = mid - sx, q = (o / R) * (o / R);
+        ts = 1 + SWELL * Math.exp(-q * 1.3);
+        tdx = (o * PUSH * Math.exp(-q)) / z;
+      }
+      st.s += (ts - st.s) * 0.14; st.dx += (tdx - st.dx) * 0.14;
+      el.style.transform = Math.abs(st.s - 1) > 0.003 || Math.abs(st.dx) > 0.3 ? `translateX(${st.dx.toFixed(1)}px) scale(${st.s.toFixed(3)})` : "";
+    });
+    if (cx === null && cs.every((c) => Math.abs(c.s - 1) < 0.003 && Math.abs(c.dx) < 0.3)) sx = null;
+  };
+  // intro: when the strip first appears, dust drifts in and gathers into the names, which then fade in underneath
+  const host = document.getElementById("klijenti");
+  const playIntro = async () => {
+    if (calm || !host) return;
+    try { await document.fonts?.ready; } catch (e) {}
+    intro = true; track.style.opacity = "0";
+    const dpr = Math.min(devicePixelRatio || 1, 2), hb = host.getBoundingClientRect(), UP = 140;
+    const cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = `position:absolute;left:0;right:0;bottom:0;width:100%;height:${hb.height + UP}px;pointer-events:none`;
+    cv.width = Math.round(hb.width * dpr); cv.height = Math.round((hb.height + UP) * dpr);
+    host.appendChild(cv);
+    const g = cv.getContext("2d"), off = document.createElement("canvas"); off.width = cv.width; off.height = cv.height;
+    const og = off.getContext("2d", { willReadFrequently: true }), pts = [];
+    const sb = strip.getBoundingClientRect(), top0 = hb.top - UP;
+    items.slice(0, base.length * 2).forEach((el) => {
+      const r = el.getBoundingClientRect(); if (r.right < sb.left || r.left > sb.right) return;
+      const cs = getComputedStyle(el);
+      og.font = `italic ${parseFloat(cs.fontSize) * dpr}px ${cs.fontFamily}`; og.textBaseline = "middle"; og.fillStyle = "#fff";
+      og.clearRect(0, 0, off.width, off.height);
+      const cxp = (r.left - hb.left) * dpr, cyp = (r.top + r.height / 2 - top0) * dpr;
+      og.fillText(el.textContent, cxp, cyp);
+      const w = Math.ceil(r.width * dpr) + 4, h = Math.ceil(r.height * dpr) + 8, x0 = Math.max(0, Math.floor(cxp)), y0 = Math.max(0, Math.floor(cyp - h / 2));
+      const d = og.getImageData(x0, y0, Math.min(w, off.width - x0), Math.min(h, off.height - y0)).data, W2 = Math.min(w, off.width - x0), step = Math.max(2, Math.round(2.6 * dpr));
+      for (let yy = 0; yy < h; yy += step) for (let xx = 0; xx < W2; xx += step) if (d[(yy * W2 + xx) * 4 + 3] > 120) pts.push([x0 + xx, y0 + yy]);
+    });
+    const P = pts.map(([tx, ty]) => ({ tx, ty, sx: tx + (Math.random() - 0.5) * 360 * dpr, sy: ty - (30 + Math.random() * 110) * dpr, dl: Math.random() * 0.45, s: (0.8 + Math.random() * 0.9) * dpr }));
+    const DUR = 1900, t0 = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const frame = (now) => {
+      const t = (now - t0) / DUR;
+      g.clearRect(0, 0, cv.width, cv.height);
+      g.fillStyle = "rgba(235,230,245,0.85)";
+      for (const p of P) {
+        const k = Math.min(1, Math.max(0, (t - p.dl) / (1 - p.dl)));
+        const e = ease(k), px = p.sx + (p.tx - p.sx) * e, py = p.sy + (p.ty - p.sy) * e;
+        g.globalAlpha = Math.min(1, k * 3) * (1 - Math.max(0, (t - 0.8) / 0.2));
+        g.fillRect(px, py, p.s, p.s);
+      }
+      g.globalAlpha = 1;
+      track.style.opacity = String(Math.min(1, Math.max(0, (t - 0.6) / 0.4)));
+      if (t < 1) requestAnimationFrame(frame); else { cv.remove(); track.style.opacity = ""; intro = false; }
+    };
+    requestAnimationFrame(frame);
+  };
+  if (host) { const mo = new MutationObserver(() => { if (host.classList.contains("is-on")) { mo.disconnect(); playIntro(); } }); mo.observe(host, { attributes: true, attributeFilter: ["class"] }); if (host.classList.contains("is-on")) playIntro(); }
+  const tick = () => { if (!run) return; if (!drag && !intro) { v += (tv - v) * 0.1; x += v; } if (W) x = ((x % W) - W) % W; track.style.transform = `translateX(${x.toFixed(1)}px)`; swell(); requestAnimationFrame(tick); };
   if (!calm) new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on && !run) { run = true; requestAnimationFrame(tick); } else if (!on) run = false; }).observe(strip);
 })();
 

@@ -186,6 +186,7 @@ body.grid-on .scroll-hint { opacity: 0 !important; }
 /* ---------- void + tagline ---------- */
 main { position: relative; z-index: 5; }
 .void { height: 500vh; position: relative; }
+body:not(.phone-grid):not(.no-motion) .void { height: 525vh; } /* +25vh: the settled grid keeps drifting and the logo strip travels to the middle before the contact section rolls in */
 .void-end { position: absolute; left: 0; bottom: 0; height: 100vh; width: 1px; }
 .stage {
   position: sticky;
@@ -275,19 +276,23 @@ body.no-motion .tile-thumb { display: block; aspect-ratio: 4 / 5; background-siz
 body.no-motion .tile-meta { position: static; }
 
  /* ---- klijenti: a looping strip steered by the cursor ---- */
-.clients { position: relative; z-index: 1; background: var(--void); padding: clamp(56px, 11vh, 120px) 0 clamp(40px, 8vh, 90px); }
-.clients-eyebrow { margin: 0 0 clamp(16px, 3vh, 30px); padding: 0 calc(var(--gutter) + 22px); color: var(--ink-dim); }
-.clients-strip { position: relative; overflow: hidden; cursor: ew-resize; touch-action: pan-y; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.clients { position: fixed; left: 0; right: 0; --base: clamp(20px, 4.5vh, 44px); bottom: calc(var(--base) + (50vh - var(--base) - 46px) * var(--rise, 0)); z-index: 6; pointer-events: none; opacity: 0; transition: opacity .7s ease; }
+.clients.is-on { opacity: max(0, min(1, calc(1 - (var(--past, 0) - 0.2) / 0.55))); } /* holds fully visible until the contact section is well on its way in */
+.clients.is-on:not(.is-past) .clients-strip { pointer-events: auto; }
+.clients-eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.clients-strip { transform: scale(calc(1 + 0.45 * var(--rise, 0) * var(--rise, 0))); transform-origin: 50% 50%; position: relative; overflow: hidden; padding: 26px 0; cursor: ew-resize; touch-action: pan-y; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 .clients-track { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; width: max-content; white-space: nowrap; will-change: transform; }
-.clients-track li { padding-right: clamp(40px, 6vw, 88px); }
-.clients-track a, .clients-track span { font-family: var(--accent); font-style: italic; font-size: clamp(30px, 4.6vw, 64px); line-height: 1.3; color: var(--ink); text-decoration: none; transition: color .3s; }
+.clients-track li { padding-right: clamp(22px, 3.4vw, 50px); }
+.clients-track a, .clients-track span { display: inline-block; font-family: var(--accent); font-style: italic; font-size: clamp(16px, 2.5vw, 34px); line-height: 1.15; color: var(--ink); text-decoration: none; transform-origin: 50% 60%; transition: color .3s; will-change: transform; }
 .clients-track a:hover, .clients-track a:focus-visible, .clients-track span:hover { color: var(--c); }
+body.no-motion .clients { position: relative; left: auto; right: auto; bottom: auto; opacity: 1; pointer-events: auto; padding: 8vh 0; }
+body.no-motion .clients .clients-strip { pointer-events: auto; }
 /* ---- kontakt: closes the page in the void; one big line, then contact details and a placeholder form ---- */
 .contact {
-  position: relative; isolation: isolate; overflow: hidden;
+  position: relative; z-index: 7; isolation: isolate; overflow: hidden;
   min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3.2vw, 40px);
-  padding: 16vh calc(var(--gutter) + 22px) 9vh;
-  background: linear-gradient(transparent, var(--void) 22%);
+  padding: 28vh calc(var(--gutter) + 22px) 9vh;
+  background: linear-gradient(transparent, rgba(21, 11, 23, 0.35) 8%, rgba(21, 11, 23, 0.8) 18%, var(--void) 30%); /* a long, soft fade-in so the text is never over a bright logo */
 }
 .contact-glow {
   position: absolute; z-index: -1; left: 50%; top: 62%; width: 90vmax; height: 60vmax; transform: translate(-50%, -50%);
@@ -364,7 +369,7 @@ body.phone-grid .tile-meta { margin-top: 8px; gap: 10px; }
 body.phone-grid .tile-title { font-size: 15px; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; min-width: 0; }
 body.phone-grid .tile-tags { display: block; font-size: 9px; }
 body.phone-grid .tile.is-narrow .tile-tags { display: none; }
-body.phone-grid.grid-on .chrome .skip, body.phone-grid.grid-on .chrome .progress, body.phone-grid.grid-on .chrome .scroll-hint { opacity: 0 !important; pointer-events: none; }
+body.grid-on .chrome .skip, body.grid-on .chrome .progress, body.grid-on .chrome .scroll-hint { opacity: 0 !important; pointer-events: none; }
 
 /* top-left: a small white daliah mark in place of the corner tick */
 .corner-logo { position: absolute; z-index: 3; left: var(--gutter); top: var(--gutter); display: block; height: 26px; color: #fff; }
@@ -375,3 +380,6 @@ body.is-ready .chrome .corner-logo:hover, body.is-ready .chrome .corner-logo:foc
 body.phone-grid .chrome::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 96px; pointer-events: none; opacity: 0; transition: opacity .5s ease;
   background: linear-gradient(rgba(21, 11, 23, .92), rgba(21, 11, 23, 0)); }
 body.phone-grid.grid-on .chrome::before { opacity: calc(1 - var(--past, 0)); }
+
+/* phone: the grid scrolls beneath the strip, so the strip gets a soft backdrop */
+body.phone-grid .clients { background: linear-gradient(to top, var(--void) 55%, transparent); padding-top: 22px; }
