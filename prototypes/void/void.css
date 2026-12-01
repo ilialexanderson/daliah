@@ -274,6 +274,14 @@ body.no-motion .tile-meta { opacity: 1; }
 body.no-motion .tile-thumb { display: block; aspect-ratio: 4 / 5; background-size: cover; background-position: center; border: 1px solid var(--hair); }
 body.no-motion .tile-meta { position: static; }
 
+ /* ---- klijenti: a looping strip steered by the cursor ---- */
+.clients { position: relative; z-index: 1; background: var(--void); padding: clamp(56px, 11vh, 120px) 0 clamp(40px, 8vh, 90px); }
+.clients-eyebrow { margin: 0 0 clamp(16px, 3vh, 30px); padding: 0 calc(var(--gutter) + 22px); color: var(--ink-dim); }
+.clients-strip { position: relative; overflow: hidden; cursor: ew-resize; touch-action: pan-y; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.clients-track { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; width: max-content; white-space: nowrap; will-change: transform; }
+.clients-track li { padding-right: clamp(40px, 6vw, 88px); }
+.clients-track a, .clients-track span { font-family: var(--accent); font-style: italic; font-size: clamp(30px, 4.6vw, 64px); line-height: 1.3; color: var(--ink); text-decoration: none; transition: color .3s; }
+.clients-track a:hover, .clients-track a:focus-visible, .clients-track span:hover { color: var(--c); }
 /* ---- kontakt: closes the page in the void; one big line, then contact details and a placeholder form ---- */
 .contact {
   position: relative; isolation: isolate; overflow: hidden;
@@ -295,6 +303,7 @@ body.no-motion .tile-meta { position: static; }
 .contact-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 110px); align-items: start; margin-top: clamp(4px, 2vw, 28px); }
 .contact-direct { display: flex; flex-direction: column; gap: clamp(20px, 3.2vw, 40px); }
 .contact-main { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .contact-form { display: grid; gap: 24px; width: 100%; max-width: 540px; }
 .field { display: grid; gap: 8px; }
 .field-l { color: var(--ink-dim); }

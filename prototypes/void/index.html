@@ -19,7 +19,7 @@
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"daliah","url":"https://www.daliah.ba/","telephone":"+38761919909","address":{"@type":"PostalAddress","addressLocality":"Sarajevo","addressCountry":"BA"},"sameAs":["https://www.instagram.com/daliah.agency/","https://www.linkedin.com/company/100072371/"]}</script>
 <link rel="stylesheet" href="fonts.css?v=8">
-<link rel="stylesheet" href="void.css?v=32">
+<link rel="stylesheet" href="void.css?v=34">
 </head>
 <body class="is-loading">
 <noscript><style>#loader{display:none}</style><p style="position:relative;z-index:9;padding:24px;color:#ccc;font:14px sans-serif">daliah, kreativna agencija iz Sarajeva. <a href="radovi/" style="color:#fff">radovi</a> · <a href="mailto:hello@daliah.ba" style="color:#fff">hello@daliah.ba</a></p></noscript>
@@ -73,6 +73,21 @@
   <!-- Grid links: positioned over the 3D cards once they settle; a plain grid without WebGL -->
   <nav class="grid-ui" id="grid-ui" aria-label="radovi"></nav>
 
+  <!-- Klijenti: a classic looping strip; the cursor steers it (faster toward either edge). Plain text wordmarks until the real logo files arrive. -->
+  <section class="clients" id="klijenti" aria-labelledby="clients-eyebrow">
+    <p class="clients-eyebrow mono" id="clients-eyebrow">s kim radimo</p>
+    <div class="clients-strip" id="clients-strip">
+      <ul class="clients-track" id="clients-track">
+        <li><a href="projekat/cupra/" style="--c:#EBA342">Cupra</a></li>
+        <li><a href="projekat/bash/" style="--c:#E0714E">Bash</a></li>
+        <li><a href="projekat/mirza/" style="--c:#DF769C">Mirza</a></li>
+        <li><a href="projekat/kodeks/" style="--c:#8FB3CC">Kodeks</a></li>
+        <li><a href="projekat/omg/" style="--c:#C9B95F">OMG</a></li>
+        <li><span style="--c:#8DBE6A">O'plant</span></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- Kontakt: one big line; email and phone on the left, a placeholder form on the right; social as small links. -->
   <section class="contact" id="kontakt" aria-labelledby="contact-line">
     <div class="contact-glow" aria-hidden="true"></div>
@@ -89,8 +104,9 @@
         </div>
         <a class="contact-phone" href="tel:+38761919909">+387 61 919 909</a>
       </div>
-      <!-- placeholder: sends nothing yet (see the submit handler in void.js) -->
+      <!-- posts to /api/contact (worker.js), which emails hello@daliah.ba through Resend -->
       <form class="contact-form" id="contact-form" aria-labelledby="contact-eyebrow">
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="field"><span class="field-l mono" id="form-l-name">ime</span><input type="text" name="name" autocomplete="name" required></label>
         <label class="field"><span class="field-l mono" id="form-l-mail">email</span><input type="email" name="email" autocomplete="email" required></label>
         <label class="field"><span class="field-l mono" id="form-l-msg">poruka</span><textarea name="message" rows="4" required></textarea></label>
@@ -108,6 +124,6 @@
   </section>
 </main>
 
-<script type="module" src="void.js?v=40"></script>
+<script type="module" src="void.js?v=42"></script>
 </body>
 </html>

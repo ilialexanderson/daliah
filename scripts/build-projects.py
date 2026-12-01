@@ -18,6 +18,7 @@ SRC = ROOT / "content" / "projects"
 OUT = ROOT / "prototypes" / "void" / "projekat"
 SITE = "https://www.daliah.ba"
 
+HIDDEN = ["sting"]  # built, reachable by URL, but not in the grid, the radovi list or the "next project" links until it has images
 ORDER = ["cupra", "bash", "mirza", "kodeks", "omg"]  # the radovi order; the end link picks another project at random (this order without JS)
 
 # Brand palette (BRIEF.md), lifted where needed so it reads on the dark void.
@@ -59,8 +60,13 @@ LAYOUT = {
         pulls=["nismo dobili brief.", "kad recenzija ne zvuči"],
         en=dict(pulls=["we didn't get a brief.", "when a review doesn't sound"]),
     ),
+    "sting": dict(
+        accent="#8DBE6A",
+        hero=dict(type="none"),  # no media yet: episode videos and BTS photos still to come
+        after={},
+        pulls=["Zato smo odlučili", "često je jednostavno najbolje."],
+    ),
 }
-
 TAG_BS = {"integrisane": "integrisane kampanje", "foto-video": "foto i video", "dizajn": "dizajn", "social": "društvene mreže", "web": "web"}
 
 
@@ -392,7 +398,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=13">
+<link rel="stylesheet" href="../projekat.css?v=14">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -408,8 +414,8 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 
 <main>
   <header class="intro">
-    <div class="eyebrow-row"><p class="eyebrow mono">{e(brand or client or "daliah")}<span aria-hidden="true"> · </span>{e(year)}</p>
-      <a class="back-all mono" href="../../radovi/"><span aria-hidden="true">←</span> <span data-t="backall">nazad na sve radove</span></a></div>
+    <div class="eyebrow-row"><a class="back-all mono" href="../../radovi/"><span aria-hidden="true">←</span> <span data-t="backall">nazad na sve radove</span></a>
+      <p class="eyebrow mono">{e(brand or client or "daliah")}<span aria-hidden="true"> · </span>{e(year)}</p></div>
     <h1 class="p-title" data-split>{e(title)}</h1>
     <p class="p-tagline" data-split>{e(meta.get("tagline", ""))}</p>
     <dl class="facts mono">{"".join(facts)}</dl>
@@ -461,9 +467,12 @@ def main():
         en_path = SRC / slug / "index.en.md"  # the English copy: same chapters in the same order
         if en_path.exists():
             ens[slug] = read_md(en_path)
-    for i, slug in enumerate(ORDER):
+    for slug in HIDDEN:
+        metas[slug] = read_md(SRC / slug / "index.md")
+        LAYOUT[slug]
+    for i, slug in enumerate(ORDER + HIDDEN):
         meta, body = metas[slug]
-        nslug = ORDER[(i + 1) % len(ORDER)]
+        nslug = ORDER[(i + 1) % len(ORDER)] if slug in ORDER else ORDER[0]
         d = OUT / slug
         d.mkdir(parents=True, exist_ok=True)
         others = [{"slug": o, "title": metas[o][0].get("grid_title") or metas[o][0]["title"], "accent": LAYOUT[o]["accent"],

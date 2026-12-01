@@ -50,12 +50,14 @@ const I18N = {
       skip: 'preskoči na radove <span aria-hidden="true">↓</span>',
       "hint-text": "skrolaj",
       "nav-contact": "kontakt",
+      "clients-eyebrow": "s kim radimo",
       "contact-eyebrow": "kontakt",
       "contact-line": "pričajmo o nečemu što <em>miriše</em>.",
       "copy-mail": "kopiraj",
       "form-l-name": "ime", "form-l-mail": "email", "form-l-msg": "poruka", "form-send": 'pošalji <span aria-hidden="true">→</span>',
     },
     formNote: "forma još nije aktivna. pišite nam na hello@daliah.ba",
+    formSending: "šaljem…", formOk: "poslano. javit ćemo se uskoro.", formErr: "nije uspjelo. pišite nam na hello@daliah.ba",
     copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "o nama", other: "EN", polu: "sarajevski polumaraton",
     tags: { pv: "foto-video", social: "integrisane · social", design: "integrisane · dizajn", web: "integrisane · web" },
     all: ["svi", "radovi"],
@@ -67,12 +69,14 @@ const I18N = {
       skip: 'skip to the work <span aria-hidden="true">↓</span>',
       "hint-text": "scroll",
       "nav-contact": "contact",
+      "clients-eyebrow": "who we work with",
       "contact-eyebrow": "contact",
       "contact-line": "let's talk about something that <em>smells</em> good.",
       "copy-mail": "copy",
       "form-l-name": "name", "form-l-mail": "email", "form-l-msg": "message", "form-send": 'send <span aria-hidden="true">→</span>',
     },
     formNote: "the form isn't live yet. write to us at hello@daliah.ba",
+    formSending: "sending…", formOk: "sent. we'll be in touch soon.", formErr: "that didn't work. write to us at hello@daliah.ba",
     copy: "copy", copied: "copied", grid: "work", about: "about us", other: "BS", polu: "Sarajevo half marathon",
     tags: { pv: "photo-video", social: "integrated · social", design: "integrated · design", web: "integrated · web" },
     all: ["all", "work"],
@@ -1255,8 +1259,41 @@ function startGL() {
   window.__hook = { state, paused: false, step(n = 1, d = 1 / 60) { for (let i = 0; i < n; i++) frame(performance.now(), d); } };
 }
 
-// kontakt: the form is a placeholder. It sends nothing yet; the note points to the email so nobody is lost.
-document.getElementById("contact-form")?.addEventListener("submit", (e) => { e.preventDefault(); document.getElementById("form-note").textContent = T.formNote; });
+// kontakt: the form posts to /api/contact (worker.js), which emails hello@daliah.ba through Resend.
+// Without the worker (a plain static preview) or before the key is set, it falls back to pointing at the email.
+document.getElementById("contact-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget, note = document.getElementById("form-note"), btn = document.getElementById("form-send");
+  const data = Object.fromEntries(new FormData(f));
+  note.textContent = T.formSending; btn.disabled = true;
+  try {
+    const r = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok && out.ok) { note.textContent = T.formOk; f.reset(); }
+    else note.textContent = out.error === "not-configured" ? T.formNote : T.formErr;
+  } catch { note.textContent = T.formErr; }
+  btn.disabled = false;
+});
+
+// klijenti: a looping strip. Idle it creeps left; the cursor steers it (the further to a side, the faster it flows toward that edge).
+(() => {
+  const strip = document.getElementById("clients-strip"), track = document.getElementById("clients-track");
+  if (!strip || !track) return;
+  const base = [...track.children];
+  for (let i = 0; i < 3; i++) base.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelectorAll("a").forEach((a) => a.tabIndex = -1); track.appendChild(c); });
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const IDLE = -0.3, MAX = 4.5, DEAD = 0.2;
+  let x = 0, v = IDLE, tv = IDLE, W = 0, run = false;
+  const measure = () => { W = track.scrollWidth / 4; };
+  measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure);
+  const aim = (cx) => { const b = strip.getBoundingClientRect(), p = ((cx - b.left) / b.width) * 2 - 1, m = Math.abs(p) < DEAD ? 0 : (Math.abs(p) - DEAD) / (1 - DEAD); tv = m === 0 ? IDLE : -Math.sign(p) * Math.pow(m, 1.4) * MAX; };
+  strip.addEventListener("mousemove", (e) => aim(e.clientX));
+  strip.addEventListener("touchmove", (e) => aim(e.touches[0].clientX), { passive: true });
+  const rest = () => { tv = IDLE; };
+  strip.addEventListener("mouseleave", rest); strip.addEventListener("touchend", rest);
+  const tick = () => { if (!run) return; v += (tv - v) * 0.04; x += v; if (W) x = ((x % W) - W) % W; track.style.transform = `translateX(${x.toFixed(1)}px)`; requestAnimationFrame(tick); };
+  if (!calm) new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on && !run) { run = true; requestAnimationFrame(tick); } else if (!on) run = false; }).observe(strip);
+})();
 
 // kontakt: copy the email without leaving the page
 (() => {
