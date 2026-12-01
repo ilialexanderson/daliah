@@ -414,8 +414,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 
 <main>
   <header class="intro">
-    <div class="eyebrow-row"><a class="back-all mono" href="../../radovi/"><span aria-hidden="true">←</span> <span data-t="backall">nazad na sve radove</span></a>
-      <p class="eyebrow mono">{e(brand or client or "daliah")}<span aria-hidden="true"> · </span>{e(year)}</p></div>
+    <div class="eyebrow-row"><a class="back-all mono" href="../../radovi/"><span aria-hidden="true">←</span> <span data-t="backall">nazad na sve radove</span></a></div>
     <h1 class="p-title" data-split>{e(title)}</h1>
     <p class="p-tagline" data-split>{e(meta.get("tagline", ""))}</p>
     <dl class="facts mono">{"".join(facts)}</dl>
