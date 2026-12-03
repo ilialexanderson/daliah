@@ -12,6 +12,7 @@ The site is in Bosnian. Case studies are the main content.
 - [frame by frame: Mirza Mustafagić](https://www.daliah.ba/projekat/mirza/): a video-first strategy for a personal brand
 - [Kodeks kejs](https://www.daliah.ba/projekat/kodeks/): integrated work (strategy, photo and video, design, social) for KODEKS
 - [omg kejs](https://www.daliah.ba/projekat/omg/): ongoing integrated work (strategy, photo and video, design, social, web) for OMG
+- [O'biljno dobar kejs](https://www.daliah.ba/projekat/sting/): a three-episode behind-the-scenes series for O'plant (Podravka), made with Stingray
 
 ## Contact
 

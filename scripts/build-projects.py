@@ -18,8 +18,8 @@ SRC = ROOT / "content" / "projects"
 OUT = ROOT / "prototypes" / "void" / "projekat"
 SITE = "https://www.daliah.ba"
 
-HIDDEN = ["sting"]  # built, reachable by URL, but not in the grid, the radovi list or the "next project" links until it has images
-ORDER = ["cupra", "bash", "mirza", "kodeks", "omg"]  # the radovi order; the end link picks another project at random (this order without JS)
+HIDDEN = []  # slugs built and reachable by URL but kept out of the grid, the radovi list and the "next project" links
+ORDER = ["cupra", "bash", "mirza", "kodeks", "omg", "sting"]  # the radovi order; the end link picks another project at random (this order without JS)
 
 # Brand palette (BRIEF.md), lifted where needed so it reads on the dark void.
 LAYOUT = {
@@ -62,8 +62,8 @@ LAYOUT = {
     ),
     "sting": dict(
         accent="#8DBE6A",
-        hero=dict(type="none"),  # BTS photos still to come
-        after={2: [("reels",
+        hero=dict(type="none"),
+        after={1: [("trio", "bts1.webp", "bts2.webp", "bts3.webp")], 2: [("reels",
                     ("DYEV_Nso0HT", "ep1.jpg", 1, "musli i mlijeko"),
                     ("DYWbv5Noy3W", "ep2.jpg", 2, "voćno-žitni snack"),
                     ("DYoTr8_IG2l", "ep3.jpg", 3, "juha od paradajza"))]},

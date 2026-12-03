@@ -58,7 +58,7 @@ const I18N = {
     },
     formNote: "forma još nije aktivna. pišite nam na hello@daliah.ba",
     formSending: "šaljem…", formOk: "poslano. javit ćemo se uskoro.", formErr: "nije uspjelo. pišite nam na hello@daliah.ba",
-    copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "o nama", other: "EN", polu: "sarajevski polumaraton",
+    copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "o nama", other: "EN",
     tags: { pv: "foto-video", social: "integrisane · social", design: "integrisane · dizajn", web: "integrisane · web" },
     all: ["svi", "radovi"],
   },
@@ -77,7 +77,7 @@ const I18N = {
     },
     formNote: "the form isn't live yet. write to us at hello@daliah.ba",
     formSending: "sending…", formOk: "sent. we'll be in touch soon.", formErr: "that didn't work. write to us at hello@daliah.ba",
-    copy: "copy", copied: "copied", grid: "work", about: "about us", other: "BS", polu: "Sarajevo half marathon",
+    copy: "copy", copied: "copied", grid: "work", about: "about us", other: "BS",
     tags: { pv: "photo-video", social: "integrated · social", design: "integrated · design", web: "integrated · web" },
     all: ["all", "work"],
   },
@@ -112,7 +112,7 @@ if (langBtn) {
 const PROJECTS = [
   { id: "kodeks", ar: 1.5, col: 1, img: "media/kodeks-kejs.jpg", title: "Kodeks", tags: T.tags.social, href: "projekat/kodeks/" },
   { id: "bash", ar: 0.8, col: 0, img: "media/bash-kejs.jpg", title: "Bash", tags: T.tags.design, href: "projekat/bash/" },
-  { id: "polumaraton", ar: 1.5, col: 2, img: "media/ngo_marathon.jpg", title: T.polu, tags: "", href: "radovi/" },
+  { id: "sting", ar: 1.5, col: 2, img: "media/sting-kejs.jpg", title: "O'biljno dobar kejs", tags: T.tags.pv, href: "projekat/sting/" },
   { id: "mirza", ar: 0.8, col: 0, img: "media/mirza_mustafagic.jpg", title: "Mirza Mustafagić", tags: T.tags.pv, href: "projekat/mirza/" },
   { id: "o-nama", ar: 1, col: 1, small: 0.6, kind: "logo", title: T.about, tags: "daliah →", href: "#o-nama" },
   { id: "cupra", ar: 0.8, col: 2, img: "media/cupra1-hero.jpg", title: "Cupra", tags: T.tags.pv, href: "projekat/cupra/" },
@@ -123,7 +123,7 @@ const PROJECTS = [
 // Rows: one full-width card, or a pair of portraits; "o nama" and "svi radovi" become slim full-width
 // bands. The grid can be taller than the screen; it then scrolls with the page once it's built.
 const PHONE_GRID = innerWidth / innerHeight < 0.8;
-const PHONE_ROWS = [["cupra", "bash"], ["kodeks"], ["mirza", "omg"], ["polumaraton"], ["svi"], ["o-nama"]];
+const PHONE_ROWS = [["cupra", "bash"], ["kodeks"], ["mirza", "omg"], ["sting"], ["svi"], ["o-nama"]];
 if (PHONE_GRID) {
   const set = (id, o) => Object.assign(PROJECTS.find((p) => p.id === id), o);
   set("omg", { ar: 0.8 }); set("o-nama", { ar: 3.4, small: 1 }); set("svi", { ar: 3.4 });
