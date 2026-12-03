@@ -22,12 +22,12 @@ try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop");
 
 // Published case studies (polumaraton stays hidden: it is a draft). `ar` is the tile shape.
 const WORK = [
-  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", ar: 0.8, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
-  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", ar: 0.8, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
-  { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", ar: 0.8, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
-  { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", ar: 1.5, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
-  { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", ar: 1.5, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
-  { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", ar: 1.5, img: "../media/sting-card.jpg", tags: ["foto-video"] },
+  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", span: 4, ar: 0.8, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
+  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 4, ar: 1.0, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", span: 4, ar: 0.75, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
+  { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", span: 6, ar: 1.5, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 3, ar: 0.9, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
+  { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", span: 3, ar: 1.2, img: "../media/sting-card.jpg", tags: ["foto-video"] },
 ];
 const FILTERS = ["all", "integrisane", "foto-video", "dizajn", "social", "web"];
 let active = "all";
@@ -56,18 +56,24 @@ const chips = FILTERS.map((f) => {
 
 const META = 78;
 function layout() {
-  const W = grid.clientWidth, cols = W >= 980 ? 3 : W >= 620 ? 2 : 1, gap = W >= 620 ? 26 : 18;
-  const cw = (W - (cols - 1) * gap) / cols, y = new Array(cols).fill(0);
+  // A 12-unit grid (two plain columns on tablets, one on phones). Tiles differ in width and height and each one drops
+  // into the spot where it sits highest, so the rows interlock instead of lining up.
+  const W = grid.clientWidth, cols = W >= 980 ? 12 : W >= 620 ? 2 : 1, gap = W >= 620 ? 26 : 18;
+  const uw = (W - (cols - 1) * gap) / cols, y = new Array(cols).fill(0);
   for (const t of tiles) {
     const show = active === "all" || t.w.tags.includes(active);
     t.el.classList.toggle("is-hidden", !show);
     t.el.tabIndex = show ? 0 : -1; t.el.setAttribute("aria-hidden", show ? "false" : "true");
-    t.el.style.width = cw + "px";
+    const sp = cols === 12 ? t.w.span : 1;
+    const tw = sp * uw + (sp - 1) * gap;
+    t.el.style.width = tw + "px";
     if (!show) continue;
-    const c = y.indexOf(Math.min(...y)), h = cw / t.w.ar + META;
+    let c = 0, best = Infinity;
+    for (let i = 0; i + sp <= cols; i++) { const top = Math.max(...y.slice(i, i + sp)); if (top < best - 0.5) { best = top; c = i; } }
+    const h = tw / t.w.ar + META;
     t.el.style.height = h + "px";
-    t.el.style.transform = `translate(${(c * (cw + gap)).toFixed(1)}px, ${y[c].toFixed(1)}px)`;
-    y[c] += h + gap;
+    t.el.style.transform = `translate(${(c * (uw + gap)).toFixed(1)}px, ${best.toFixed(1)}px)`;
+    for (let i = c; i < c + sp; i++) y[i] = best + h + gap;
   }
   grid.style.height = Math.max(0, Math.max(...y) - gap) + "px";
   sizeFrames();
