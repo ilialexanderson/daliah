@@ -308,6 +308,22 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .lb-n { right: 6px; top: 50%; transform: translateY(-50%); }
 .lb-c { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink-dim); }
 
+/* chapter eyebrow on wide screens: one fixed indicator (built by projekat.js); the inline titles stay for screen readers */
+.has-hud .ch-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; }
+.ch-hud { position: fixed; z-index: 10; top: 110px; left: var(--hx, 0px); width: var(--hw, 380px); pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+.ch-hud.on { opacity: 1; }
+.ch-hud[hidden] { display: none; }
+.hud-eye { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--accent); letter-spacing: .14em; }
+.hud-n { min-width: 2ch; font-variant-numeric: tabular-nums; }
+.hud-track { position: relative; display: flex; align-items: center; gap: 6px; height: 2px; }
+.hud-track u { display: block; text-decoration: none; height: 2px; width: calc(100px / var(--n, 4)); background: currentColor; opacity: .22; }
+.hud-fill { position: absolute; left: 0; top: 0; height: 2px; width: calc(var(--k, 0) * (100px / var(--n, 4) + 6px)); background: currentColor; opacity: .6; transition: width .9s cubic-bezier(.65, 0, .35, 1); }
+.hud-pill { position: absolute; top: 0; height: 2px; left: calc(var(--k, 0) * (100px / var(--n, 4) + 6px)); width: calc(200px / var(--n, 4)); background: currentColor; box-shadow: 0 0 12px var(--accent); transition: left .9s cubic-bezier(.65, 0, .35, 1); }
+.hud-title { font-weight: 400; font-size: clamp(24px, 2.4vw, 38px); line-height: 1.1; letter-spacing: -0.025em; color: var(--ink-strong); padding-right: 24px; text-wrap: balance; }
+.hud-title .hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.hud-title .hw > span { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .hud-fill, .hud-pill, .ch-hud { transition: none; } }
+
 /* ---------- narrow screens ---------- */
 @media (max-width: 860px) {
   .p-tagline { grid-column: 1 / -1; }

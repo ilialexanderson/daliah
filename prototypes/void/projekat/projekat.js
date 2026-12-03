@@ -346,4 +346,81 @@
     lb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
     lb.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
   }
+  // ---- chapter eyebrow (wide screens): one fixed indicator that follows the story ----
+  // The number counts to the new chapter, the lit bar glides to its segment and the chapter title
+  // slides out and back in, word by word. Narrow screens keep the inline eyebrow above each chapter.
+  const chapters = $$(".story .ch"), storyEl = document.querySelector(".story");
+  if (chapters.length && storyEl) {
+    const N = chapters.length, wideMQ = matchMedia("(min-width: 861px)");
+    const titles = chapters.map((c) => c.querySelector(".ch-title > span:last-child")?.textContent.trim() || "");
+    const figs = $$(".story .m");
+    const hud = document.createElement("div");
+    hud.className = "ch-hud"; hud.setAttribute("aria-hidden", "true");
+    hud.style.setProperty("--n", N); hud.style.setProperty("--k", 0);
+    hud.innerHTML = `<div class="hud-eye mono"><span class="hud-n">01</span><span class="hud-track"><i class="hud-fill"></i>${"<u></u>".repeat(N)}<b class="hud-pill"></b></span></div><div class="hud-title"></div>`;
+    document.body.appendChild(hud);
+    const nEl = hud.querySelector(".hud-n"), tEl = hud.querySelector(".hud-title");
+    const pad = (v) => String(v).padStart(2, "0");
+    let cur = -1, shown = 1, numRaf = 0, token = 0, ticking = false;
+
+    const words = (text) => text.split(/\s+/).filter(Boolean).flatMap((w, i, a) => {
+      const hw = document.createElement("span"); hw.className = "hw";
+      const s = document.createElement("span"); s.textContent = w; hw.appendChild(s);
+      return i < a.length - 1 ? [hw, document.createTextNode(" ")] : [hw];
+    });
+    const inner = () => [...tEl.querySelectorAll(".hw > span")];
+    const setInstant = (idx) => {
+      token++; cancelAnimationFrame(numRaf);
+      shown = idx + 1; nEl.textContent = pad(shown); tEl.replaceChildren(...words(titles[idx]));
+    };
+    const countTo = (to) => {
+      cancelAnimationFrame(numRaf);
+      const from = shown;
+      if (reduce || from === to) { shown = to; nEl.textContent = pad(to); return; }
+      const t0 = performance.now(), dur = 520 + Math.abs(to - from) * 90;
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        shown = Math.round(from + (to - from) * e); nEl.textContent = pad(shown);
+        if (p < 1) numRaf = requestAnimationFrame(step);
+      };
+      numRaf = requestAnimationFrame(step);
+    };
+    const swapTitle = (idx) => {
+      const mine = ++token, old = inner();
+      const put = () => {
+        tEl.replaceChildren(...words(titles[idx]));
+        if (!reduce) inner().forEach((s, i) => s.animate([{ transform: "translateY(110%)" }, { transform: "translateY(0)" }], { duration: 640, delay: i * 45, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
+      };
+      if (reduce || !old.length) return put();
+      Promise.all(old.map((s, i) => s.animate([{ transform: "translateY(0)" }, { transform: "translateY(-110%)" }], { duration: 300, delay: i * 25, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).finished))
+        .then(() => { if (mine === token) put(); }).catch(() => {});
+    };
+    const place = () => { // the fixed box lines up with the title column of the story grid
+      const r = storyEl.getBoundingClientRect(), col = (r.width - 11 * 24) / 12;
+      hud.style.setProperty("--hx", r.left + "px"); hud.style.setProperty("--hw", col * 4 + 3 * 24 + "px");
+    };
+    const update = () => {
+      ticking = false;
+      if (!wideMQ.matches) return;
+      const line = innerHeight * 0.42;
+      let idx = -1;
+      chapters.forEach((c, i) => { if (c.getBoundingClientRect().top <= line) idx = i; });
+      let visible = idx >= 0 && chapters[N - 1].getBoundingClientRect().bottom > innerHeight * 0.3;
+      if (visible) { // step aside while a wide picture or video passes behind it
+        const h = hud.getBoundingClientRect();
+        visible = !figs.some((f) => { const b = f.getBoundingClientRect(); return b.bottom > h.top - 24 && b.top < h.bottom + 24 && b.right > h.left - 24 && b.left < h.right + 24; });
+      }
+      if (idx >= 0 && idx !== cur) {
+        const first = cur < 0;
+        cur = idx; hud.style.setProperty("--k", idx);
+        if (first || !visible) setInstant(idx); else { countTo(idx + 1); swapTitle(idx); }
+      }
+      hud.classList.toggle("on", visible);
+    };
+    const sync = () => { document.body.classList.toggle("has-hud", wideMQ.matches); hud.hidden = !wideMQ.matches; place(); update(); };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener("resize", () => { place(); update(); });
+    wideMQ.addEventListener("change", sync);
+    sync();
+  }
 })();

@@ -414,7 +414,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=17">
+<link rel="stylesheet" href="../projekat.css?v=18">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -460,7 +460,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=15" data-slug="{slug}"></script>
+<script src="../projekat.js?v=16" data-slug="{slug}"></script>
 </body>
 </html>
 """
@@ -510,7 +510,7 @@ def about_page(meta, body, en):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat/projekat.css?v=17">
+<link rel="stylesheet" href="../projekat/projekat.css?v=18">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--o-nama has-none" style="--accent:{cfg["accent"]}">
@@ -545,7 +545,7 @@ def about_page(meta, body, en):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat/projekat.js?v=15" data-slug="o-nama"></script>
+<script src="../projekat/projekat.js?v=16" data-slug="o-nama"></script>
 </body>
 </html>
 """

@@ -1,36 +1,27 @@
 ---
 slug: o-nama
 title: "o nama"
-tagline: "uživamo u strateškom pozicioniranju brenda, istraživanju prije prve skice, konceptima koji mirišu ekstra i komunikaciji koja ne smrdi na copy-paste."
+tagline: "kreativna agencija iz Sarajeva."
 seo_title: "o nama"
 seo_description: "daliah je kreativna agencija iz Sarajeva: strategija brenda, kreativni koncepti, foto i video, dizajn, društvene mreže i web."
 ---
 
 # o nama
 
-uživamo u strateškom pozicioniranju brenda, istraživanju prije prve skice, konceptima koji mirišu ekstra i komunikaciji koja ne smrdi na copy-paste.
+kreativna agencija iz Sarajeva.
 
-## Ko smo
+## Šta radimo
 
-daliah je kreativna agencija iz Sarajeva.
-
-Radimo strategiju i pozicioniranje brenda, kreativne koncepte, foto i video, dizajn, društvene mreže i web.
+- [integrisane kampanje](../radovi/#integrisane)
+- [foto i video](../radovi/#foto-video)
+- [dizajn](../radovi/#dizajn)
+- [društvene mreže](../radovi/#social)
+- [web](../radovi/#web)
 
 ## Kako radimo
 
-Počinjemo istraživanjem, prije prve skice. Koncept mora imati razlog da postoji, a komunikacija mora zvučati kao brend, a ne kao šablon.
+Svaki sadržaj ima razlog zašto postoji.
 
-## Radovi
-
-- [Cupra](../projekat/cupra/): dva grada, dvije rijeke i jedan brend koji se ponaša kao obje.
-- [Bash](../projekat/bash/): kampanja koja nije izgledala kao kampanja.
-- [Mirza Mustafagić](../projekat/mirza/): video-first strategija koja zadržava pažnju.
-- [Kodeks](../projekat/kodeks/): neki izazovi su previše dobri da bismo ih odbili.
-- [OMG](../projekat/omg/): priča koja je došla poslije par kilometara trčanja.
-- [O'biljno dobar kejs](../projekat/sting/): reklama o pravljenju reklame.
+Pokazujemo i proces, ne samo rezultat. Ponekad je baš on reklama.
 
 [svi radovi](../radovi/)
-
-## Kontakt
-
-Pišite nam na [hello@daliah.ba](mailto:hello@daliah.ba) ili nazovite [+387 61 919 909](tel:+38761919909). Sarajevo, Bosna i Hercegovina.
