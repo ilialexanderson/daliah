@@ -3,10 +3,10 @@
 (() => {
   const I18N = {
     bs: { all: "svi radovi", backall: "nazad na sve radove", contact: "kontakt", client: "klijent", year: "godina", services: "usluge", read: "čitanje", next: "još jedan projekat",
-      play: "pogledaj film", open: "otvori", visit: "posjeti", foot: "imate projekat? <em>pričajmo</em>.", other: "EN", close: "zatvori",
+      play: "pogledaj film", open: "otvori", visit: "posjeti", foot: "imate projekat? <em>pričajmo</em>.", other: "EN", close: "zatvori", ep: "epizoda", reel: "pogledaj reel", igopen: "otvori na Instagramu",
       tags: { integrisane: "integrisane kampanje", "foto-video": "foto i video", dizajn: "dizajn", social: "društvene mreže", web: "web" } },
     en: { all: "all work", backall: "back to all our work", contact: "contact", client: "client", year: "year", services: "services", read: "read", next: "another project",
-      play: "watch the film", open: "open", visit: "visit", foot: "got a project? <em>let's talk</em>.", other: "BS", close: "close",
+      play: "watch the film", open: "open", visit: "visit", foot: "got a project? <em>let's talk</em>.", other: "BS", close: "close", ep: "episode", reel: "watch the reel", igopen: "open on Instagram",
       tags: { integrisane: "integrated campaigns", "foto-video": "photo and video", dizajn: "design", social: "social media", web: "web" } },
   };
   let LANG = "bs";
@@ -31,7 +31,7 @@
     }
   }
   $$("[data-t]").forEach((el) => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
-  $$("[data-yt-open]").forEach((b) => b.setAttribute("aria-label", `${T.play}: ${b.querySelector(".vv-t")?.textContent || ""}`));
+  $$("[data-yt-open], [data-ig-open]").forEach((b) => b.setAttribute("aria-label", `${b.dataset.igOpen ? T.reel : T.play}: ${b.querySelector(".vv-t")?.textContent || ""}`));
   $$("[data-t-html]").forEach((el) => { if (T[el.dataset.tHtml]) el.innerHTML = T[el.dataset.tHtml]; });
   $$("[data-tag]").forEach((el) => { el.textContent = T.tags[el.dataset.tag] || el.textContent; });
   const lang = document.getElementById("lang");
@@ -287,20 +287,23 @@
   addEventListener("resize", sizeFrames);
 
   // ---- film card: opens the film in a large player over the page; the player loads only on click ----
-  const films = $$("[data-yt-open]");
+  const films = $$("[data-yt-open], [data-ig-open]");
   if (films.length) {
     const vl = document.createElement("div");
     vl.className = "vl"; vl.setAttribute("role", "dialog"); vl.setAttribute("aria-modal", "true");
-    vl.innerHTML = `<div class="vl-box"></div><button class="vl-x mono" type="button">${T.close} ✕</button>`;
+    vl.innerHTML = `<div class="vl-box"></div><button class="vl-x mono" type="button">${T.close} ✕</button><a class="vl-ig mono" target="_blank" rel="noopener" hidden>${T.igopen} ↗</a>`;
     document.body.appendChild(vl);
-    const box = vl.querySelector(".vl-box");
+    const box = vl.querySelector(".vl-box"), igLink = vl.querySelector(".vl-ig");
     let opener = null;
-    const close = () => { vl.classList.remove("open"); box.innerHTML = ""; document.documentElement.style.overflow = ""; opener?.focus?.(); };
+    const close = () => { vl.classList.remove("open"); box.innerHTML = ""; igLink.hidden = true; document.documentElement.style.overflow = ""; opener?.focus?.(); };
     films.forEach((b) => b.addEventListener("click", () => {
       opener = b;
       const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.ytOpen}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      const ig = b.dataset.igOpen;
+      // reels: Instagram's own embed, loaded only on click; a link below opens the reel on Instagram itself
+      f.src = ig ? `https://www.instagram.com/reel/${ig}/embed/` : `https://www.youtube-nocookie.com/embed/${b.dataset.ytOpen}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.title = b.getAttribute("aria-label") || document.title;
+      vl.classList.toggle("vl--ig", !!ig); igLink.hidden = !ig; if (ig) igLink.href = `https://www.instagram.com/stingray.fit/reel/${ig}/`;
       box.appendChild(f); vl.classList.add("open"); document.documentElement.style.overflow = "hidden"; vl.querySelector(".vl-x").focus();
     }));
     vl.querySelector(".vl-x").onclick = close;

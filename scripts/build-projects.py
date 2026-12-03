@@ -62,8 +62,11 @@ LAYOUT = {
     ),
     "sting": dict(
         accent="#8DBE6A",
-        hero=dict(type="none"),  # no media yet: episode videos and BTS photos still to come
-        after={},
+        hero=dict(type="none"),  # BTS photos still to come
+        after={2: [("reels",
+                    ("DYEV_Nso0HT", "ep1.jpg", 1, "musli i mlijeko"),
+                    ("DYWbv5Noy3W", "ep2.jpg", 2, "voćno-žitni snack"),
+                    ("DYoTr8_IG2l", "ep3.jpg", 3, "juha od paradajza"))]},
         pulls=["Zato smo odlučili", "često je jednostavno najbolje."],
     ),
 }
@@ -189,6 +192,15 @@ def figure(slug, kind, srcs, title):
                 f'<span class="vv-play" aria-hidden="true"><span class="hv-dot"></span></span></span>'
                 f'<span class="vv-meta"><span class="vv-k mono">film</span><span class="vv-t">{html.escape(label)}</span>'
                 f'<span class="vv-go mono"><span data-t="play">pogledaj film</span> →</span></span></button></figure>')
+    if kind == "reels":
+        cards = "".join(
+            f'<button type="button" class="vv vv--ep" data-ig-open="{rid}" aria-label="pogledaj reel: epizoda {n}, {html.escape(lab)}">'
+            f'<span class="vv-card" data-frame><span class="m-img">{img(slug, poster, f"epizoda {n}: {lab}")}</span>'
+            f'<span class="vv-play" aria-hidden="true"><span class="hv-dot"></span></span></span>'
+            f'<span class="vv-meta"><span class="vv-k mono"><span data-t="ep">epizoda</span> {n}</span><span class="vv-t">{html.escape(lab)}</span>'
+            f'<span class="vv-go mono"><span data-t="reel">pogledaj reel</span> →</span></span></button>'
+            for rid, poster, n, lab in srcs)
+        return f'<figure class="m m--reels" data-reveal>{cards}</figure>'
     if kind in ("pair", "trio"):
         cells = "".join(f'<div class="m-cell" data-frame data-tilt data-lb><div class="m-img">{img(slug, s, alt(i))}</div></div>' for i, s in enumerate(srcs))
         return f'<figure class="m m--{kind}" data-reveal>{cells}</figure>'
@@ -398,7 +410,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=14">
+<link rel="stylesheet" href="../projekat.css?v=15">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -444,7 +456,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=12" data-slug="{slug}"></script>
+<script src="../projekat.js?v=13" data-slug="{slug}"></script>
 </body>
 </html>
 """

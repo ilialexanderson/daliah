@@ -197,6 +197,17 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .vl.open { opacity: 1; pointer-events: auto; }
 .vl-box { width: min(92vw, calc(86vh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; } /* the film is a vertical Short */
 .vl-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+.m--reels { grid-column: 2 / span 10; justify-self: center; width: min(100%, 1040px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 40px); align-items: start; }
+.m--reels .vv { flex-direction: column; gap: 16px; }
+.m--reels .vv-card { width: 100%; }
+.m--reels .vv:nth-child(2) { margin-top: clamp(40px, 10vh, 120px); }
+.m--reels .vv:nth-child(3) { margin-top: clamp(14px, 4vh, 50px); }
+.m--reels .vv-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.m--reels .vv-t { font-size: clamp(20px, 2vw, 30px); }
+/* reels open in Instagram's embed: taller than 9:16 because the embed adds its own header and footer */
+.vl--ig .vl-box { aspect-ratio: auto; height: 92vh; width: min(94vw, calc((92vh - 150px) * 9 / 16 + 8px)); min-width: min(94vw, 340px); background: #fff; }
+.vl-ig { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; padding: 12px 18px; color: var(--ink-dim); text-decoration: none; transition: color .3s; }
+.vl-ig:hover { color: var(--ink-strong); }
 .vl-x { appearance: none; position: absolute; top: 10px; right: 10px; padding: 18px; background: none; border: 0; color: var(--ink-strong); cursor: pointer; font: inherit; }
 .hv:hover .hv-play { background: rgba(21, 11, 23, .55); border-color: var(--accent); }
 .hv:active .hv-play { scale: .94; }
@@ -295,6 +306,12 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 /* ---------- narrow screens ---------- */
 @media (max-width: 860px) {
   .p-tagline { grid-column: 1 / -1; }
+  .m--reels { grid-column: 1 / -1; gap: 10px; }
+  .m--reels .vv { gap: 10px; }
+  .m--reels .vv:nth-child(n) { margin-top: 0; }
+  .m--reels .vv-play { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .m--reels .vv-t { font-size: 15px; line-height: 1.1; }
+  .m--reels .vv-go { display: none; }
   /* narrow: the services stack into a vertical list, one dot per line */
   .facts { gap: 28px 40px; }
   .facts div:has([data-tag]) { flex-basis: 100%; }
