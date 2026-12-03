@@ -15,6 +15,7 @@ const CFG = {
   camera: { z: 8, dolly: 3, mouse: 0.55, damp: 0.045 },
   focus: { from: 17, to: 7.2 },
   scrollDamp: 0.085,
+  maxRate: 0.3, // the hook never advances faster than this much of its length per second, so a hard flick can't skip the animations
   // the two explosions are locked animations: scroll into one and the page freezes while it plays through
   // at this pace (hook fractions per second). Everywhere else (the text writing out, the grid) the
   // playhead simply follows the scroll, both ways.
@@ -1095,14 +1096,15 @@ function startGL() {
           // plus whatever you kept scrolling meanwhile (the title explosion hands over to the text; the blast stops at the grid)
           const end = voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx();
           const grid = CFG.explode.end * end;
-          const carry = G.b >= CFG.explode.end ? 0 : Math.max(0, state.carry);
+          const carry = G.b >= CFG.explode.end ? 0 : Math.min(innerHeight * 0.5, Math.max(0, state.carry)); // a flick during the lock only carries a little further
           const to = Math.min(Math.max(state.lockY, G.b * end) + carry, grid);
           endGate();
           if (scrollY < to) scrollTo({ top: to, behavior: "instant" });
           readScroll();
         }
       } else {
-        const step = (state.scrollTarget - state.scroll) * (1 - Math.pow(1 - CFG.scrollDamp, dt * 60));
+        let step = (state.scrollTarget - state.scroll) * (1 - Math.pow(1 - CFG.scrollDamp, dt * 60));
+        if (!state.skip) { const cap = CFG.maxRate * Math.min(dt, 0.05); step = Math.max(-cap, Math.min(cap, step)); }
         let next = state.scroll + step;
         if (step > 0 && !reduceMotion && !state.skip) {
           for (const G of GATES) {
