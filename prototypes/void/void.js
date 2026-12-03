@@ -1166,7 +1166,7 @@ function startGL() {
     state.drift += (innerHeight * (0.55 * u + 0.9 * u * u) - state.drift) * (1 - Math.exp(-dt * 7));
     state.over = over;
     // the strip rises with the scroll to the middle of the screen, zooming 20% on the way, and rests there before the contact section rolls in
-    const rt = gridExtraPx ? 0 : Math.max(0, Math.min(2, (over - innerHeight * 0.3) / (innerHeight * 0.6))), riseT = 0.9 * (1 - Math.pow(1 - Math.min(1, rt), 2)) + 0.45 * rt; // reaches the middle around 60% of the way, then keeps drifting up at a steady slow pace for as long as it is visible (it never stops) // trails just behind the cards as they leave // eases out: it slows as it reaches the middle and then stays there
+    const rt = gridExtraPx ? 0 : Math.max(0, Math.min(2, (over - innerHeight * 0.3) / (innerHeight * 0.6))), riseT = 0.9 * (1 - Math.pow(1 - Math.min(1, rt), 2)) + 0.2 * rt; // reaches the middle around 60% of the way, then keeps drifting up at a steady slow pace for as long as it is visible (it never stops) // trails just behind the cards as they leave // eases out: it slows as it reaches the middle and then stays there
     state.rise += (riseT - state.rise) * (1 - Math.exp(-dt * 8));
     clientsEl?.style.setProperty("--rise", state.rise.toFixed(4));
     const lift = gridExtraPx ? (state.gridScroll / innerHeight) * gridHv : (state.drift / innerHeight) * gridHv; // phone: the grid scrolls up with the page
@@ -1329,7 +1329,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   document.addEventListener("mouseleave", rest);
   // fisheye: under the cursor a logo swells, and the ones around it are pushed outward as it does (the cloud lens); everything eases, nothing jumps
   const lis = [...track.children], cs = items.map(() => ({ s: 1, dx: 0 })); let sx = null;
-  const zoom = () => 1 + 0.7 * Math.pow(parseFloat(host?.style.getPropertyValue("--rise")) || 0, 2);
+  const zoom = () => 1 + 1 * Math.pow(parseFloat(host?.style.getPropertyValue("--rise")) || 0, 2);
   const swell = () => {
     const z = zoom();
     if (cx !== null) sx = sx === null ? cx : sx + (cx - sx) * 0.25;
