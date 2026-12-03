@@ -4,7 +4,7 @@ lang: en
 title: "Kodeks case study."
 grid_title: "Kodeks case"
 tagline: "Some challenges are too good to turn down. KODEKS is one of them."
-seo_title: "Kodeks case study."
+seo_title: "Kodeks case study"
 seo_description: "Some challenges are too good to turn down. KODEKS is one of them."
 ---
 
