@@ -506,7 +506,7 @@ def about_page(meta, body, en):
 <meta property="og:title" content="{e(meta["title"])} · daliah">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/media/og-home.jpg">
+<meta property="og:image" content="{SITE}/{meta.get("og_image", "media/og-home.jpg")}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts.css?v=8">
