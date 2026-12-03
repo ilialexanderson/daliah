@@ -46,7 +46,7 @@ const I18N = {
   bs: {
     title: "daliah · kreativna agencija iz Sarajeva",
     html: {
-      tagline: "uživamo u strateškom pozicioniranju brenda, kreativnom problem-solvingu, unikatnim objavama, konceptima koji <em>mirišu</em> ekstra i komunikaciji koja ne smrdi na copy-paste.",
+      tagline: "uživamo u strateškom pozicioniranju brenda, istraživanju prije prve skice, konceptima koji <em>mirišu</em> ekstra i komunikaciji koja ne smrdi na copy-paste.",
       skip: 'preskoči na radove <span aria-hidden="true">↓</span>',
       "hint-text": "skrolaj",
       "nav-contact": "kontakt",
@@ -65,7 +65,7 @@ const I18N = {
   en: {
     title: "daliah · creative agency, Sarajevo",
     html: {
-      tagline: "we love strategic brand positioning, creative problem-solving, one-of-a-kind posts, concepts that <em>smell</em> extra good and communication that doesn't stink of copy-paste.",
+      tagline: "we love strategic brand positioning, research before the first sketch, concepts that <em>smell</em> extra good and communication that doesn't stink of copy-paste.",
       skip: 'skip to the work <span aria-hidden="true">↓</span>',
       "hint-text": "scroll",
       "nav-contact": "contact",

@@ -4,4 +4,4 @@ seo_description_old: "marketing agencija sarajevo - strateško pozicioniranje br
 filters: [sve, integrisane, foto-video, dizajn, social, web]
 ---
 
-uživamo u strateškom pozicioniranju brenda, kreativnom problem-solvingu, unikatnim objavama, konceptima koji mirišu ekstra i komunikaciji koja ne smrdi na copy-paste.
+uživamo u strateškom pozicioniranju brenda, istraživanju prije prve skice, konceptima koji mirišu ekstra i komunikaciji koja ne smrdi na copy-paste.
