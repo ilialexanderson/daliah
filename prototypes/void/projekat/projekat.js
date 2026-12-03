@@ -36,6 +36,7 @@
   $$("[data-tag]").forEach((el) => { el.textContent = T.tags[el.dataset.tag] || el.textContent; });
   const lang = document.getElementById("lang");
   lang.textContent = T.other;
+  lang.setAttribute("aria-label", LANG === "en" ? "BS, bosanski" : "EN, English");
   lang.addEventListener("click", () => {
     try { localStorage.setItem("lang", LANG === "en" ? "bs" : "en"); sessionStorage.setItem("toTop", "1"); } catch {}
     const u = new URL(location.href); u.hash = ""; u.searchParams.delete("lang"); location.href = u.toString();
@@ -290,7 +291,7 @@
   const films = $$("[data-yt-open], [data-ig-open]");
   if (films.length) {
     const vl = document.createElement("div");
-    vl.className = "vl"; vl.setAttribute("role", "dialog"); vl.setAttribute("aria-modal", "true");
+    vl.className = "vl"; vl.setAttribute("role", "dialog"); vl.setAttribute("aria-modal", "true"); vl.setAttribute("aria-label", "video");
     vl.innerHTML = `<div class="vl-box"></div><button class="vl-x mono" type="button">${T.close} ✕</button><a class="vl-ig mono" target="_blank" rel="noopener" hidden>${T.igopen} ↗</a>`;
     document.body.appendChild(vl);
     const box = vl.querySelector(".vl-box"), igLink = vl.querySelector(".vl-ig");
@@ -315,7 +316,7 @@
   const lbItems = $$("[data-lb]");
   if (lbItems.length) {
     const lb = document.createElement("div");
-    lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true");
+    lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", LANG === "en" ? "gallery" : "galerija");
     lb.innerHTML = `<img alt=""><button class="lb-x mono" type="button">${T.close} ✕</button><button class="lb-p" type="button" aria-label="previous">←</button><button class="lb-n" type="button" aria-label="next">→</button><span class="lb-c mono"></span>`;
     document.body.appendChild(lb);
     const im = lb.querySelector("img"), cnt = lb.querySelector(".lb-c");

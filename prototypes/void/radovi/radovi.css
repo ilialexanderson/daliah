@@ -1,6 +1,6 @@
 /* radovi: the full list of case studies. Same void, same type as the hook. */
 :root {
-  --void: #150b17; --ink: rgba(232, 222, 236, 0.9); --ink-strong: #f6eff8; --ink-dim: rgba(214, 198, 222, 0.56);
+  --void: #150b17; --ink: rgba(232, 222, 236, 0.9); --ink-strong: #f6eff8; --ink-dim: rgba(214, 198, 222, 0.62);
   --hair: rgba(214, 198, 222, 0.18); --hair-strong: rgba(214, 198, 222, 0.42); --lilac: #c9a2cf;
   --display: "Plus Jakarta Sans", system-ui, sans-serif; --accent: "DM Serif Display", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace; --gutter: clamp(18px, 3.2vw, 44px);
