@@ -6,3 +6,10 @@
 /projekat/kodeks /projekat/kodeks/ 301
 /projekat/omg /projekat/omg/ 301
 /projekat/sting /projekat/sting/ 301
+
+# Old Webflow service pages: each one opens the work grid with its filter on.
+/usluga/foto-video /radovi/#foto-video 301
+/usluga/integrated /radovi/#integrisane 301
+/usluga/dizajn /radovi/#dizajn 301
+/usluga/social /radovi/#social 301
+/usluga/web /radovi/#web 301
