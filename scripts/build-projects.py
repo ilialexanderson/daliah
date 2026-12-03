@@ -419,7 +419,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <header class="bar">
   <a class="brand" href="../../" aria-label="daliah">{WORDMARK}</a>
   <nav class="bar-right mono">
-    <a href="../../radovi/" class="link back"><span aria-hidden="true">←</span> <span data-t="all">svi radovi</span></a>
+    <a href="../../o-nama/" class="link" data-t="about">o nama</a>
     <button type="button" id="lang" class="lang" aria-label="EN, English">EN</button>
     <a href="../../#kontakt" class="link" data-t="contact">kontakt</a>
   </nav>
@@ -457,7 +457,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=14" data-slug="{slug}"></script>
+<script src="../projekat.js?v=15" data-slug="{slug}"></script>
 </body>
 </html>
 """
@@ -470,6 +470,82 @@ def read_md(path):
     meta, body = frontmatter(path.read_text())
     body = re.sub(r"^# .+\n+(.+\n)?", "", body.lstrip(), count=1)  # H1 + tagline repeat the frontmatter
     return meta, body
+
+
+def about_page(meta, body, en):
+    """/o-nama/: the about page, in the same chrome as a case study (text from content/site/o-nama*.md)."""
+    cfg = dict(accent="#C7A6E6", hero=dict(type="none"), after={}, pulls=[])
+    parts = story_parts("o-nama", body, cfg, meta)
+    meta_en, body_en = en
+    q = html.escape
+    story_en = "".join(story_parts("o-nama", body_en, cfg, meta_en))
+    en_tpl = (f'<template id="en-content" data-title="{q(meta_en["title"])}" data-tagline="{q(meta_en.get("tagline", ""))}" '
+              f'data-seo="{q(meta_en.get("seo_title") or meta_en["title"])}" data-desc="{q(meta_en.get("seo_description") or "")}">{story_en}</template>')
+    url = f"{SITE}/o-nama/"
+    desc = meta["seo_description"]
+    ld = {"@context": "https://schema.org", "@type": "AboutPage", "name": meta["title"], "url": url, "inLanguage": "bs",
+          "about": {"@id": f"{SITE}/#org"}}
+    e = html.escape
+    return f"""<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(meta["seo_title"])} · daliah</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#150b17">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/media/daliah-logo.svg" type="image/svg+xml">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="daliah">
+<meta property="og:locale" content="bs_BA">
+<meta property="og:title" content="{e(meta["title"])} · daliah">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/media/og-home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts.css?v=8">
+<link rel="stylesheet" href="../projekat/projekat.css?v=16">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body class="p p--o-nama has-none" style="--accent:{cfg["accent"]}">
+<span class="readbar" aria-hidden="true"><i></i></span>
+<header class="bar">
+  <a class="brand" href="../" aria-label="daliah">{WORDMARK}</a>
+  <nav class="bar-right mono">
+    <a href="../radovi/" class="link back"><span aria-hidden="true">←</span> <span data-t="all">svi radovi</span></a>
+    <button type="button" id="lang" class="lang" aria-label="EN, English">EN</button>
+    <a href="../#kontakt" class="link" data-t="contact">kontakt</a>
+  </nav>
+</header>
+
+<main>
+  <header class="intro">
+    <h1 class="p-title" data-split>{e(meta["title"])}</h1>
+    <p class="p-tagline" data-split>{e(meta["tagline"])}</p>
+  </header>
+
+  <article class="story">
+    {"".join(parts)}
+  </article>
+  {en_tpl}
+</main>
+
+<footer class="foot">
+  <p class="foot-line" data-t-html="foot">imate projekat? <em>pričajmo</em>.</p>
+  <div class="foot-links mono">
+    <a class="link" href="mailto:hello@daliah.ba">hello@daliah.ba</a>
+    <a class="link" href="tel:+38761919909">+387 61 919 909</a>
+    <a class="link" href="https://www.instagram.com/daliah.agency/" rel="noopener">instagram ↗</a>
+    <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
+  </div>
+</footer>
+<script src="../projekat/projekat.js?v=15" data-slug="o-nama"></script>
+</body>
+</html>
+"""
 
 
 def main():
@@ -492,6 +568,11 @@ def main():
                    "title_en": (ens[o][0].get("grid_title") or ens[o][0]["title"]) if o in ens else ""} for o in ORDER if o != slug]
         (d / "index.html").write_text(page(slug, meta, body, LAYOUT[slug], (metas[nslug][0], LAYOUT[nslug]), others, ens.get(slug)))
         print("wrote", d.relative_to(ROOT) / "index.html")
+    SITE_SRC = ROOT / "content" / "site"
+    a_dir = OUT.parent / "o-nama"
+    a_dir.mkdir(parents=True, exist_ok=True)
+    (a_dir / "index.html").write_text(about_page(*read_md(SITE_SRC / "o-nama.md"), read_md(SITE_SRC / "o-nama.en.md")))
+    print("wrote", a_dir.relative_to(ROOT) / "index.html")
 
 
 if __name__ == "__main__":

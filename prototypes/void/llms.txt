@@ -4,6 +4,10 @@
 
 The site is in Bosnian. Case studies are the main content.
 
+## About
+
+- [O nama](https://www.daliah.ba/o-nama/): who daliah is, how we work, selected projects and contact
+
 ## Work (radovi)
 
 - [Svi radovi](https://www.daliah.ba/radovi/): selected projects: branding, photo and video, design, social media and web
