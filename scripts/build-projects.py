@@ -422,7 +422,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <header class="bar">
   <a class="brand" href="../../" aria-label="daliah">{WORDMARK}</a>
   <nav class="bar-right mono">
-    <a href="../../o-nama/" class="link" data-t="about">o nama</a>
+    <a href="../../o-nama/" class="link" data-t="about">mi smo</a>
     <button type="button" id="lang" class="lang" aria-label="EN, English">EN</button>
     <a href="../../#kontakt" class="link" data-t="contact">kontakt</a>
   </nav>
@@ -460,7 +460,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=16" data-slug="{slug}"></script>
+<script src="../projekat.js?v=17" data-slug="{slug}"></script>
 </body>
 </html>
 """
@@ -545,7 +545,7 @@ def about_page(meta, body, en):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat/projekat.js?v=16" data-slug="o-nama"></script>
+<script src="../projekat/projekat.js?v=17" data-slug="o-nama"></script>
 </body>
 </html>
 """

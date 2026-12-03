@@ -3,7 +3,7 @@ slug: o-nama
 lang: en
 title: "we are..."
 tagline: "a creative agency from Sarajevo. The rest? We are not sure ourselves yet, but we will find out soon."
-seo_title: "about us"
+seo_title: "we are"
 seo_description: "daliah is a creative agency from Sarajevo: brand strategy, creative concepts, photo and video, design, social media and web."
 ---
 

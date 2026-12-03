@@ -2,10 +2,10 @@
 // The case study text is Bosnian only; the interface around it follows the EN/BS switch.
 (() => {
   const I18N = {
-    bs: { all: "svi radovi", about: "o nama", backall: "nazad na sve radove", contact: "kontakt", client: "klijent", year: "godina", services: "usluge", read: "čitanje", next: "još jedan projekat",
+    bs: { all: "svi radovi", about: "mi smo", backall: "nazad na sve radove", contact: "kontakt", client: "klijent", year: "godina", services: "usluge", read: "čitanje", next: "još jedan projekat",
       play: "pogledaj film", open: "otvori", visit: "posjeti", foot: "imate projekat? <em>pričajmo</em>.", other: "EN", close: "zatvori", ep: "epizoda", reel: "pogledaj reel", igopen: "otvori na Instagramu",
       tags: { integrisane: "integrisane kampanje", "foto-video": "foto i video", dizajn: "dizajn", social: "društvene mreže", web: "web" } },
-    en: { all: "all work", about: "about us", backall: "back to all our work", contact: "contact", client: "client", year: "year", services: "services", read: "read", next: "another project",
+    en: { all: "all work", about: "we are", backall: "back to all our work", contact: "contact", client: "client", year: "year", services: "services", read: "read", next: "another project",
       play: "watch the film", open: "open", visit: "visit", foot: "got a project? <em>let's talk</em>.", other: "BS", close: "close", ep: "episode", reel: "watch the reel", igopen: "open on Instagram",
       tags: { integrisane: "integrated campaigns", "foto-video": "photo and video", dizajn: "design", social: "social media", web: "web" } },
   };

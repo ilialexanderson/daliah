@@ -59,7 +59,7 @@ const I18N = {
     },
     formNote: "forma još nije aktivna. pišite nam na hello@daliah.ba",
     formSending: "šaljem…", formOk: "poslano. javit ćemo se uskoro.", formErr: "nije uspjelo. pišite nam na hello@daliah.ba",
-    copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "o nama", other: "EN",
+    copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "mi smo", other: "EN",
     tags: { pv: "foto-video", social: "integrisane · social", design: "integrisane · dizajn", web: "integrisane · web" },
     all: ["svi", "radovi"],
   },
@@ -79,7 +79,7 @@ const I18N = {
     },
     formNote: "the form isn't live yet. write to us at hello@daliah.ba",
     formSending: "sending…", formOk: "sent. we'll be in touch soon.", formErr: "that didn't work. write to us at hello@daliah.ba",
-    copy: "copy", copied: "copied", grid: "work", about: "about us", other: "BS",
+    copy: "copy", copied: "copied", grid: "work", about: "we are", other: "BS",
     tags: { pv: "photo-video", social: "integrated · social", design: "integrated · design", web: "integrated · web" },
     all: ["all", "work"],
   },
@@ -123,7 +123,7 @@ const PROJECTS = [
   { id: "svi", ar: 1.5, col: 2, kind: "cta", title: T.all.join(" "), tags: "", href: "radovi/" },
 ];
 // Phone (portrait): a grid designed for the narrow screen instead of a shrunken desktop masonry.
-// Rows: one full-width card, or a pair of portraits; "o nama" and "svi radovi" become slim full-width
+// Rows: one full-width card, or a pair of portraits; "mi smo" and "svi radovi" become slim full-width
 // bands. The grid can be taller than the screen; it then scrolls with the page once it's built.
 const PHONE_GRID = innerWidth / innerHeight < 0.8;
 const PHONE_ROWS = [["cupra", "bash"], ["kodeks"], ["mirza", "omg"], ["sting"], ["svi"], ["o-nama"]];
