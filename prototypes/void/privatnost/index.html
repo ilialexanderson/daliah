@@ -30,7 +30,6 @@
 
 <main>
   <section class="head">
-    <p class="eyebrow mono" id="eyebrow">daliah</p>
     <h1 class="title" id="title">privatnost, <em>ukratko</em>.</h1>
     <p class="nf-sub" id="p1">kad nam pišete kroz formu, dobijemo vaše ime, email i poruku. koristimo ih samo da vam odgovorimo: nema newslettera i podatke ne dajemo nikome.</p>
     <p class="nf-sub nf-p" id="p2">poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt nema kolačiće za praćenje.</p>
@@ -52,11 +51,11 @@
   (() => {
     const mail = '<a href="mailto:hello@daliah.ba">hello@daliah.ba</a>';
     const T = {
-      bs: { doc: "privatnost · daliah", eyebrow: "daliah", title: "privatnost, <em>ukratko</em>.",
+      bs: { doc: "privatnost · daliah", title: "privatnost, <em>ukratko</em>.",
         p1: "kad nam pišete kroz formu, dobijemo vaše ime, email i poruku. koristimo ih samo da vam odgovorimo: nema newslettera i podatke ne dajemo nikome.",
         p2: "poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt nema kolačiće za praćenje.",
         p3: `ako želite znati šta imamo o vama ili da to obrišemo, pišite na ${mail}.`, contact: "kontakt", other: "EN", label: "English" },
-      en: { doc: "privacy · daliah", eyebrow: "daliah", title: "privacy, <em>in short</em>.",
+      en: { doc: "privacy · daliah", title: "privacy, <em>in short</em>.",
         p1: "when you write to us through the form, we get your name, email and message. we use them only to reply: no newsletter, and we don't hand your data to anyone.",
         p2: "the message reaches us through Cloudflare and Resend, and we keep it in our mail (Google) for two years at most. the site has no tracking cookies.",
         p3: `to find out what we have about you, or to have it deleted, write to ${mail}.`, contact: "contact", other: "BS", label: "Bosanski" },
@@ -65,7 +64,7 @@
     try { lang = localStorage.getItem("lang") === "en" ? "en" : "bs"; const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "bs") { lang = q; localStorage.setItem("lang", q); } } catch {}
     const t = T[lang], $ = (id) => document.getElementById(id);
     document.documentElement.lang = lang; document.title = t.doc;
-    $("title").innerHTML = t.title; $("eyebrow").textContent = t.eyebrow; $("p1").textContent = t.p1; $("p2").textContent = t.p2; $("p3").innerHTML = t.p3;
+    $("title").innerHTML = t.title; $("p1").textContent = t.p1; $("p2").textContent = t.p2; $("p3").innerHTML = t.p3;
     $("nav-contact").textContent = t.contact; $("lang").textContent = t.other; $("lang").setAttribute("aria-label", t.label);
     $("lang").addEventListener("click", () => { try { localStorage.setItem("lang", lang === "en" ? "bs" : "en"); } catch {} const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString(); });
   })();
