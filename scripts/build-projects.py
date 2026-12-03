@@ -179,10 +179,61 @@ def as_stats(items):
 
 # ---- rendering ----
 
+def image_size(path):
+    """(width, height) read from a jpg, png or webp header, so the page can reserve the space before the image loads."""
+    try:
+        b = path.read_bytes()
+    except OSError:
+        return None
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        kind = b[12:16]
+        if kind == b"VP8X":
+            return int.from_bytes(b[24:27], "little") + 1, int.from_bytes(b[27:30], "little") + 1
+        if kind == b"VP8L":
+            bits = int.from_bytes(b[21:25], "little")
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+        if kind == b"VP8 ":
+            return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+    if b[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(b) and b[i] == 0xFF:
+            m, size = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
+            if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+                return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+            i += 2 + size
+    return None
+
+
+ALT_LANG = "bs"  # which language's alt text img() uses; story_parts switches it while it builds the EN copy
+
+
+def alt_texts(slug):
+    """content/projects/<slug>/alt.txt: one line per image, "file.webp: bosanski opis | english description"."""
+    f = SRC / slug / "alt.txt"
+    out = {}
+    if f.exists():
+        for line in f.read_text().splitlines():
+            if ":" in line and not line.lstrip().startswith("#"):
+                name, text = line.split(":", 1)
+                bs, _, en = text.partition("|")
+                out[name.strip()] = {"bs": bs.strip(), "en": (en or bs).strip()}
+    return out
+
+
+ALTS = {}
+
+
 def img(slug, src, alt="", cls="", eager=False):
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     c = f' class="{cls}"' if cls else ""
-    return f'<img src="../../media/p/{slug}/{src}" alt="{html.escape(alt)}"{c} {load} decoding="async">'
+    if slug not in ALTS:
+        ALTS[slug] = alt_texts(slug)
+    alt = ALTS[slug].get(src, {}).get(ALT_LANG) or alt  # a written description beats "kejs: 1"
+    wh = image_size(OUT.parent / "media" / "p" / slug / src)
+    dims = f' width="{wh[0]}" height="{wh[1]}"' if wh else ""
+    return f'<img src="../../media/p/{slug}/{src}" alt="{html.escape(alt)}"{c}{dims} {load} decoding="async">'
 
 
 def figure(slug, kind, srcs, title):
@@ -346,13 +397,18 @@ def hero_html(slug, h, meta):
 
 def story_parts(slug, body, cfg, meta):
     """The chapters of one language, with the media blocks between them."""
+    global ALT_LANG
     chunks = re.split(r"^## (.+)$", body, flags=re.M)
     chapters = [(chunks[i].strip(), chunks[i + 1]) for i in range(1, len(chunks), 2)]
     parts = []
-    for idx, (t, md) in enumerate(chapters):
-        parts.append(chapter_html(slug, idx, t, md, cfg, meta, len(chapters)))
-        for blk in cfg.get("after", {}).get(idx, []):
-            parts.append(figure(slug, blk[0], list(blk[1:]), meta["title"]))
+    ALT_LANG = "en" if meta.get("lang") == "en" else "bs"
+    try:
+        for idx, (t, md) in enumerate(chapters):
+            parts.append(chapter_html(slug, idx, t, md, cfg, meta, len(chapters)))
+            for blk in cfg.get("after", {}).get(idx, []):
+                parts.append(figure(slug, blk[0], list(blk[1:]), meta["title"]))
+    finally:
+        ALT_LANG = "bs"
     return parts
 
 

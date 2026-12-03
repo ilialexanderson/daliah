@@ -1,0 +1,6 @@
+# Alt text per image: file: bosanski opis | english description
+mirza_mustafagic.webp: Selfie dvojice nasmijanih muškaraca u autu, kadar iz Mirzinog sadržaja | A selfie of two laughing men in a car, a frame from Mirza's content
+mriza1.webp: Selfie dvojice nasmijanih muškaraca u autu, kadar iz Mirzinog sadržaja | A selfie of two laughing men in a car, a frame from Mirza's content
+mirza1.webp: Mirzina Instagram objava: video u ljubičastoj trenerci, s komentarima pratilaca | Mirza's Instagram post: a video in a purple tracksuit, with follower comments
+mirza3.webp: Mirzina Instagram objava: video na ulici, s komentarima pratilaca | Mirza's Instagram post: a street video, with follower comments
+mirza4.webp: Mirzina Instagram objava: video ispred zgrade, s komentarima pratilaca | Mirza's Instagram post: a video in front of a building, with follower comments

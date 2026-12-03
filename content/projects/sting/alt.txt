@@ -1,0 +1,5 @@
+# Alt text per image: file: bosanski opis | english description
+sting-card.jpg: Dva kadra iz serijala za O'plant: sto na livadi i paradajz koji pada oko glavnog lika | Two frames from the O'plant series: a table in a field and tomatoes falling around the host
+bts1.webp: Iza kamere: dvoje sjedi na travnjaku ispred kuće, uz veliko studijsko svjetlo | Behind the scenes: two people sitting on a lawn by a house, next to a large studio light
+bts2.webp: Iza kamere: razgovor u voćnjaku, kamera i softbox u prvom planu | Behind the scenes: a talk in an orchard, camera and softbox in front
+bts3.webp: Iza kamere: sto s bijelim stolnjakom na oranici između dva studijska svjetla | Behind the scenes: a table with a white cloth in a ploughed field between two studio lights

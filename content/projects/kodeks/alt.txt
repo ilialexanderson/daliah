@@ -1,0 +1,7 @@
+# Alt text per image: file: bosanski opis | english description
+kodeks-kejs.webp: Tim KODEKS-a ispred svijetlećeg logotipa | The KODEKS team in front of the lit logo
+kodeks1.webp: Četvero ljudi iz KODEKS-a ispred svijetlećeg logotipa | Four people from KODEKS in front of the lit logo
+kodeks_brochure.webp: Ruke drže plavu KODEKS brošuru | Hands holding a blue KODEKS brochure
+kdk_ig_1.jpg: KODEKS Instagram profil s novim izgledom objava | The KODEKS Instagram profile with the new post design
+kdk_ig_2.jpg: KODEKS objave na Instagramu: predstavljanje ljudi iz tima | KODEKS Instagram posts introducing people from the team
+kdk_ig_3.jpg: KODEKS objave i znak za 20 godina pouzdanih rješenja | KODEKS posts and the 20 years of reliable solutions mark

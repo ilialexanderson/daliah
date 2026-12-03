@@ -1,0 +1,6 @@
+# Alt text per image: file: bosanski opis | english description
+bash-kejs.webp: Ekipa ispred BASH-a tokom Sarajevo Film Festivala, iznad svijetleći natpis kampanje | The crew in front of BASH during Sarajevo Film Festival, the campaign sign lit above
+bash1.webp: Festivalska akreditacija s natpisom BASH, Coca-Cola čaša i pomfrit | A festival lanyard reading BASH, a Coca-Cola cup and fries
+bash2.webp: Snimanje kampanje: ekipa gleda kadar na kameri | On the shoot: the crew checking a shot on camera
+bash3.webp: Poslužavnik s pomfritom, burgerom i wrapom u BASH pakovanju | A tray of fries, a burger and a wrap in BASH packaging
+bash4.webp: Dvije BASH čaše se kucaju u festivalskoj noći | Two BASH cups raised in a toast on a festival night
