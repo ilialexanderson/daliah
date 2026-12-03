@@ -1,12 +1,12 @@
 ---
 slug: o-nama
-title: "o nama"
-tagline: "kreativna agencija iz Sarajeva."
+title: "mi smo..."
+tagline: "kreativna agencija iz Sarajeva. A ostalo? Ni mi još nismo sigurni, ali uskoro ćemo saznati."
 seo_title: "o nama"
 seo_description: "daliah je kreativna agencija iz Sarajeva: strategija brenda, kreativni koncepti, foto i video, dizajn, društvene mreže i web."
 ---
 
-# o nama
+# mi smo...
 
 kreativna agencija iz Sarajeva.
 
