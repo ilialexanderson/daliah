@@ -23,7 +23,7 @@ const CFG = {
   grain: 0.075,
   // timeline, as fractions of the hook scroll (5 screens)
   title: { out: 0.075 },
-  text: { start: 0.07, span: 0.36, word: 0.06, blur: 10 },
+  text: { start: 0.03, span: 0.4, word: 0.06, blur: 10 },
   tension: { start: 0.55, end: 0.72 },
   // from the blast to the finished grid is one short stretch of scroll (~1 screen), scrubbed both ways.
   // Times below are in 'build seconds' along that stretch: hold = text holds as particles
