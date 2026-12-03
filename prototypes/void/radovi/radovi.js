@@ -22,11 +22,11 @@ try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop");
 
 // Published case studies (polumaraton stays hidden: it is a draft). `ar` is the tile shape.
 const WORK = [
-  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", span: 4, ar: 0.8, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
+  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", pos: "22% 82%", span: 3, ar: 0.6, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
   { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 4, ar: 1.0, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
-  { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", span: 4, ar: 0.75, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
-  { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", span: 6, ar: 1.5, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
-  { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 3, ar: 0.9, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
+  { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", pos: "50% 30%", span: 3, ar: 0.7, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
+  { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", span: 5, ar: 1.5, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 4, ar: 1.2, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
   { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", span: 3, ar: 1.2, img: "../media/sting-card.jpg", tags: ["foto-video"] },
 ];
 const FILTERS = ["all", "integrisane", "foto-video", "dizajn", "social", "web"];
@@ -37,7 +37,7 @@ const grid = $("grid"), filters = $("filters");
 const tiles = WORK.map((w) => {
   const a = document.createElement("a");
   a.className = "tile"; a.href = `../projekat/${w.slug}/`; a.dataset.slug = w.slug;
-  a.innerHTML = `<span class="tw" style="aspect-ratio:${w.ar}"><span class="thumb"><img src="${w.img}" alt="${w.title}" loading="lazy" decoding="async"></span><span class="fr" aria-hidden="true"></span></span>` +
+  a.innerHTML = `<span class="tw" style="aspect-ratio:${w.ar}"><span class="thumb"><img src="${w.img}" style="object-position:${w.pos || "50% 50%"}" alt="${w.title}" loading="lazy" decoding="async"></span><span class="fr" aria-hidden="true"></span></span>` +
     `<span class="meta"><span class="name">${w.title}</span><span class="sub mono">${[w.client, w.year].filter(Boolean).join(" · ")}</span><span class="tags mono">${w.tags.map((t) => T.tags[t]).join(" · ")}</span></span>`;
   grid.appendChild(a);
   return { w, el: a, pos: null };
