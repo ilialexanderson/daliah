@@ -5,7 +5,7 @@ grid_title: "o'biljno dobar kejs"
 client: "Stingray"
 brand: "O'plant (Podravka)"
 year: "05/2026"
-hero: ./media/bts1.webp
+hero: ./media/sting-card.jpg
 tags: [foto-video]
 tagline: "Reklama o pravljenju reklame. Ispalo je bolje nego što zvuči."
 seo_title: "O'biljno dobar kejs"

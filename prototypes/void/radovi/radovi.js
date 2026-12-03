@@ -27,7 +27,7 @@ const WORK = [
   { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", ar: 0.8, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
   { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", ar: 1.5, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
   { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", ar: 1.5, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
-  { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", ar: 1.5, img: "../media/sting-kejs.jpg", tags: ["foto-video"] },
+  { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", ar: 1.5, img: "../media/sting-card.jpg", tags: ["foto-video"] },
 ];
 const FILTERS = ["all", "integrisane", "foto-video", "dizajn", "social", "web"];
 let active = "all";
