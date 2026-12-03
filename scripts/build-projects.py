@@ -416,6 +416,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <link rel="stylesheet" href="../../fonts.css?v=8">
 <link rel="stylesheet" href="../projekat.css?v=18">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script src="/ga.js?v=1" defer></script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
 <span class="readbar" aria-hidden="true"><i></i></span>
@@ -512,6 +513,7 @@ def about_page(meta, body, en):
 <link rel="stylesheet" href="../fonts.css?v=8">
 <link rel="stylesheet" href="../projekat/projekat.css?v=18">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script src="/ga.js?v=1" defer></script>
 </head>
 <body class="p p--o-nama has-none" style="--accent:{cfg["accent"]}">
 <span class="readbar" aria-hidden="true"><i></i></span>

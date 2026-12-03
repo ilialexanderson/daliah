@@ -18,6 +18,7 @@
   .nf-p { margin-top: 1em; }
   .nf-firm { margin-top: clamp(30px, 6vh, 60px); color: var(--ink-dim); }
 </style>
+<script src="/ga.js?v=1" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -32,7 +33,7 @@
   <section class="head">
     <h1 class="title" id="title">privatnost, <em>ukratko</em>.</h1>
     <p class="nf-sub" id="p1">kad nam pišete kroz formu, dobijemo vaše ime, email i poruku. koristimo ih samo da vam odgovorimo: nema newslettera i podatke ne dajemo nikome.</p>
-    <p class="nf-sub nf-p" id="p2">poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt nema kolačiće za praćenje.</p>
+    <p class="nf-sub nf-p" id="p2">poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt koristi Google Analytics za anonimiziranu statistiku posjeta, pa Google postavlja kolačiće za mjerenje.</p>
     <p class="nf-sub nf-p" id="p3">ako želite znati šta imamo o vama ili da to obrišemo, pišite na <a href="mailto:hello@daliah.ba">hello@daliah.ba</a>.</p>
     <p class="nf-firm mono">cre8 o.d. · Topal Osman Paše 22, Sarajevo · ID 4303548180004</p>
   </section>
@@ -53,11 +54,11 @@
     const T = {
       bs: { doc: "privatnost · daliah", title: "privatnost, <em>ukratko</em>.",
         p1: "kad nam pišete kroz formu, dobijemo vaše ime, email i poruku. koristimo ih samo da vam odgovorimo: nema newslettera i podatke ne dajemo nikome.",
-        p2: "poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt nema kolačiće za praćenje.",
+        p2: "poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt koristi Google Analytics za anonimiziranu statistiku posjeta, pa Google postavlja kolačiće za mjerenje.",
         p3: `ako želite znati šta imamo o vama ili da to obrišemo, pišite na ${mail}.`, contact: "kontakt", other: "EN", label: "EN, English" },
       en: { doc: "privacy · daliah", title: "privacy, <em>in short</em>.",
         p1: "when you write to us through the form, we get your name, email and message. we use them only to reply: no newsletter, and we don't hand your data to anyone.",
-        p2: "the message reaches us through Cloudflare and Resend, and we keep it in our mail (Google) for two years at most. the site has no tracking cookies.",
+        p2: "the message reaches us through Cloudflare and Resend, and we keep it in our mail (Google) for two years at most. the site uses Google Analytics for anonymised visit statistics, so Google sets measurement cookies.",
         p3: `to find out what we have about you, or to have it deleted, write to ${mail}.`, contact: "contact", other: "BS", label: "BS, bosanski" },
     };
     let lang = "bs";
