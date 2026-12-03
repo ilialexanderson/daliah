@@ -4,8 +4,8 @@ lang: en
 title: "O'biljno dobar case"
 grid_title: "o'biljno dobar case"
 tagline: "An ad about making an ad. It turned out better than it sounds."
-seo_title: "O'biljno dobar case"
-seo_description: "An ad about making an ad. It turned out better than it sounds."
+seo_title: "O'plant (Podravka): an ad about making an ad"
+seo_description: "A mini series of three reels for O'plant with Stingray: instead of a polished ad, the shoot itself takes the front seat."
 ---
 
 # O'biljno dobar case

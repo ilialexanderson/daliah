@@ -17,8 +17,8 @@ gallery:
   - ./media/kdk_ig_2.jpg
   - ./media/kdk_ig_3.jpg
 loop: null  # TODO: 5-10 s muted clip for the grid tile
-seo_title: "Kodeks kejs"
-seo_description: "Neki izazovi su previše dobri da bismo ih odbili. KODEKS je jedan od njih."
+seo_title: "KODEKS: novi digitalni identitet za IT kompaniju"
+seo_description: "Strategija, ton komunikacije, vizuelni identitet i sadržaj za KODEKS, kompaniju koju su svi znali po računarskoj opremi, a ne po digitalnim rješenjima."
 legacy_url: /projekat/kodeks
 ---
 

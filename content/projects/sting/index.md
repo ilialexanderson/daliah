@@ -8,8 +8,8 @@ year: "05/2026"
 hero: ./media/sting-card.jpg
 tags: [foto-video]
 tagline: "Reklama o pravljenju reklame. Ispalo je bolje nego što zvuči."
-seo_title: "O'biljno dobar kejs"
-seo_description: "Reklama o pravljenju reklame. Ispalo je bolje nego što zvuči."
+seo_title: "O'plant (Podravka): reklama o pravljenju reklame"
+seo_description: "Mini serijal od tri reela za O'plant sa Stingrayem: umjesto ispeglane reklame, u prvom planu je proces snimanja."
 ---
 
 # O'biljno dobar kejs

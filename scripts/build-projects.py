@@ -17,6 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "content" / "projects"
 OUT = ROOT / "prototypes" / "void" / "projekat"
 SITE = "https://www.daliah.ba"
+OG_DIR = ROOT / "prototypes" / "void" / "media" / "og"  # share images, 1200x630 jpg, one per page: og/<slug>.jpg
 
 HIDDEN = []  # slugs built and reachable by URL but kept out of the grid, the radovi list and the "next project" links
 ORDER = ["cupra", "bash", "mirza", "kodeks", "omg", "sting"]  # the radovi order; the end link picks another project at random (this order without JS)
@@ -377,11 +378,22 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     desc = meta.get("seo_description") or meta.get("tagline", "")
     url = f"{SITE}/projekat/{slug}/"
     hero_src = pathlib.Path(meta.get("hero", "")).name
-    ld = {"@context": "https://schema.org", "@type": "CreativeWork", "name": title, "description": desc, "url": url,
-          "inLanguage": "bs", "creator": {"@type": "Organization", "name": "daliah", "url": "https://daliah.ba/"},
-          "image": f"{SITE}/media/p/{slug}/{hero_src}", "keywords": ", ".join(TAG_BS.get(t, t) for t in tags)}
-    if client:
-        ld["sourceOrganization"] = {"@type": "Organization", "name": client}
+    seo_title = meta.get("seo_title") or title
+    own_og = (OG_DIR / f"{slug}.jpg").exists()
+    og_img = f"{SITE}/media/og/{slug}.jpg" if own_og else f"{SITE}/media/p/{slug}/{hero_src}"
+    work = {"@type": "CreativeWork", "@id": f"{url}#work", "name": seo_title, "description": desc, "url": url,
+            "inLanguage": "bs", "creator": {"@type": "Organization", "@id": f"{SITE}/#org", "name": "daliah", "url": f"{SITE}/"},
+            "image": f"{SITE}/media/p/{slug}/{hero_src}", "keywords": ", ".join(TAG_BS.get(t, t) for t in tags)}
+    if brand or client:
+        work["about"] = {"@type": "Brand", "name": brand or client}  # the brand the work was made for
+    started = re.search(r"(?:(\d{2})/)?(\d{4})", year)  # "08/2025" -> 2025-08, "2024 – danas" -> 2024
+    if started:
+        work["dateCreated"] = started[2] + (f"-{started[1]}" if started[1] else "")
+    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "daliah", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "radovi", "item": f"{SITE}/radovi/"},
+        {"@type": "ListItem", "position": 3, "name": seo_title, "item": url}]}
+    ld = {"@context": "https://schema.org", "@graph": [work, crumbs]}
     facts = []
     if client or brand:
         facts.append(f'<div><dt data-t="client">klijent</dt><dd>{html.escape(client or brand)}</dd></div>')
@@ -398,19 +410,22 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(meta.get("seo_title") or title)} · daliah</title>
+<title>{e(seo_title)} · daliah</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#150b17">
 <meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/media/daliah-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="daliah">
 <meta property="og:locale" content="bs_BA">
-<meta property="og:title" content="{e(title)}">
+<meta property="og:title" content="{e(seo_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/media/p/{slug}/{hero_src}">
+<meta property="og:image" content="{og_img}">
+{'<meta property="og:image:width" content="1200">' + chr(10) + '<meta property="og:image:height" content="630">' + chr(10) if own_og else ""}<meta property="og:image:alt" content="{e(seo_title)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
@@ -499,7 +514,9 @@ def about_page(meta, body, en):
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#150b17">
 <meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/media/daliah-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="daliah">
@@ -508,6 +525,9 @@ def about_page(meta, body, en):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/{meta.get("og_image", "media/og-home.jpg")}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(meta["title"])} · daliah">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts.css?v=8">

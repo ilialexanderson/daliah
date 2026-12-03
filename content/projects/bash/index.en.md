@@ -4,8 +4,8 @@ lang: en
 title: "BASH, a really good case"
 grid_title: "bash, a really good case."
 tagline: "A campaign that didn't look like a campaign"
-seo_title: "BASH, a really good case"
-seo_description: "A campaign that didn't look like a campaign"
+seo_title: "BASH at Sarajevo Film Festival: not an ad"
+seo_description: "An integrated campaign for BASH during Sarajevo Film Festival: the line “bash volim sarajevo ovih dana”, a teaser with no logo, video, design and social."
 ---
 
 # BASH, a really good case
