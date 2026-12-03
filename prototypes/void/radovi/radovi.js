@@ -23,9 +23,9 @@ try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop");
 // Published case studies (polumaraton stays hidden: it is a draft). `ar` is the tile shape.
 const WORK = [
   { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", pos: "22% 80%", span: 1, ar: 0.7, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
-  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 1, ar: 1.0, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
-  { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", pos: "50% 30%", span: 1, ar: 0.8, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
-  { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", span: 1, ar: 1.5, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 1, ar: 0.8, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", pos: "50% 30%", span: 1, ar: 0.75, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
+  { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", span: 1, ar: 1.2, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
   { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 1, ar: 1.2, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
   { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", span: 1, ar: 1.3, img: "../media/sting-card.jpg", tags: ["foto-video"] },
 ];
@@ -57,25 +57,30 @@ const chips = FILTERS.map((f) => {
 const META = 78;
 function layout() {
   // Three columns (two on tablets, one on phones). Cards differ in height (ar) and each one drops into the
-  // shortest column, so the column bottoms stay ragged like a masonry.
+  // shortest column; then the last card of every column grows a little so all columns end on one line.
   const W = grid.clientWidth, cols = W >= 980 ? 3 : W >= 620 ? 2 : 1, gap = W >= 620 ? 26 : 18;
-  const uw = (W - (cols - 1) * gap) / cols, y = new Array(cols).fill(0);
+  const cw = (W - (cols - 1) * gap) / cols, y = new Array(cols).fill(0), last = new Array(cols).fill(null);
   for (const t of tiles) {
     const show = active === "all" || t.w.tags.includes(active);
     t.el.classList.toggle("is-hidden", !show);
     t.el.tabIndex = show ? 0 : -1; t.el.setAttribute("aria-hidden", show ? "false" : "true");
-    const sp = 1;
-    const tw = sp * uw + (sp - 1) * gap;
-    t.el.style.width = tw + "px";
+    t.el.style.width = cw + "px";
+    t.tw.style.aspectRatio = t.w.ar;
     if (!show) continue;
-    let c = 0, best = Infinity;
-    for (let i = 0; i + sp <= cols; i++) { const top = Math.max(...y.slice(i, i + sp)); if (top < best - 0.5) { best = top; c = i; } }
-    const h = tw / t.w.ar + META;
-    t.el.style.height = h + "px";
-    t.el.style.transform = `translate(${(c * (uw + gap)).toFixed(1)}px, ${best.toFixed(1)}px)`;
-    for (let i = c; i < c + sp; i++) y[i] = best + h + gap;
+    const c = y.indexOf(Math.min(...y)), h = cw / t.w.ar + META;
+    t.h = h; t.el.style.height = h + "px";
+    t.el.style.transform = `translate(${(c * (cw + gap)).toFixed(1)}px, ${y[c].toFixed(1)}px)`;
+    y[c] += h + gap; last[c] = t;
   }
-  grid.style.height = Math.max(0, Math.max(...y) - gap) + "px";
+  const end = Math.max(...y);
+  if (cols > 1) last.forEach((t, c) => {
+    if (!t) return;
+    const extra = end - y[c]; if (extra < 1) return;
+    t.tw.style.aspectRatio = `${cw} / ${cw / t.w.ar + extra}`;
+    t.el.style.height = t.h + extra + "px";
+    y[c] = end;
+  });
+  grid.style.height = Math.max(0, end - gap) + "px";
   sizeFrames();
 }
 
