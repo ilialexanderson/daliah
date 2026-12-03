@@ -1329,7 +1329,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   document.addEventListener("mouseleave", rest);
   // fisheye: under the cursor a logo swells, and the ones around it are pushed outward as it does (the cloud lens); everything eases, nothing jumps
   const lis = [...track.children], cs = items.map(() => ({ s: 1, dx: 0 })); let sx = null;
-  const zoom = () => 1 + 0.45 * Math.pow(parseFloat(host?.style.getPropertyValue("--rise")) || 0, 2);
+  const zoom = () => 1 + 0.7 * Math.pow(parseFloat(host?.style.getPropertyValue("--rise")) || 0, 2);
   const swell = () => {
     const z = zoom();
     if (cx !== null) sx = sx === null ? cx : sx + (cx - sx) * 0.25;
