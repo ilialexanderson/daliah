@@ -22,12 +22,12 @@ try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop");
 
 // Published case studies (polumaraton stays hidden: it is a draft). `ar` is the tile shape.
 const WORK = [
-  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", pos: "22% 80%", span: 1, ar: 0.7, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
-  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 1, ar: 0.8, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", pos: "50% 72%", span: 1, ar: 1.3, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
+  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 1, ar: 1.0, img: "../media/bash-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", span: 1, ar: 1.0, img: "../media/sting-card.jpg", tags: ["foto-video"] },
   { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", pos: "50% 30%", span: 1, ar: 0.75, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
   { slug: "kodeks", title: "Kodeks", client: "", year: "2024 – 2026", span: 1, ar: 1.2, img: "../media/kodeks-kejs.jpg", tags: ["integrisane", "foto-video", "dizajn", "social"] },
-  { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 1, ar: 1.2, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
-  { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", span: 1, ar: 1.3, img: "../media/sting-card.jpg", tags: ["foto-video"] },
+  { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 1, ar: 0.8, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
 ];
 const FILTERS = ["all", "integrisane", "foto-video", "dizajn", "social", "web"];
 let active = "all";
