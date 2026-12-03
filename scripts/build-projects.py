@@ -209,7 +209,7 @@ def figure(slug, kind, srcs, title):
             f'<div class="m-img">{img(slug, srcs[0], alt(0))}</div></div></figure>')
 
 
-def chapter_html(slug, idx, title, md, cfg, meta):
+def chapter_html(slug, idx, title, md, cfg, meta, total=1):
     pulls = cfg.get("pulls", [])
     drop = [re.compile(d) for d in cfg.get("drop", [])]
     bl = blocks(md)
@@ -258,7 +258,10 @@ def chapter_html(slug, idx, title, md, cfg, meta):
             out.append(figure(slug, "inset", [data], meta["title"]))
         i += 1
     hid = re.sub(r"[^a-z0-9]+", "-", title.lower().translate(str.maketrans("čćđšž", "ccdsz"))).strip("-") or f"c{idx}"
-    return (f'<section class="ch" id="{hid}"><h2 class="ch-title"><span class="ch-n mono">{idx + 1:02d}</span>'
+    # the eyebrow: the chapter number and one segment per chapter (earlier ones dimmed, the current one long and lit)
+    seg = "".join(f'<u class="{"on" if k == idx else "done" if k < idx else ""}"></u>' for k in range(total))
+    return (f'<section class="ch" id="{hid}"><h2 class="ch-title"><span class="ch-n mono">{idx + 1:02d}'
+            f'<i class="ch-seg" aria-hidden="true" style="--n:{total}">{seg}</i></span>'
             f'<span>{inline(title.rstrip(":").strip())}</span></h2><div class="ch-body">{"".join(out)}</div></section>')
 
 
@@ -346,7 +349,7 @@ def story_parts(slug, body, cfg, meta):
     chapters = [(chunks[i].strip(), chunks[i + 1]) for i in range(1, len(chunks), 2)]
     parts = []
     for idx, (t, md) in enumerate(chapters):
-        parts.append(chapter_html(slug, idx, t, md, cfg, meta))
+        parts.append(chapter_html(slug, idx, t, md, cfg, meta, len(chapters)))
         for blk in cfg.get("after", {}).get(idx, []):
             parts.append(figure(slug, blk[0], list(blk[1:]), meta["title"]))
     return parts
@@ -411,7 +414,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=16">
+<link rel="stylesheet" href="../projekat.css?v=17">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -507,7 +510,7 @@ def about_page(meta, body, en):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat/projekat.css?v=16">
+<link rel="stylesheet" href="../projekat/projekat.css?v=17">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--o-nama has-none" style="--accent:{cfg["accent"]}">

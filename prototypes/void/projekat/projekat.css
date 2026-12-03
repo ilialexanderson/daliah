@@ -98,7 +98,12 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .ch { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; margin-bottom: clamp(70px, 13vh, 160px); }
 .ch-title { grid-column: 1 / span 4; align-self: start; position: sticky; top: 110px; margin: 0 0 24px; font-weight: 400; font-size: clamp(24px, 2.4vw, 38px);
   line-height: 1.1; letter-spacing: -0.025em; color: var(--ink-strong); padding-right: 24px; text-wrap: balance; }
-.ch-n { display: block; color: var(--accent); margin-bottom: 14px; }
+.ch-n { display: flex; align-items: center; gap: 16px; color: var(--accent); margin-bottom: 14px; letter-spacing: .14em; }
+/* one segment per chapter: earlier ones dimmed, the current one long and lit */
+.ch-seg { display: flex; align-items: center; gap: 6px; font-style: normal; }
+.ch-seg u { display: block; text-decoration: none; height: 2px; width: calc(100px / var(--n, 4)); background: currentColor; opacity: .22; }
+.ch-seg u.done { opacity: .6; }
+.ch-seg u.on { width: calc(200px / var(--n, 4)); opacity: 1; box-shadow: 0 0 12px var(--accent); }
 .ch-body { grid-column: 5 / span 7; max-width: 66ch; font-size: clamp(17px, 1.18vw, 20px); line-height: 1.66; color: var(--ink); }
 .ch-body > :first-child { margin-top: 0; }
 .ch-body p { margin: 0 0 1.05em; text-wrap: pretty; }
