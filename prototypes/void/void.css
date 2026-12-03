@@ -2,7 +2,7 @@
   --void: #150b17; /* deep aubergine, from brand purple #642969 */
   --ink: rgba(232, 222, 236, 0.9);
   --ink-strong: #f6eff8;
-  --ink-dim: rgba(214, 198, 222, 0.56);
+  --ink-dim: rgba(214, 198, 222, 0.62);
   --hair: rgba(214, 198, 222, 0.18);
   --hair-strong: rgba(214, 198, 222, 0.42);
   --gutter: clamp(16px, 2.2vw, 28px);

@@ -16,7 +16,7 @@ try { LANG = localStorage.getItem("lang") === "en" ? "en" : "bs"; const q = new 
 const T = I18N[LANG];
 document.documentElement.lang = LANG; document.title = T.doc;
 const $ = (id) => document.getElementById(id);
-$("title").innerHTML = T.title; $("foot-line").innerHTML = T.foot; $("nav-contact").textContent = T.contact; $("lang").textContent = T.other;
+$("title").innerHTML = T.title; $("foot-line").innerHTML = T.foot; $("nav-contact").textContent = T.contact; $("lang").textContent = T.other; $("lang").setAttribute("aria-label", LANG === "en" ? "BS, bosanski" : "EN, English");
 $("lang").addEventListener("click", () => { try { localStorage.setItem("lang", LANG === "en" ? "bs" : "en"); sessionStorage.setItem("toTop", "1"); } catch {} const u = new URL(location.href); u.hash = ""; u.searchParams.delete("lang"); location.href = u.toString(); });
 try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop"); history.scrollRestoration = "manual"; scrollTo(0, 0); addEventListener("load", () => scrollTo(0, 0)); } } catch {}
 

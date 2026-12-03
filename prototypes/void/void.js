@@ -102,6 +102,7 @@ document.getElementById("grid-ui")?.setAttribute("aria-label", T.grid);
 const langBtn = document.getElementById("lang");
 if (langBtn) {
   langBtn.textContent = T.other;
+  langBtn.setAttribute("aria-label", LANG === "en" ? "BS, bosanski" : "EN, English");
   langBtn.addEventListener("click", () => {
     try { localStorage.setItem("lang", LANG === "en" ? "bs" : "en"); sessionStorage.setItem("toTop", "1"); } catch {}
     const u = new URL(location.href); u.hash = ""; u.searchParams.delete("p");

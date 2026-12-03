@@ -411,7 +411,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts.css?v=8">
-<link rel="stylesheet" href="../projekat.css?v=15">
+<link rel="stylesheet" href="../projekat.css?v=16">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="p p--{slug} has-{cfg["hero"]["type"]}" style="--accent:{cfg["accent"]}">
@@ -420,7 +420,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
   <a class="brand" href="../../" aria-label="daliah">{WORDMARK}</a>
   <nav class="bar-right mono">
     <a href="../../radovi/" class="link back"><span aria-hidden="true">←</span> <span data-t="all">svi radovi</span></a>
-    <button type="button" id="lang" class="lang" aria-label="Language">EN</button>
+    <button type="button" id="lang" class="lang" aria-label="EN, English">EN</button>
     <a href="../../#kontakt" class="link" data-t="contact">kontakt</a>
   </nav>
 </header>
@@ -457,7 +457,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=13" data-slug="{slug}"></script>
+<script src="../projekat.js?v=14" data-slug="{slug}"></script>
 </body>
 </html>
 """

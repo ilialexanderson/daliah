@@ -11,7 +11,7 @@
 <link rel="icon" href="/media/daliah-logo.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css?v=8">
-<link rel="stylesheet" href="/radovi/radovi.css?v=4">
+<link rel="stylesheet" href="/radovi/radovi.css?v=5">
 <style>
   /* privatnost: short and plain, on the same page frame as 404 and radovi */
   .nf-sub, .nf-p { max-width: 34em; margin: clamp(22px, 4vh, 40px) 0 0; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.45; color: var(--ink); }
@@ -23,7 +23,7 @@
 <header class="bar">
   <a class="brand" href="/" aria-label="daliah"><svg class="wordmark" viewBox="4.31 868.41 660.46 117.9" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.31,986.3v-117.89h53.55c12.8,0,24.08,2.45,33.85,7.33,9.77,4.88,17.4,11.73,22.9,20.54,5.5,8.81,8.25,19.16,8.25,31.07s-2.76,22.25-8.25,31.07c-5.5,8.81-13.13,15.66-22.9,20.54-9.77,4.88-21.05,7.32-33.85,7.32H4.31ZM31.76,964.07h24.76c7.86,0,14.68-1.49,20.46-4.46,5.78-2.98,10.27-7.24,13.47-12.8,3.2-5.56,4.8-12.04,4.8-19.45s-1.6-14.04-4.8-19.54c-3.2-5.5-7.69-9.73-13.47-12.71-5.78-2.98-12.6-4.47-20.46-4.47h-24.76v73.43Z"/><path fill="currentColor" d="M126.23,986.3l52.37-117.89h26.95l52.88,117.89h-28.63l-43.28-104.07h10.95l-43.28,104.07h-27.96ZM152.67,961.04l6.9-20.71h60.96l7.08,20.71h-74.94Z"/><path fill="currentColor" d="M270.72,986.3v-117.89h27.45v95.66h58.77v22.23h-86.22Z"/><path fill="currentColor" d="M372.43,986.3v-117.89h27.45v117.89h-27.45Z"/><path fill="currentColor" d="M412.17,986.3l52.37-117.89h26.94l52.88,117.89h-28.63l-43.28-104.07h10.95l-43.28,104.07h-27.95ZM438.61,961.04l6.91-20.71h60.96l7.07,20.71h-74.94Z"/><path fill="currentColor" d="M584.11,986.3h-27.45v-117.89h27.45v117.89ZM639.51,937.97h-57.59v-23.07h57.59v23.07ZM637.49,868.42h27.28v117.89h-27.28v-117.89Z"/></svg></a>
   <nav class="bar-right mono">
-    <button type="button" id="lang" class="lang">EN</button>
+    <button type="button" id="lang" class="lang" aria-label="EN, English">EN</button>
     <a href="/#kontakt" id="nav-contact" class="link">kontakt</a>
   </nav>
 </header>
@@ -54,11 +54,11 @@
       bs: { doc: "privatnost · daliah", title: "privatnost, <em>ukratko</em>.",
         p1: "kad nam pišete kroz formu, dobijemo vaše ime, email i poruku. koristimo ih samo da vam odgovorimo: nema newslettera i podatke ne dajemo nikome.",
         p2: "poruka do nas stiže preko Cloudflarea i Resenda, a u našem mailu (Google) čuvamo je najviše dvije godine. sajt nema kolačiće za praćenje.",
-        p3: `ako želite znati šta imamo o vama ili da to obrišemo, pišite na ${mail}.`, contact: "kontakt", other: "EN", label: "English" },
+        p3: `ako želite znati šta imamo o vama ili da to obrišemo, pišite na ${mail}.`, contact: "kontakt", other: "EN", label: "EN, English" },
       en: { doc: "privacy · daliah", title: "privacy, <em>in short</em>.",
         p1: "when you write to us through the form, we get your name, email and message. we use them only to reply: no newsletter, and we don't hand your data to anyone.",
         p2: "the message reaches us through Cloudflare and Resend, and we keep it in our mail (Google) for two years at most. the site has no tracking cookies.",
-        p3: `to find out what we have about you, or to have it deleted, write to ${mail}.`, contact: "contact", other: "BS", label: "Bosanski" },
+        p3: `to find out what we have about you, or to have it deleted, write to ${mail}.`, contact: "contact", other: "BS", label: "BS, bosanski" },
     };
     let lang = "bs";
     try { lang = localStorage.getItem("lang") === "en" ? "en" : "bs"; const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "bs") { lang = q; localStorage.setItem("lang", q); } } catch {}
