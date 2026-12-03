@@ -17,8 +17,8 @@ gallery:
   - ./media/omg3-ritual-leg.webp
   - ./media/omg4-koverte.webp
 loop: null  # TODO: 5-10 s muted clip for the grid tile
-seo_title: "omg kejs"
-seo_description: "priča koja je došla poslije par kilometara trčanja."
+seo_title: "OMG magnezij: brend od nule, od imena do web shopa"
+seo_description: "Naming, identitet, ambalaža, web shop, foto, video i social za OMG ulje magnezija. Prvih 90 dana: 2.000+ pratilaca, 120+ recenzija, 5 proizvoda."
 legacy_url: /projekat/omg
 ---
 

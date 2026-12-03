@@ -18,8 +18,8 @@ gallery:
   - ./media/bash4.webp
   - ./media/bash1.webp
 loop: null  # TODO: 5-10 s muted clip for the grid tile
-seo_title: "BASH dobar kejs"
-seo_description: "Kampanja koja nije izgledala kao kampanja"
+seo_title: "BASH i Sarajevo Film Festival: kampanja bez reklame"
+seo_description: "Integrisana kampanja za BASH tokom SFF-a: slogan „bash volim sarajevo ovih dana“, teaser bez logotipa, video, dizajn i društvene mreže."
 legacy_url: /projekat/bash
 ---
 

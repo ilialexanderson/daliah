@@ -4,8 +4,8 @@ lang: en
 title: "omg case"
 grid_title: "omg case"
 tagline: "a story that came after a few kilometres of running."
-seo_title: "omg case"
-seo_description: "a story that came after a few kilometres of running."
+seo_title: "OMG magnesium: a brand built from scratch"
+seo_description: "Naming, identity, packaging, web shop, photo, video and social for OMG magnesium oil. First 90 days: 2,000+ followers, 120+ reviews, 5 products."
 ---
 
 # omg case
