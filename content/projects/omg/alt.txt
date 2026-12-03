@@ -1,0 +1,6 @@
+# Alt text per image: file: bosanski opis | english description
+omg.webp: Ruke drže tri OMG bočice ulja magnezija | Hands holding three OMG magnesium oil bottles
+omg1-hero-spray.webp: OMG ulje magnezija se prska na dlan, crna pozadina | OMG magnesium oil sprayed into a palm, black background
+omg2-range-three.webp: Tri OMG bočice na bijeloj površini i ruka koja posiže za jednom | Three OMG bottles on a white surface, a hand reaching for one
+omg3-ritual-leg.webp: Žena prska OMG ulje magnezija na nogu | A woman spraying OMG magnesium oil on her leg
+omg4-koverte.webp: Žute OMG koverte za slanje paketa | Yellow OMG shipping envelopes

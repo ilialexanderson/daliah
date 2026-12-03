@@ -1,0 +1,5 @@
+# Alt text per image: file: bosanski opis | english description
+cupra1-hero.webp: Tamnozelena CUPRA parkirana ispod planine | A dark green CUPRA parked below a mountain
+cupra2-vrbas.webp: Bijela CUPRA na cesti kroz kanjon Vrbasa | A white CUPRA on the road through the Vrbas canyon
+cupra3-neretva.webp: Auto na cesti uz kanjon Neretve, u magli | A car on the road along the Neretva canyon, in the fog
+cupra4-grad-pokret.webp: CUPRA u pokretu kroz grad, zamućena pozadina | A CUPRA moving through the city, the background blurred
