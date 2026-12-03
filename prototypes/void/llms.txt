@@ -1,0 +1,21 @@
+# daliah
+
+> daliah is a creative agency based in Sarajevo, Bosnia and Herzegovina. We do brand strategy and positioning, creative concepts, photo and video production, design, social media content and web. / daliah je kreativna agencija iz Sarajeva: strategija i pozicioniranje brenda, kreativni koncepti, foto i video, dizajn, društvene mreže i web.
+
+The site is in Bosnian. Case studies are the main content.
+
+## Work (radovi)
+
+- [Svi radovi](https://www.daliah.ba/radovi/): selected projects: branding, photo and video, design, social media and web
+- [Cupra: kako smo dvije rijeke pretvorili u brend](https://www.daliah.ba/projekat/cupra/): photo and video for Cupra (Porsche BH), built around two rivers and two cities
+- [BASH dobar kejs](https://www.daliah.ba/projekat/bash/): an integrated campaign (strategy, photo and video, design, social) that didn't look like a campaign
+- [frame by frame: Mirza Mustafagić](https://www.daliah.ba/projekat/mirza/): a video-first strategy for a personal brand
+- [Kodeks kejs](https://www.daliah.ba/projekat/kodeks/): integrated work (strategy, photo and video, design, social) for KODEKS
+- [omg kejs](https://www.daliah.ba/projekat/omg/): ongoing integrated work (strategy, photo and video, design, social, web) for OMG
+
+## Contact
+
+- Email: hello@daliah.ba
+- Phone: +387 61 919 909
+- Instagram: https://www.instagram.com/daliah.agency/
+- LinkedIn: https://www.linkedin.com/company/100072371/
