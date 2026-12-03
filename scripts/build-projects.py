@@ -68,6 +68,7 @@ LAYOUT = {
                     ("DYWbv5Noy3W", "ep2.jpg", 2, "voćno-žitni snack"),
                     ("DYoTr8_IG2l", "ep3.jpg", 3, "juha od paradajza"))]},
         pulls=["Zato smo odlučili", "često je jednostavno najbolje."],
+        en=dict(pulls=["So we decided", "often, simple is best."]),
     ),
 }
 TAG_BS = {"integrisane": "integrisane kampanje", "foto-video": "foto i video", "dizajn": "dizajn", "social": "društvene mreže", "web": "web"}
