@@ -220,6 +220,10 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest?.('a[href^="#"]');
   if (a && a.getAttribute("href").length > 1) { endGate(); state.skip = true; state.scroll = 1; }
 }, true);
+// until the visitor scrolls themselves, the hook simply follows the page: after a refresh further down the browser puts
+// the page back where it was, and the hook picks up from there instead of replaying into the explosion lock and pulling it up
+state.touched = false;
+for (const ev of ["wheel", "touchstart", "keydown", "pointerdown", "mousedown"]) addEventListener(ev, () => { state.touched = true; }, { once: true, passive: true, capture: true });
 // a locked explosion freezes the page (html.is-locked) so the animation plays without the scroll fighting it
 function endGate() { state.gate = null; state.carry = 0; document.documentElement.classList.remove("is-locked"); }
 // ...but the scrolling you keep doing while it plays isn't lost: it is added up here and picked up when the explosion ends,
@@ -1102,6 +1106,8 @@ function startGL() {
           if (scrollY < to) scrollTo({ top: to, behavior: "instant" });
           readScroll();
         }
+      } else if (!state.touched && !state.skip) {
+        state.scroll = state.scrollTarget;
       } else {
         let step = (state.scrollTarget - state.scroll) * (1 - Math.pow(1 - CFG.scrollDamp, dt * 60));
         if (!state.skip) { const cap = CFG.maxRate * Math.min(dt, 0.05); step = Math.max(-cap, Math.min(cap, step)); }
