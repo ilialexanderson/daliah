@@ -282,9 +282,12 @@ body.no-motion .tile-meta { position: static; }
 .clients-eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .clients-strip { transform: scale(calc(1 + 1 * var(--rise, 0) * var(--rise, 0))); transform-origin: 50% 50%; position: relative; overflow: hidden; padding: 26px 0; cursor: ew-resize; touch-action: pan-y; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 .clients-track { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; width: max-content; white-space: nowrap; will-change: transform; }
-.clients-track li { padding-right: clamp(22px, 3.4vw, 50px); }
-.clients-track a, .clients-track span { display: inline-block; font-family: var(--accent); font-style: italic; font-size: clamp(16px, 2.5vw, 34px); line-height: 1.15; color: var(--ink); text-decoration: none; transform-origin: 50% 60%; transition: color .3s; will-change: transform; }
-.clients-track a:hover, .clients-track a:focus-visible, .clients-track span:hover { color: var(--c); }
+.clients-track li { padding-right: clamp(26px, 4vw, 60px); }
+.clients-track { --lh: clamp(15px, 2.1vw, 30px); } /* logo height unit; each logo scales it by its own --m so they read the same optical size */
+.clients-track li > a, .clients-track li > span { display: inline-flex; align-items: center; color: var(--ink-strong); text-decoration: none; transform-origin: 50% 60%; transition: filter .3s; will-change: transform; }
+.clients-track img { display: block; height: calc(var(--lh) * var(--m, 1)); width: auto; opacity: .92; }
+.clients-track .clients-name { flex-direction: column; align-items: flex-start; font-family: var(--display); font-style: normal; font-weight: 400; font-size: calc(var(--lh) * var(--m, 1) * .52); line-height: 1.02; letter-spacing: -0.03em; }
+.clients-track li > a:hover, .clients-track li > a:focus-visible, .clients-track li > span:hover { filter: drop-shadow(0 0 10px var(--c)); }
 body.no-motion .clients { position: relative; left: auto; right: auto; bottom: auto; opacity: 1; pointer-events: auto; padding: 8vh 0; }
 body.no-motion .clients .clients-strip { pointer-events: auto; }
 /* ---- kontakt: closes the page in the void; one big line, then contact details and a placeholder form ---- */
