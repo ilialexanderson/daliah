@@ -1303,10 +1303,10 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   for (let i = 0; i < 3; i++) base.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelectorAll("a").forEach((a) => a.tabIndex = -1); track.appendChild(c); });
   const items = [...track.children].map((li) => li.firstElementChild);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const IDLE = -0.3, MAX = 4, EDGE_BOOST = 7, SWELL = 0.7, R = 250, PUSH = 0.5;
+  const IDLE = -0.5, MAX = 4, EDGE_BOOST = 7, SWELL = 0.4, R = 250, PUSH = 0.5;
   let x = 0, v = IDLE, tv = IDLE, W = 0, run = false, cx = null, intro = false;
   const measure = () => { W = track.scrollWidth / 4; };
-  measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure);
+  measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure); track.querySelectorAll("img").forEach((im) => im.complete || im.addEventListener("load", measure));
   // the cursor steers: right of centre the logos flow right, left of centre left; faster toward a side, and much faster in the outer 5%
   const aim = (px) => {
     cx = px;
@@ -1350,7 +1350,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   const host = document.getElementById("klijenti");
   const playIntro = async () => {
     if (calm || !host) return;
-    try { await document.fonts?.ready; } catch (e) {}
+    try { await document.fonts?.ready; await Promise.all([...track.querySelectorAll("img")].map((im) => im.decode().catch(() => {}))); } catch (e) {}
     intro = true; track.style.opacity = "0";
     const dpr = Math.min(devicePixelRatio || 1, 2), hb = host.getBoundingClientRect(), UP = 140;
     const cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
@@ -1362,11 +1362,13 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
     const sb = strip.getBoundingClientRect(), top0 = hb.top - UP;
     items.slice(0, base.length * 2).forEach((el) => {
       const r = el.getBoundingClientRect(); if (r.right < sb.left || r.left > sb.right) return;
-      const cs = getComputedStyle(el);
-      og.font = `italic ${parseFloat(cs.fontSize) * dpr}px ${cs.fontFamily}`; og.textBaseline = "middle"; og.fillStyle = "#fff";
+      const cs = getComputedStyle(el), img = el.querySelector("img");
+      og.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * dpr}px ${cs.fontFamily}`; og.textBaseline = "middle"; og.fillStyle = "#fff";
       og.clearRect(0, 0, off.width, off.height);
       const cxp = (r.left - hb.left) * dpr, cyp = (r.top + r.height / 2 - top0) * dpr;
-      og.fillText(el.textContent, cxp, cyp);
+      // logos: the image itself; the name: each of its lines where it sits
+      if (img) { const ir = img.getBoundingClientRect(); try { og.drawImage(img, (ir.left - hb.left) * dpr, (ir.top - top0) * dpr, ir.width * dpr, ir.height * dpr); } catch (e) {} }
+      el.querySelectorAll(".ln").forEach((ln) => { const lc = getComputedStyle(ln), lr = ln.getBoundingClientRect(); og.font = `${lc.fontWeight} ${parseFloat(lc.fontSize) * dpr}px ${lc.fontFamily}`; og.fillText(lc.textTransform === "uppercase" ? ln.textContent.toUpperCase() : ln.textContent, (lr.left - hb.left) * dpr, (lr.top + lr.height / 2 - top0) * dpr); });
       const w = Math.ceil(r.width * dpr) + 4, h = Math.ceil(r.height * dpr) + 8, x0 = Math.max(0, Math.floor(cxp)), y0 = Math.max(0, Math.floor(cyp - h / 2));
       const d = og.getImageData(x0, y0, Math.min(w, off.width - x0), Math.min(h, off.height - y0)).data, W2 = Math.min(w, off.width - x0), step = Math.max(2, Math.round(2.6 * dpr));
       for (let yy = 0; yy < h; yy += step) for (let xx = 0; xx < W2; xx += step) if (d[(yy * W2 + xx) * 4 + 3] > 120) pts.push([x0 + xx, y0 + yy]);
