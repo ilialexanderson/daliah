@@ -1303,7 +1303,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   for (let i = 0; i < 3; i++) base.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelectorAll("a").forEach((a) => a.tabIndex = -1); track.appendChild(c); });
   const items = [...track.children].map((li) => li.firstElementChild);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const IDLE = -0.5, MAX = 4, EDGE_BOOST = 7, SWELL = 0.7, R = 250, PUSH = 0.5;
+  const IDLE = -0.5, MAX = 4, EDGE_BOOST = 7, SWELL = 0.4, R = 250, PUSH = 0.5;
   let x = 0, v = IDLE, tv = IDLE, W = 0, run = false, cx = null, intro = false;
   const measure = () => { W = track.scrollWidth / 4; };
   measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure); track.querySelectorAll("img").forEach((im) => im.complete || im.addEventListener("load", measure));
