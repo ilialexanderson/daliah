@@ -1294,22 +1294,28 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   btn.disabled = false;
 });
 
-// klijenti: a looping strip pinned under the grid. It drifts left; only at the very edges does the cursor speed it up (toward that edge).
-// Under the cursor the logos swell a little, the nearest neighbours a bit less.
+// klijenti: two looping rows pinned under the grid, running in opposite directions. Only at the very edges does the cursor speed them up.
+// Under the cursor the logos of that row swell a little, the nearest neighbours a bit less.
 (() => {
-  const strip = document.getElementById("clients-strip"), track = document.getElementById("clients-track");
-  if (!strip || !track) return;
-  const base = [...track.children];
-  for (let i = 0; i < 3; i++) base.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelectorAll("a").forEach((a) => a.tabIndex = -1); track.appendChild(c); });
-  const items = [...track.children].map((li) => li.firstElementChild);
+  const strip = document.getElementById("clients-strip");
+  const tracks = strip ? [...strip.querySelectorAll(".clients-track")] : [];
+  if (!tracks.length) return;
+  const host = document.getElementById("klijenti");
+  // each row: its own loop width and position; dir -1 runs the other way
+  const rows = tracks.map((track) => {
+    const base = [...track.children];
+    for (let i = 0; i < 3; i++) base.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelectorAll("a").forEach((a) => a.tabIndex = -1); track.appendChild(c); });
+    const lis = [...track.children], items = lis.map((li) => li.firstElementChild);
+    return { track, base, lis, items, cs: items.map(() => ({ s: 1, dx: 0 })), dir: +(track.dataset.dir || 1), x: 0, W: 0 };
+  });
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const IDLE = -0.5, MAX = 4, EDGE_BOOST = 7, SWELL = 0.4, R = 250, PUSH = 0.5;
-  let x = 0, v = IDLE, tv = IDLE, W = 0, run = false, cx = null, intro = false;
-  const measure = () => { W = track.scrollWidth / 4; };
-  measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure); track.querySelectorAll("img").forEach((im) => im.complete || im.addEventListener("load", measure));
-  // the cursor steers: right of centre the logos flow right, left of centre left; faster toward a side, and much faster in the outer 5%
-  const aim = (px) => {
-    cx = px;
+  let v = IDLE, tv = IDLE, run = false, cx = null, cy = null, intro = false;
+  const measure = () => { rows.forEach((r) => { r.W = r.track.scrollWidth / 4; }); host?.style.setProperty("--sh", strip.offsetHeight / 2 + "px"); };
+  measure(); document.fonts?.ready.then(measure); addEventListener("resize", measure); strip.querySelectorAll("img").forEach((im) => im.complete || im.addEventListener("load", measure));
+  // the cursor steers: right of centre the top row flows right (the other row left), left of centre the reverse; faster toward a side, and much faster in the outer 5%
+  const aim = (px, py) => {
+    cx = px; cy = py;
     const p = Math.max(-1, Math.min(1, (px / innerWidth) * 2 - 1)), a = Math.abs(p);
     const edge = Math.max(0, (a - 0.9) / 0.1);
     tv = Math.sign(p) * (MAX * Math.pow(a, 1.5) + EDGE_BOOST * edge * edge * (3 - 2 * edge));
@@ -1318,40 +1324,43 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
   addEventListener("mousemove", (e) => {
     if (e.sourceCapabilities?.firesTouchEvents || !host) return;
     const r = strip.getBoundingClientRect();
-    if (e.clientY >= r.top && e.clientY <= r.bottom && parseFloat(getComputedStyle(host).opacity) > 0.04) aim(e.clientX); else if (cx !== null) rest();
+    if (e.clientY >= r.top && e.clientY <= r.bottom && parseFloat(getComputedStyle(host).opacity) > 0.04) aim(e.clientX, e.clientY); else if (cx !== null) rest();
   }, { passive: true });
   // touch: grab and drag; letting go keeps a little of the flick, then it settles back to the drift
   let drag = false, lx = 0;
   strip.addEventListener("touchstart", (e) => { drag = true; lx = e.touches[0].clientX; }, { passive: true });
-  strip.addEventListener("touchmove", (e) => { const px = e.touches[0].clientX, dx = px - lx; lx = px; x += dx / zoom(); v = Math.max(-8, Math.min(8, dx * 0.6)); }, { passive: true });
-  const rest = () => { tv = IDLE; cx = null; };
+  strip.addEventListener("touchmove", (e) => { const px = e.touches[0].clientX, dx = px - lx; lx = px; rows.forEach((r) => { r.x += (dx * r.dir) / zoom(); }); v = Math.max(-8, Math.min(8, dx * 0.6)); }, { passive: true });
+  const rest = () => { tv = IDLE; cx = null; cy = null; };
   strip.addEventListener("touchend", () => { drag = false; rest(); }); strip.addEventListener("touchcancel", () => { drag = false; rest(); });
   document.addEventListener("mouseleave", rest);
-  // fisheye: under the cursor a logo swells, and the ones around it are pushed outward as it does (the cloud lens); everything eases, nothing jumps
-  const lis = [...track.children], cs = items.map(() => ({ s: 1, dx: 0 })); let sx = null;
+  // fisheye: under the cursor a logo swells, and the ones around it are pushed outward as it does (the cloud lens); only the row the cursor is on; everything eases, nothing jumps
+  let sx = null;
   const zoom = () => 1 + 1 * Math.pow(parseFloat(host?.style.getPropertyValue("--rise")) || 0, 2);
   const swell = () => {
     const z = zoom();
     if (cx !== null) sx = sx === null ? cx : sx + (cx - sx) * 0.25;
-    lis.forEach((li, i) => {
-      const el = items[i], st = cs[i];
+    let near = null;
+    if (cy !== null) { let best = Infinity; rows.forEach((r) => { const b = r.track.getBoundingClientRect(), d = Math.abs(cy - (b.top + b.height / 2)); if (d < best) { best = d; near = r; } }); }
+    let idle = true;
+    rows.forEach((row) => row.lis.forEach((li, i) => {
+      const el = row.items[i], st = row.cs[i];
       let ts = 1, tdx = 0;
-      if (cx !== null && sx !== null) {
+      if (cx !== null && sx !== null && row === near) {
         const r = li.getBoundingClientRect(), mid = r.left + el.offsetWidth / 2, o = mid - sx, q = (o / R) * (o / R);
         ts = 1 + SWELL * Math.exp(-q * 1.3);
         tdx = (o * PUSH * Math.exp(-q)) / z;
       }
       st.s += (ts - st.s) * 0.14; st.dx += (tdx - st.dx) * 0.14;
       el.style.transform = Math.abs(st.s - 1) > 0.003 || Math.abs(st.dx) > 0.3 ? `translateX(${st.dx.toFixed(1)}px) scale(${st.s.toFixed(3)})` : "";
-    });
-    if (cx === null && cs.every((c) => Math.abs(c.s - 1) < 0.003 && Math.abs(c.dx) < 0.3)) sx = null;
+      if (Math.abs(st.s - 1) >= 0.003 || Math.abs(st.dx) >= 0.3) idle = false;
+    }));
+    if (cx === null && idle) sx = null;
   };
   // intro: when the strip first appears, dust drifts in and gathers into the names, which then fade in underneath
-  const host = document.getElementById("klijenti");
   const playIntro = async () => {
     if (calm || !host) return;
-    try { await document.fonts?.ready; await Promise.all([...track.querySelectorAll("img")].map((im) => im.decode().catch(() => {}))); } catch (e) {}
-    intro = true; track.style.opacity = "0";
+    try { await document.fonts?.ready; await Promise.all([...strip.querySelectorAll("img")].map((im) => im.decode().catch(() => {}))); } catch (e) {}
+    intro = true; tracks.forEach((t) => { t.style.opacity = "0"; });
     const dpr = Math.min(devicePixelRatio || 1, 2), hb = host.getBoundingClientRect(), UP = 140;
     const cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
     cv.style.cssText = `position:absolute;left:0;right:0;bottom:0;width:100%;height:${hb.height + UP}px;pointer-events:none`;
@@ -1360,7 +1369,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
     const g = cv.getContext("2d"), off = document.createElement("canvas"); off.width = cv.width; off.height = cv.height;
     const og = off.getContext("2d", { willReadFrequently: true }), pts = [];
     const sb = strip.getBoundingClientRect(), top0 = hb.top - UP;
-    items.slice(0, base.length * 2).forEach((el) => {
+    rows.flatMap((r) => r.items.slice(0, r.base.length * 2)).forEach((el) => {
       const r = el.getBoundingClientRect(); if (r.right < sb.left || r.left > sb.right) return;
       const cs = getComputedStyle(el), img = el.querySelector("img");
       og.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * dpr}px ${cs.fontFamily}`; og.textBaseline = "middle"; og.fillStyle = "#fff";
@@ -1387,13 +1396,13 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
         g.fillRect(px, py, p.s, p.s);
       }
       g.globalAlpha = 1;
-      track.style.opacity = String(Math.min(1, Math.max(0, (t - 0.6) / 0.4)));
-      if (t < 1) requestAnimationFrame(frame); else { cv.remove(); track.style.opacity = ""; intro = false; }
+      tracks.forEach((tr) => { tr.style.opacity = String(Math.min(1, Math.max(0, (t - 0.6) / 0.4))); });
+      if (t < 1) requestAnimationFrame(frame); else { cv.remove(); tracks.forEach((tr) => { tr.style.opacity = ""; }); intro = false; }
     };
     requestAnimationFrame(frame);
   };
   if (host) { const mo = new MutationObserver(() => { if (host.classList.contains("is-on")) { mo.disconnect(); playIntro(); } }); mo.observe(host, { attributes: true, attributeFilter: ["class"] }); if (host.classList.contains("is-on")) playIntro(); }
-  const tick = () => { if (!run) return; if (!drag && !intro) { v += (tv - v) * 0.1; x += v; } if (W) x = ((x % W) - W) % W; track.style.transform = `translateX(${x.toFixed(1)}px)`; swell(); requestAnimationFrame(tick); };
+  const tick = () => { if (!run) return; if (!drag && !intro) v += (tv - v) * 0.1; rows.forEach((r) => { if (!drag && !intro) r.x += v * r.dir; if (r.W) r.x = ((r.x % r.W) - r.W) % r.W; r.track.style.transform = `translateX(${r.x.toFixed(1)}px)`; }); swell(); requestAnimationFrame(tick); };
   if (!calm) new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on && !run) { run = true; requestAnimationFrame(tick); } else if (!on) run = false; }).observe(strip);
 })();
 
