@@ -1368,7 +1368,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
       const cxp = (r.left - hb.left) * dpr, cyp = (r.top + r.height / 2 - top0) * dpr;
       // logos: the image itself; the name: each of its lines where it sits
       if (img) { const ir = img.getBoundingClientRect(); try { og.drawImage(img, (ir.left - hb.left) * dpr, (ir.top - top0) * dpr, ir.width * dpr, ir.height * dpr); } catch (e) {} }
-      else el.querySelectorAll(".ln").forEach((ln) => { const lr = ln.getBoundingClientRect(); og.fillText(ln.textContent, (lr.left - hb.left) * dpr, (lr.top + lr.height / 2 - top0) * dpr); });
+      el.querySelectorAll(".ln").forEach((ln) => { const lc = getComputedStyle(ln), lr = ln.getBoundingClientRect(); og.font = `${lc.fontWeight} ${parseFloat(lc.fontSize) * dpr}px ${lc.fontFamily}`; og.fillText(lc.textTransform === "uppercase" ? ln.textContent.toUpperCase() : ln.textContent, (lr.left - hb.left) * dpr, (lr.top + lr.height / 2 - top0) * dpr); });
       const w = Math.ceil(r.width * dpr) + 4, h = Math.ceil(r.height * dpr) + 8, x0 = Math.max(0, Math.floor(cxp)), y0 = Math.max(0, Math.floor(cyp - h / 2));
       const d = og.getImageData(x0, y0, Math.min(w, off.width - x0), Math.min(h, off.height - y0)).data, W2 = Math.min(w, off.width - x0), step = Math.max(2, Math.round(2.6 * dpr));
       for (let yy = 0; yy < h; yy += step) for (let xx = 0; xx < W2; xx += step) if (d[(yy * W2 + xx) * 4 + 3] > 120) pts.push([x0 + xx, y0 + yy]);
