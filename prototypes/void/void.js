@@ -1389,7 +1389,7 @@ document.getElementById("contact-form")?.addEventListener("submit", async (e) =>
       for (let yy = 0; yy < h; yy += step) for (let xx = 0; xx < W2; xx += step) if (d[(yy * W2 + xx) * 4 + 3] > 120) pts.push([x0 + xx, y0 + yy]);
     });
     const P = pts.map(([tx, ty]) => ({ tx, ty, sx: tx + (Math.random() - 0.5) * 360 * dpr, sy: ty - (30 + Math.random() * 110) * dpr, dl: Math.random() * 0.45, s: (0.8 + Math.random() * 0.9) * dpr }));
-    const DUR = 1900, t0 = performance.now();
+    const DUR = 1000, t0 = performance.now();
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     const frame = (now) => {
       const t = (now - t0) / DUR;
