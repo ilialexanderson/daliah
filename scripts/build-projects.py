@@ -524,7 +524,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
 </main>
 
 <footer class="foot">
-  <p class="foot-line" data-t-html="foot">imate projekat? <em>pričajmo</em>.</p>
+  <p class="foot-line" data-t-html="foot">imate projekat? <em>hajmo na kafu</em>.</p>
   <div class="foot-links mono">
     <a class="link" href="mailto:hello@daliah.ba">hello@daliah.ba</a>
     <a class="link" href="tel:+38761919909">+387 61 919 909</a>
@@ -532,7 +532,7 @@ def page(slug, meta, body, cfg, nxt, others, en=None):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat.js?v=17" data-slug="{slug}"></script>
+<script src="../projekat.js?v=18" data-slug="{slug}"></script>
 </body>
 </html>
 """
@@ -615,7 +615,7 @@ def about_page(meta, body, en):
 </main>
 
 <footer class="foot">
-  <p class="foot-line" data-t-html="foot">imate projekat? <em>pričajmo</em>.</p>
+  <p class="foot-line" data-t-html="foot">imate projekat? <em>hajmo na kafu</em>.</p>
   <div class="foot-links mono">
     <a class="link" href="mailto:hello@daliah.ba">hello@daliah.ba</a>
     <a class="link" href="tel:+38761919909">+387 61 919 909</a>
@@ -623,7 +623,7 @@ def about_page(meta, body, en):
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat/projekat.js?v=17" data-slug="o-nama"></script>
+<script src="../projekat/projekat.js?v=18" data-slug="o-nama"></script>
 </body>
 </html>
 """
