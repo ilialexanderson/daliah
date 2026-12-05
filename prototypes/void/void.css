@@ -284,13 +284,12 @@ body.no-motion .tile-meta { position: static; }
 .clients-track { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; width: max-content; white-space: nowrap; will-change: transform; }
 .clients-track li { padding-right: clamp(34px, 5vw, 80px); }
 .clients-track { --lh: clamp(14px, 1.8vw, 26px); } /* logo height unit; each logo scales it by its own --m so they read the same optical size */
-.clients-track li > a, .clients-track li > span { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; transform-origin: 50% 60%; transition: color .3s; will-change: transform; }
-.clients-track img { display: block; height: calc(var(--lh) * var(--m, 1)); width: auto; } /* the img keeps its size and alt; what shows is its own shape as a mask, filled with the text colour, so it can turn the client colour on hover like the names did */
+.clients-track li > a, .clients-track li > span { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; transform-origin: 50% 60%; will-change: transform; }
+.clients-track img { display: block; height: calc(var(--lh) * var(--m, 1)); width: auto; } /* the img keeps its size and alt; what shows is its own shape as a mask, filled with the text colour, so every logo takes the same text colour; near the cursor they only grow, like the names did */
 .clients-track li > * > img { object-position: -9999px 0; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
 .clients-track .clients-name { flex-direction: column; align-items: flex-start; font-family: var(--display); font-style: normal; font-weight: 400; font-size: calc(var(--lh) * var(--m, 1) * .52); line-height: 1.02; letter-spacing: -0.03em; }
 .clients-track .clients-lockup { gap: calc(var(--lh) * .42); } /* mark on the left, the name stacked in three lines beside it, like their own header */
 .clients-track .clients-lockup .clients-name { display: flex; flex-direction: column; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: calc(var(--lh) * var(--m, 1) * .27); line-height: 1.04; }
-.clients-track li > a:hover, .clients-track li > a:focus-visible, .clients-track li > span:hover { color: var(--c); }
 body.no-motion .clients { position: relative; left: auto; right: auto; bottom: auto; opacity: 1; pointer-events: auto; padding: 8vh 0; }
 body.no-motion .clients .clients-strip { pointer-events: auto; }
 /* ---- kontakt: closes the page in the void; one big line, then contact details and a placeholder form ---- */
