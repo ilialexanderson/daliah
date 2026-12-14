@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mi smo · daliah</title>
-<meta name="description" content="daliah, kreativna agencija iz Sarajeva. Svaki sadržaj ima razlog zašto postoji. Pokazujemo i proces, ne samo rezultat.">
+<title>mi. · daliah</title>
+<meta name="description" content="mi smo daliah, kreativna agencija iz sarajeva. o nama kroz sedam padeža, i sedam stvari oko kojih se ne raspravljamo.">
 <meta name="theme-color" content="#150b17">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -14,22 +14,25 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="daliah">
 <meta property="og:locale" content="bs_BA">
-<meta property="og:title" content="mi smo... · daliah">
-<meta property="og:description" content="daliah, kreativna agencija iz Sarajeva. Svaki sadržaj ima razlog zašto postoji. Pokazujemo i proces, ne samo rezultat.">
+<meta property="og:title" content="mi. · daliah">
+<meta property="og:description" content="mi smo daliah, kreativna agencija iz sarajeva. o nama kroz sedam padeža, i sedam stvari oko kojih se ne raspravljamo.">
 <meta property="og:url" content="https://www.daliah.ba/o-nama/">
 <meta property="og:image" content="https://www.daliah.ba/media/og/mi-smo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="mi smo... · daliah">
+<meta property="og:image:alt" content="mi. · daliah">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts.css?v=8">
 <link rel="stylesheet" href="../projekat/projekat.css?v=18">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "mi smo...", "url": "https://www.daliah.ba/o-nama/", "inLanguage": "bs", "about": {"@id": "https://www.daliah.ba/#org"}}</script>
+<link rel="stylesheet" href="mi.css?v=1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "mi.", "url": "https://www.daliah.ba/o-nama/", "inLanguage": "bs", "about": {"@id": "https://www.daliah.ba/#org"}}</script>
 <script src="/ga.js?v=1" defer></script>
 </head>
-<body class="p p--o-nama has-none" style="--accent:#C7A6E6">
+<body class="p p--o-nama mi-page">
 <span class="readbar" aria-hidden="true"><i></i></span>
+<canvas id="dust" aria-hidden="true"></canvas>
 <header class="bar">
   <a class="brand" href="../" aria-label="daliah"><svg class="wordmark" viewBox="4.31 868.41 660.46 117.9" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.31,986.3v-117.89h53.55c12.8,0,24.08,2.45,33.85,7.33,9.77,4.88,17.4,11.73,22.9,20.54,5.5,8.81,8.25,19.16,8.25,31.07s-2.76,22.25-8.25,31.07c-5.5,8.81-13.13,15.66-22.9,20.54-9.77,4.88-21.05,7.32-33.85,7.32H4.31ZM31.76,964.07h24.76c7.86,0,14.68-1.49,20.46-4.46,5.78-2.98,10.27-7.24,13.47-12.8,3.2-5.56,4.8-12.04,4.8-19.45s-1.6-14.04-4.8-19.54c-3.2-5.5-7.69-9.73-13.47-12.71-5.78-2.98-12.6-4.47-20.46-4.47h-24.76v73.43Z"/><path fill="currentColor" d="M126.23,986.3l52.37-117.89h26.95l52.88,117.89h-28.63l-43.28-104.07h10.95l-43.28,104.07h-27.96ZM152.67,961.04l6.9-20.71h60.96l7.08,20.71h-74.94Z"/><path fill="currentColor" d="M270.72,986.3v-117.89h27.45v95.66h58.77v22.23h-86.22Z"/><path fill="currentColor" d="M372.43,986.3v-117.89h27.45v117.89h-27.45Z"/><path fill="currentColor" d="M412.17,986.3l52.37-117.89h26.94l52.88,117.89h-28.63l-43.28-104.07h10.95l-43.28,104.07h-27.95ZM438.61,961.04l6.91-20.71h60.96l7.07,20.71h-74.94Z"/><path fill="currentColor" d="M584.11,986.3h-27.45v-117.89h27.45v117.89ZM639.51,937.97h-57.59v-23.07h57.59v23.07ZM637.49,868.42h27.28v117.89h-27.28v-117.89Z"/></svg></a>
   <nav class="bar-right mono">
@@ -39,17 +42,202 @@
   </nav>
 </header>
 
-<main>
-  <header class="intro">
-    <h1 class="p-title" data-split>mi smo...</h1>
-    <p class="p-tagline" data-split>kreativna agencija iz Sarajeva. A ostalo? Ni mi još nismo sigurni, ali uskoro ćemo saznati.</p>
-  </header>
+<main id="mi">
+  <div class="cases">
+    <div class="stage" aria-hidden="true"><p class="word" id="word">mi.</p></div>
+    <div class="flow">
 
-  <article class="story">
-    <section class="ch" id="sta-radimo"><h2 class="ch-title"><span class="ch-n mono">01<i class="ch-seg" aria-hidden="true" style="--n:2"><u class="on"></u><u class=""></u></i></span><span>Šta radimo</span></h2><div class="ch-body"><ul class="list"><li><a href="../radovi/#integrisane" rel="noopener">integrisane kampanje</a></li><li><a href="../radovi/#foto-video" rel="noopener">foto i video</a></li><li><a href="../radovi/#dizajn" rel="noopener">dizajn</a></li><li><a href="../radovi/#social" rel="noopener">društvene mreže</a></li><li><a href="../radovi/#web" rel="noopener">web</a></li></ul></div></section><section class="ch" id="kako-radimo"><h2 class="ch-title"><span class="ch-n mono">02<i class="ch-seg" aria-hidden="true" style="--n:2"><u class="done"></u><u class="on"></u></i></span><span>Kako radimo</span></h2><div class="ch-body"><p>Svaki sadržaj ima razlog zašto postoji.</p><p>Pokazujemo i proces, ne samo rezultat. Ponekad je baš on reklama.</p><p><a href="../radovi/" rel="noopener">svi radovi</a></p></div></section>
-  </article>
-  <template id="en-content" data-title="we are..." data-tagline="a creative agency from Sarajevo. The rest? We are not sure ourselves yet, but we will find out soon." data-seo="we are" data-desc="daliah, a creative agency from Sarajevo. Every piece of content has a reason to exist. We show the process, not just the result."><section class="ch" id="what-we-do"><h2 class="ch-title"><span class="ch-n mono">01<i class="ch-seg" aria-hidden="true" style="--n:2"><u class="on"></u><u class=""></u></i></span><span>What we do</span></h2><div class="ch-body"><ul class="list"><li><a href="../radovi/#integrisane" rel="noopener">integrated campaigns</a></li><li><a href="../radovi/#foto-video" rel="noopener">photo and video</a></li><li><a href="../radovi/#dizajn" rel="noopener">design</a></li><li><a href="../radovi/#social" rel="noopener">social media</a></li><li><a href="../radovi/#web" rel="noopener">web</a></li></ul></div></section><section class="ch" id="how-we-work"><h2 class="ch-title"><span class="ch-n mono">02<i class="ch-seg" aria-hidden="true" style="--n:2"><u class="done"></u><u class="on"></u></i></span><span>How we work</span></h2><div class="ch-body"><p>Every piece of content has a reason to exist.</p><p>We show the process, not just the result. Sometimes the process is the ad.</p><p><a href="../radovi/" rel="noopener">all work</a></p></div></section></template>
+      <section class="ch ch--intro" data-word="mi.">
+        <h1 class="sr-only">mi.</h1>
+        <p class="lead">za agenciju kojoj je posao da drugima pronađe prave riječi, iznenađujuće dugo smo tražili svoje.</p>
+        <p>ispostavilo se da su nam prava pitanja postavili još u osnovnoj.<br>pa smo probali redom, kroz padeže.</p>
+      </section>
+
+      <section class="ch" data-word="mi." id="nominativ">
+        <h2><span class="q">ko? šta?</span> <span class="case">nominativ</span></h2>
+        <p class="lead">mi smo daliah, kreativna agencija iz sarajeva.</p>
+        <p>ime smo posudili od cvijeta, a bavimo se svim i svačim što nema puno veze s hortikulturom. strategijom, komunikacijom, dizajnom, produkcijom i idejama zbog kojih sve to ima smisla.</p>
+        <p>mada i cvijeće i brendovi traže dosta pažnje, odgovarajuće uslove i malo strpljenja. ni jedno ni drugo ne raste na silu.</p>
+        <p>okuplja nas neobično velika količina interesovanja za stvari koje na prvu nemaju puno veze jedna s drugom. srećom, bavimo se poslom u kojem je upravo povezivanje takvih stvari prilično korisna vještina.</p>
+      </section>
+
+      <section class="ch" data-word="nas" id="genitiv">
+        <h2><span class="q">koga? čega?</span> <span class="case">genitiv</span></h2>
+        <p class="lead">od čega nastaju naše ideje?</p>
+        <p>od svega pomalo. ozbiljnih istraživanja, neozbiljnih razgovora, podataka, knjiga, slučajnih opservacija i onih naizgled glupih pitanja koja se na kraju ispostave kao vrlo pametna.</p>
+        <p>prije nego što počnemo smišljati, volimo razumjeti. istražujemo tržište, upoznajemo brend, njegovu publiku, konkurenciju, ali i kontekst u kojem svi oni postoje.</p>
+        <p>i, naravno, razgovaramo s vama. mi poznajemo marketing, vi poznajete svoj biznis. najzanimljivije stvari obično nastanu kad spojimo to dvoje.</p>
+        <p>nekad nam odgovor ponude podaci koje analiziramo, nekad razgovor s nekim ko nema nikakve veze s marketingom. a često nas odgovor odvede do još zanimljivijeg pitanja.</p>
+      </section>
+
+      <section class="ch" data-word="nama" id="dativ">
+        <h2><span class="q">kome? čemu?</span> <span class="case">dativ</span></h2>
+        <p class="lead">ljudima.<br>i to je najbolji dio.</p>
+        <p>na kraju svake strategije, kampanje, vizuala i statistike nalazi se neko od krvi i mesa. neko ko ima svoj život, svoje probleme, navike, mišljenja, najdražu pjesmu i vjerovatno pametnija posla nego da razmišlja o vašem brendu.</p>
+        <p>zato nas, osim toga šta brend želi reći, jednako zanima i šta ljudi žele čuti, vidjeti, osjetiti ili doživjeti.</p>
+        <p>u tom prostoru između interesa brenda i interesa ljudi obično se kriju i najzanimljivije ideje.</p>
+      </section>
+
+      <section class="ch" data-word="nas" id="akuzativ">
+        <h2><span class="q">koga? šta?</span> <span class="case">akuzativ</span></h2>
+        <p class="lead">šta radimo?</p>
+        <p>pozicioniramo brendove, razvijamo strategije, osmišljavamo kreativne koncepte, pišemo, dizajniramo, snimamo i produciramo.</p>
+        <p>nekad gradimo brend od nule, nekad postojećem pomažemo da pronađe svoj glas, a nekad preispitujemo sve ono što je godinama komunicirano.</p>
+        <p>obim posla i veličina ideje nisu nužno proporcionalni.</p>
+        <p class="lead lead--again">šta ne radimo?</p>
+        <p>strategije koje nakon prezentacije nastave svoj život u folderu, kampanje čiji je glavni argument da ih radi i konkurencija i sadržaj koji postoji jer je, eto, utorak i treba nešto objaviti.</p>
+        <ul class="nots">
+          <li>ne vjerujemo da je prisustvo na svim društvenim mrežama isto što i strategija.</li>
+          <li>ne počinjemo kreativni proces otvaranjem pinteresta.</li>
+          <li>ne koristimo riječ storytelling samo zato što riječ pričanje ne zvuči dovoljno skupo.</li>
+        </ul>
+        <p>i da ne zaboravimo, ne odgovaramo na upite za izradu viralnog videa.</p>
+      </section>
+
+      <section class="ch ch--hej" data-word="hej!" id="vokativ">
+        <h2><span class="q">hej!</span> <span class="case">vokativ</span></h2>
+        <p class="lead">hej, ti koji upravo čitaš!</p>
+        <p>stigao si čak do petog padeža. svaka čast. ostala su još samo dva, a na kraju te čeka nagrada.</p>
+        <p class="aside">(šalimo se. ne čeka.)</p>
+        <p>ali kad smo već kod obraćanja, volimo komunicirati otvoreno, direktno i bez pretjeranih ceremonija. ne mora svaki razgovor biti sastanak, niti svako neslaganje problem.</p>
+        <p>volimo kad nam ljudi postavljaju pitanja, osporavaju ideje i kažu šta stvarno misle. još više volimo kad i mi možemo uraditi isto.</p>
+        <p>nije nam toliko važno ko je u pravu, koliko nam je važno da dođemo do dobrog rješenja.</p>
+      </section>
+
+      <section class="ch" data-word="s nama" id="instrumental">
+        <h2><span class="q">s kim? čim?</span> <span class="case">instrumental</span></h2>
+        <p class="lead">volimo sarađivati s ljudima koji dobro poznaju svoj posao, a nama vjeruju da poznajemo svoj.</p>
+        <p>s onima koji su spremni preispitati vlastite pretpostavke, probati nešto novo i učestvovati u procesu. posebno nas raduju saradnje u kojima obje strane nauče nešto što prije nisu znale.</p>
+        <p>ne očekujemo da nam uvijek kažete “da”. očekujemo da zajedno možemo doći do boljeg odgovora.</p>
+        <p>a ako ste već osmislili ideju, razradili koncept, napisali scenario, odabrali vizuale i odredili veličinu logotipa, pa tražite agenciju samo zato što nemate vremena da sve to sami realizujete, vjerovatno tražite drugačiji tip saradnje od onog koji mi nudimo.</p>
+        <p>i to je sasvim ok.</p>
+      </section>
+
+      <section class="ch ch--last" data-word="o nama" id="lokativ">
+        <h2><span class="q">o kome? o čemu?</span> <span class="case">lokativ</span></h2>
+        <p class="lead">o marketingu razmišljamo i kad nam to nije u opisu radnog dana.</p>
+        <p>zanimaju nas ljudi, kultura, ponašanje, biznis, muzika, film i sve one naizgled nepovezane stvari iz kojih se nekad izrodi odlična ideja.</p>
+        <p>volimo znati zašto nešto funkcioniše, al’ još više nas zanima zašto ne funkcioniše.</p>
+        <p>volimo i posmatrati kako se svijet oko nas mijenja, koliko se brzo mijenjaju naše navike i koliko se sporo, ponekad, mijenja način na koji nam se brendovi obraćaju.</p>
+        <p>i taman kad pomislimo da smo nešto skontali, pojavi se nešto novo.</p>
+        <p class="lead lead--end">srećom.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="mf" aria-labelledby="mf-title">
+    <h2 class="mf-title" id="mf-title" data-split>sedam stvari oko kojih se <em>ne raspravljamo.</em></h2>
+    <ol class="rules">
+      <li data-split>onog trenutka kad pomislimo da znamo sve, postajemo <em>prilično loši</em> u svom poslu.</li>
+      <li data-split>ideja koja se mora svidjeti svakome najčešće završi kao ideja koja <em>nikome nije posebno draga.</em></li>
+      <li data-split>kreativnost nije sama sebi svrha. ako ne rješava problem, imamo <em>još jedan problem.</em></li>
+      <li data-split>ako je budžet jedini razlog da prihvatimo posao, imamo <em>dovoljan razlog</em> da ga odbijemo.</li>
+      <li data-split>dobar kreativni proces ima jasno definisan cilj, ali ne i <em>unaprijed definisan put</em> do njega.</li>
+      <li data-split>ne želimo biti dobri u promovisanju stvari za koje mislimo <em>da nisu dobre.</em></li>
+      <li data-split>možemo ozbiljno shvatati svoj posao, a da pritom <em>ne shvatamo sebe preozbiljno.</em></li>
+    </ol>
+  </section>
 </main>
+
+<template id="en-content" data-title="we. · daliah" data-desc="we are daliah, a creative agency from sarajevo. about us in seven grammatical cases, and seven things we don't argue about.">
+  <div class="cases">
+    <div class="stage" aria-hidden="true"><p class="word" id="word">we.</p></div>
+    <div class="flow">
+
+      <section class="ch ch--intro" data-word="we.">
+        <h1 class="sr-only">we.</h1>
+        <p class="lead">for an agency whose job is finding the right words for others, it took us a surprisingly long time to find our own.</p>
+        <p>turns out the right questions were asked back in primary school.<br>so we went through them in order, case by case.</p>
+        <p class="aside">(english dropped most of its cases a long time ago. we kept the questions.)</p>
+      </section>
+
+      <section class="ch" data-word="we." id="nominative">
+        <h2><span class="q">who? what?</span> <span class="case">nominative</span></h2>
+        <p class="lead">we are daliah, a creative agency from sarajevo.</p>
+        <p>we borrowed our name from a flower, and we work on all sorts of things that have little to do with horticulture. strategy, communication, design, production and the ideas that make all of it make sense.</p>
+        <p>then again, flowers and brands both need a lot of attention, the right conditions and a bit of patience. neither grows by force.</p>
+        <p>what brings us together is an unusually large number of interests in things that, at first glance, have little to do with one another. luckily, we work in a field where connecting exactly those things is a rather useful skill.</p>
+      </section>
+
+      <section class="ch" data-word="of us" id="genitive">
+        <h2><span class="q">of whom? of what?</span> <span class="case">genitive</span></h2>
+        <p class="lead">what are our ideas made of?</p>
+        <p>a bit of everything. serious research, unserious conversations, data, books, random observations and those seemingly silly questions that turn out to be very smart.</p>
+        <p>before we start coming up with things, we like to understand. we research the market, get to know the brand, its audience, its competition and the context they all exist in.</p>
+        <p>and, of course, we talk to you. we know marketing, you know your business. the most interesting things usually happen when we put the two together.</p>
+        <p>sometimes the answer comes from the data we analyse, sometimes from a conversation with someone who has nothing to do with marketing. and often the answer leads us to an even more interesting question.</p>
+      </section>
+
+      <section class="ch" data-word="to us" id="dative">
+        <h2><span class="q">to whom? to what?</span> <span class="case">dative</span></h2>
+        <p class="lead">to people.<br>and that's the best part.</p>
+        <p>at the end of every strategy, campaign, visual and statistic there is someone of flesh and blood. someone with their own life, problems, habits, opinions, a favourite song and probably better things to do than think about your brand.</p>
+        <p>that's why, besides what a brand wants to say, we care just as much about what people want to hear, see, feel or experience.</p>
+        <p>the space between what a brand wants and what people want is usually where the most interesting ideas hide.</p>
+      </section>
+
+      <section class="ch" data-word="us" id="accusative">
+        <h2><span class="q">whom? what?</span> <span class="case">accusative</span></h2>
+        <p class="lead">what do we do?</p>
+        <p>we position brands, develop strategies, come up with creative concepts, write, design, shoot and produce.</p>
+        <p>sometimes we build a brand from scratch, sometimes we help an existing one find its voice, and sometimes we question everything it has been saying for years.</p>
+        <p>the size of the job and the size of the idea are not necessarily proportional.</p>
+        <p class="lead lead--again">what don't we do?</p>
+        <p>strategies that live on in a folder after the presentation, campaigns whose main argument is that the competition is doing it too, and content that exists because, well, it's tuesday and something has to go out.</p>
+        <ul class="nots">
+          <li>we don't believe that being on every social network is the same as having a strategy.</li>
+          <li>we don't start the creative process by opening pinterest.</li>
+          <li>we don't say storytelling just because telling stories doesn't sound expensive enough.</li>
+        </ul>
+        <p>and lest we forget, we don't reply to requests for a viral video.</p>
+      </section>
+
+      <section class="ch ch--hej" data-word="hey!" id="vocative">
+        <h2><span class="q">hey!</span> <span class="case">vocative</span></h2>
+        <p class="lead">hey, you, the one reading this!</p>
+        <p>you made it all the way to the fifth case. well done. only two to go, and there's a prize at the end.</p>
+        <p class="aside">(kidding. there isn't.)</p>
+        <p>but while we're on the subject of addressing people, we like to communicate openly, directly and without much ceremony. not every conversation has to be a meeting, and not every disagreement is a problem.</p>
+        <p>we like it when people ask us questions, challenge our ideas and say what they really think. we like it even more when we get to do the same.</p>
+        <p>it matters less to us who is right than that we get to a good solution.</p>
+      </section>
+
+      <section class="ch" data-word="with us" id="instrumental-en">
+        <h2><span class="q">with whom? with what?</span> <span class="case">instrumental</span></h2>
+        <p class="lead">we like working with people who know their job well and trust us to know ours.</p>
+        <p>with people who are ready to question their own assumptions, try something new and take part in the process. we are especially happy with collaborations where both sides learn something they didn't know before.</p>
+        <p>we don't expect you to always say “yes”. we expect that together we can get to a better answer.</p>
+        <p>and if you have already come up with the idea, worked out the concept, written the script, picked the visuals and decided on the size of the logo, and you're looking for an agency only because you don't have time to make it all happen yourself, you're probably looking for a different kind of collaboration than the one we offer.</p>
+        <p>and that's completely fine.</p>
+      </section>
+
+      <section class="ch ch--last" data-word="about us" id="locative">
+        <h2><span class="q">about whom? about what?</span> <span class="case">locative</span></h2>
+        <p class="lead">we think about marketing even when it's not in our job description for the day.</p>
+        <p>we're interested in people, culture, behaviour, business, music, film and all those seemingly unrelated things that sometimes give birth to a great idea.</p>
+        <p>we like knowing why something works, but we're even more interested in why something doesn't.</p>
+        <p>we also like watching how the world around us changes, how quickly our habits change and how slowly, sometimes, the way brands talk to us does.</p>
+        <p>and just when we think we've figured something out, something new comes along.</p>
+        <p class="lead lead--end">luckily.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="mf" aria-labelledby="mf-title">
+    <h2 class="mf-title" id="mf-title" data-split>seven things we <em>don't argue about.</em></h2>
+    <ol class="rules">
+      <li data-split>the moment we think we know everything, we get <em>pretty bad</em> at our job.</li>
+      <li data-split>an idea that has to please everyone usually ends up as an idea <em>nobody particularly likes.</em></li>
+      <li data-split>creativity is not an end in itself. if it doesn't solve a problem, we have <em>one more problem.</em></li>
+      <li data-split>if the budget is the only reason to take a job, that's <em>reason enough</em> to turn it down.</li>
+      <li data-split>a good creative process has a clearly defined goal, but not a <em>predefined path</em> to it.</li>
+      <li data-split>we don't want to be good at promoting things we don't think <em>are good.</em></li>
+      <li data-split>we can take our work seriously without taking <em>ourselves too seriously.</em></li>
+    </ol>
+  </section>
+</template>
 
 <footer class="foot">
   <p class="foot-line" data-t-html="foot">imate projekat? <em>hajmo na kafu</em>.</p>
@@ -60,6 +248,7 @@
     <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
   </div>
 </footer>
-<script src="../projekat/projekat.js?v=18" data-slug="o-nama"></script>
+<noscript><style>.word { opacity: 1; } .ch > *, [data-split] .w { opacity: 1; transform: none; filter: none; }</style></noscript>
+<script src="mi.js?v=1"></script>
 </body>
 </html>
