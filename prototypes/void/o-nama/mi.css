@@ -72,7 +72,7 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
 .say { margin: 0 0 .9em; max-width: 15em; font-weight: 400; font-size: clamp(28px, 3.1vw, 54px); line-height: 1.16; letter-spacing: -0.025em; color: var(--ink-strong); text-wrap: balance; }
 .say em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: .7; letter-spacing: 0; color: var(--lilac); }
 .say--small { max-width: 26em; font-size: clamp(18px, 1.4vw, 23px); line-height: 1.55; letter-spacing: -0.005em; color: var(--ink); }
-[data-write] .w { display: inline-block; opacity: 0; will-change: opacity, filter, transform; }
+[data-write] .w { display: inline-block; opacity: 0; }
 .rest { font-size: clamp(17px, 1.2vw, 21px); line-height: 1.7; color: var(--ink); max-width: 30em; }
 .rest p { margin: 0 0 1.2em; text-wrap: pretty; }
 .rest .sub { margin: 2.2em 0 .7em; font-size: clamp(26px, 2.4vw, 40px); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink-strong); }
@@ -92,6 +92,14 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
 .say--rule { margin: 0; max-width: 14em; font-size: clamp(30px, 4vw, 72px); line-height: 1.08; letter-spacing: -0.035em; }
 .rules > li:nth-child(even) .say--rule { margin-left: auto; text-align: right; }
 .rules > li:last-child .say--rule { margin: 0 auto; text-align: center; max-width: 13em; font-size: clamp(36px, 5.4vw, 100px); }
+/* the rule's number: huge, a hairline, barely filled, behind the words */
+.mf .pinwrap--rule .pin { position: relative; isolation: isolate; }
+.say--rule { position: relative; z-index: 1; }
+.num { position: absolute; z-index: 0; top: 50%; left: -.03em; font-weight: 300; font-size: clamp(280px, 34vw, 620px); line-height: .8; letter-spacing: -0.06em;
+  color: rgba(201, 162, 207, .05); -webkit-text-stroke: 1px rgba(201, 162, 207, .5); pointer-events: none; user-select: none; opacity: 0;
+  transform: translateY(calc(-50% + var(--ny, 0px))); }
+.rules > li:nth-child(even) .num { left: auto; right: -.03em; }
+.rules > li:last-child .num { left: 50%; transform: translate(-50%, calc(-50% + var(--ny, 0px))); }
 .mi-page .foot { padding-top: 6vh; text-align: center; }
 .mi-page .foot-links { justify-content: center; }
 
@@ -107,9 +115,11 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
   .sc--intro { padding-top: 46svh; }
   .say { max-width: none; }
   .rules > li:nth-child(even) .say--rule { margin-left: 0; text-align: left; }
+  .num { font-size: 74vw; left: -.08em; }
+  .rules > li:nth-child(even) .num { right: -.02em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-write] .w, .rest > * { opacity: 1 !important; filter: none !important; transform: none !important; transition: none; }
+  [data-write] .w, .rest > *, .num { opacity: 1 !important; filter: none !important; transform: none !important; transition: none; }
   .scroll-hint-line { animation: none; }
 }

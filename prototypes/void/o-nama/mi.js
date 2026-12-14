@@ -44,6 +44,13 @@
   const doc = document.documentElement;
   if (reduce) document.body.classList.add("no-motion");
 
+  // ---- the seven rules get their number: a big hairline figure behind the block it belongs to ----
+  const nums = $$(".rules > li").map((li, i) => {
+    const n = document.createElement("span"); n.className = "num"; n.setAttribute("aria-hidden", "true"); n.textContent = i + 1;
+    li.querySelector(".pin").prepend(n);
+    return { li, n, say: li.querySelector("[data-write]"), last: -1 };
+  });
+
   // ---- lines that write themselves: split into words (keeps <em>) ----
   const writes = $$("[data-write]").map((el) => {
     const ws = [];
@@ -142,13 +149,27 @@
   }
   const setSize = (w) => { size = sizes[w] || size; stage.style.setProperty("--ws", size + "px"); };
 
+  // where the letters actually are inside the word's box (for the frame when there is no dust to ask)
+  function inkOf(w) {
+    const adv = advance(w, size), ls = LS * size, cv = document.createElement("canvas");
+    cv.width = Math.ceil(adv.reduce((a, b) => a + b, 0) + size * 0.3); cv.height = Math.ceil(size * 1.3);
+    const c = cv.getContext("2d", { willReadFrequently: true }), pad = size * 0.15;
+    c.font = font(size);
+    const m = c.measureText(w), fa = m.fontBoundingBoxAscent ?? size, fd = m.fontBoundingBoxDescent ?? size * 0.26;
+    let x = pad; [...w].forEach((ch, i) => { c.fillText(ch, x, pad + (size - (fa + fd)) / 2 + fa); x += adv[i] + ls; });
+    const d = c.getImageData(0, 0, cv.width, cv.height).data;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let y = 0; y < cv.height; y += 2) for (let X = 0; X < cv.width; X += 2) if (d[(y * cv.width + X) * 4 + 3] > 140) { x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return [x0 - pad, y0 - pad, x1 - pad, y1 - pad];
+  }
+
   // ghost frame: each side a little inside or outside the letters, new every time a word lands
   let inkBox = null;
   function placeFrame() {
     if (!inkBox) return;
-    const [x0, y0, x1, y1] = inkBox, m = clamp(Math.min(x1 - x0, y1 - y0) * 0.16, 12, 40);
-    const s = [0, 1, 2, 3].map(() => rand(0.45, 1.35) * m); // always a little outside the letters, never the same twice
-    wfr.style.cssText = `left:${(x0 - s[0]).toFixed(1)}px;top:${(y0 - s[2]).toFixed(1)}px;width:${(x1 - x0 + s[0] + s[1]).toFixed(1)}px;height:${(y1 - y0 + s[2] + s[3]).toFixed(1)}px`;
+    // the same air on all four sides of the letters
+    const [x0, y0, x1, y1] = inkBox, m = clamp(size * 0.13, 14, 40);
+    wfr.style.cssText = `left:${(x0 - m).toFixed(1)}px;top:${(y0 - m).toFixed(1)}px;width:${(x1 - x0 + 2 * m).toFixed(1)}px;height:${(y1 - y0 + 2 * m).toFixed(1)}px`;
   }
 
   let current = null, cur = null, settled = false;
@@ -175,7 +196,7 @@
   function settle() {
     if (settled || !cur) return;
     settled = true;
-    if (!inkBox) inkBox = [0, size * 0.2, wordEl.offsetWidth, size * 0.9];
+    if (!inkBox) inkBox = inkOf(cur.word);
     placeFrame();
     void wfr.offsetWidth;
     wfr.classList.add("on");
@@ -191,6 +212,16 @@
       const r = w.el.getBoundingClientRect();
       if (r.top > vh * 1.1 || r.bottom < -vh * 0.5) { if (r.top > vh) scrub(w, 0); continue; }
       scrub(w, Math.min(ramp, (vh * 0.92 - r.top) / (vh * 0.32)));
+    }
+    // numbers: they come up out of the blur with their rule, and drift a little slower than the text
+    for (const k of nums) {
+      const r = k.li.getBoundingClientRect();
+      if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+      const q = clamp(Math.min(ramp, (vh * 1.02 - r.top) / (vh * 0.45)), 0, 1);
+      const e = 1 - Math.pow(1 - q, 2);
+      k.n.style.opacity = e.toFixed(3);
+      k.n.style.filter = e > 0.99 ? "none" : `blur(${((1 - e) * 18).toFixed(1)}px)`;
+      k.n.style.setProperty("--ny", ((r.top + r.height / 2 - vh / 2) * -0.22).toFixed(1) + "px");
     }
     let active = null;
     if (mf.getBoundingClientRect().top > line) { active = scenes[0]; for (const s of scenes) if (s.sc.getBoundingClientRect().top < line) active = s; }
@@ -314,13 +345,15 @@
       return out;
     }
 
-    let solidAt = Infinity, first = true, on = false, TC = 1, TS = 0;
+    let solidAt = Infinity, first = true, on = false, TC = 1, TS = 0, lastW = null;
     function morph(w, tilt) {
       const t = performance.now(), s = sample(w), p = s.p;
       inkBox = s.box;
       TC = Math.cos(tilt * Math.PI / 180); TS = Math.sin(tilt * Math.PI / 180);
-      const was = on;
+      const was = on, same = was && w === lastW;
+      lastW = w;
       on = true;
+      if (same) { solidAt = t + 700; return; }
       for (let i = 0; i < NW; i++) {
         tx[i] = p[i * 2]; ty[i] = p[i * 2 + 1];
         if (first || !was) { rel[i] = t + rand(first ? 250 : 60, first ? 1300 : 700); continue; }
@@ -333,7 +366,7 @@
     }
     // the word lets go: a burst outwards from where it stood (soft when you scroll back up)
     function release(burst) {
-      on = false; solidAt = Infinity;
+      on = false; lastW = null; solidAt = Infinity;
       const r = wordEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       for (let i = 0; i < NW; i++) {
         let dx = x[i] - cx, dy = y[i] - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
@@ -421,7 +454,13 @@
     let ticking = false;
     addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }, { passive: true });
     let rt;
-    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { fit(); fog?.resize(); if (dust) { dust.resize(); dust.resample(); } onScroll(); }, 150); });
+    let lastW = innerWidth;
+    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+      const widthChanged = innerWidth !== lastW; lastW = innerWidth;
+      if (dust) dust.resize();
+      if (widthChanged || !phone()) { fit(); if (dust) dust.resample(); }
+      onScroll();
+    }, 150); });
     requestAnimationFrame(() => document.body.classList.add("is-ready"));
   };
   const sampleText = forms.join("") + "čćšžđ";
