@@ -134,7 +134,7 @@
   const forms = [...new Set(scenes.map((s) => s.word))];
 
   // ---- the word on stage ----
-  const wordEl = $("#word"), noteEl = $("#note"), card = $("#card"), stage = $("#stage"), wfr = $("#wfr"), flash = $(".flash");
+  const wordEl = $("#word"), noteEl = $("#note"), card = $("#card"), stage = $("#stage"), flash = $(".flash");
   const FONT_W = 500, LS = -0.05;
   const mctx = document.createElement("canvas").getContext("2d");
   const font = (size) => `${FONT_W} ${size}px "Plus Jakarta Sans", system-ui, sans-serif`;
@@ -163,17 +163,24 @@
     return [x0 - pad, y0 - pad, x1 - pad, y1 - pad];
   }
 
-  // ghost frame: each side a little inside or outside the letters, new every time a word lands
+  // ghost frame, drawn the way the home cards draw theirs: a clean hairline that fades in once the word has landed.
+  // it lives outside the tilted card and gets the tilt from its corners, so the line stays sharp instead of stair-stepping
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const frSvg = document.createElementNS(SVGNS, "svg"); frSvg.setAttribute("class", "wfr"); frSvg.setAttribute("aria-hidden", "true");
+  const frPath = document.createElementNS(SVGNS, "path"); frSvg.appendChild(frPath); stage.appendChild(frSvg);
   let inkBox = null;
   function placeFrame() {
-    if (!inkBox) return;
+    if (!inkBox || !cur) return;
     // the same air on all four sides of the letters
     const [x0, y0, x1, y1] = inkBox, m = clamp(size * 0.13, 14, 40);
-    wfr.style.cssText = `left:${(x0 - m).toFixed(1)}px;top:${(y0 - m).toFixed(1)}px;width:${(x1 - x0 + 2 * m).toFixed(1)}px;height:${(y1 - y0 + 2 * m).toFixed(1)}px`;
+    const w = card.offsetWidth, h = card.offsetHeight, cx = card.offsetLeft + w / 2, cy = card.offsetTop + h / 2;
+    const a = cur.tilt * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    const pt = (x, y) => { const dx = x - w / 2, dy = y - h / 2; return (cx + dx * co - dy * si).toFixed(2) + " " + (cy + dx * si + dy * co).toFixed(2); };
+    frPath.setAttribute("d", `M${pt(x0 - m, y0 - m)}L${pt(x1 + m, y0 - m)}L${pt(x1 + m, y1 + m)}L${pt(x0 - m, y1 + m)}Z`);
   }
 
   let current = null, cur = null, settled = false;
-  function clearWord() { settled = false; wfr.classList.remove("on"); noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
+  function clearWord() { settled = false; frSvg.classList.remove("on"); noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
   // a scene takes the stage: its word gathers out of the dust (or out of the last word, with a burst)
   function show(sc) {
     cur = sc; current = sc.word;
@@ -198,8 +205,7 @@
     settled = true;
     if (!inkBox) inkBox = inkOf(cur.word);
     placeFrame();
-    void wfr.offsetWidth;
-    wfr.classList.add("on");
+    frSvg.classList.add("on");
   }
 
   // ---- scroll: which case is up, how far each line has written ----
@@ -459,6 +465,7 @@
       const widthChanged = innerWidth !== lastW; lastW = innerWidth;
       if (dust) dust.resize();
       if (widthChanged || !phone()) { fit(); if (dust) dust.resample(); }
+      placeFrame();
       onScroll();
     }, 150); });
     requestAnimationFrame(() => document.body.classList.add("is-ready"));
