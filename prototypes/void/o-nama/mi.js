@@ -1,0 +1,468 @@
+// mi.: the about page. No dependencies.
+// Told the way the home page tells it: one thing on screen at a time, out of the fog. Each case of "mi" gathers
+// out of dust inside a ghost frame, bursts when you scroll on, and the case's sentence writes itself where the
+// word was. The seven rules close the page, one per screen. Without WebGL or with reduced motion it simply reads.
+(() => {
+  const I18N = {
+    bs: { all: "svi radovi", contact: "kontakt", hint: "skrolaj", foot: "imate projekat? <em>hajmo na kafu</em>.", other: "EN" },
+    en: { all: "all work", contact: "contact", hint: "scroll", foot: "got a project? <em>let's grab a coffee</em>.", other: "BS" },
+  };
+  let LANG = "bs";
+  try {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q === "en" || q === "bs") localStorage.setItem("lang", q);
+    LANG = localStorage.getItem("lang") === "en" ? "en" : "bs";
+  } catch {}
+  const T = I18N[LANG];
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  if (LANG === "en") {
+    const tpl = $("#en-content");
+    if (tpl) {
+      document.documentElement.lang = "en";
+      document.title = tpl.dataset.title;
+      $('meta[name="description"]')?.setAttribute("content", tpl.dataset.desc);
+      $("#mi").replaceChildren(tpl.content.cloneNode(true));
+    }
+  }
+  $$("[data-t]").forEach((el) => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+  $$("[data-t-html]").forEach((el) => { if (T[el.dataset.tHtml]) el.innerHTML = T[el.dataset.tHtml]; });
+  const langBtn = $("#lang");
+  langBtn.textContent = T.other;
+  langBtn.setAttribute("aria-label", LANG === "en" ? "BS, bosanski" : "EN, English");
+  langBtn.addEventListener("click", () => {
+    try { localStorage.setItem("lang", LANG === "en" ? "bs" : "en"); sessionStorage.setItem("toTop", "1"); } catch {}
+    const u = new URL(location.href); u.hash = ""; u.searchParams.delete("lang"); location.href = u.toString();
+  });
+  try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop"); history.scrollRestoration = "manual"; scrollTo(0, 0); } } catch {}
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const phone = () => innerWidth <= 860;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const doc = document.documentElement;
+  if (reduce) document.body.classList.add("no-motion");
+
+  // ---- the seven rules get their number: a big hairline figure behind the block it belongs to ----
+  const nums = $$(".rules > li").map((li, i) => {
+    const n = document.createElement("span"); n.className = "num"; n.setAttribute("aria-hidden", "true"); n.textContent = i + 1;
+    li.querySelector(".pin").prepend(n);
+    return { li, n, say: li.querySelector("[data-write]"), last: -1 };
+  });
+
+  // ---- lines that write themselves: split into words (keeps <em>) ----
+  const writes = $$("[data-write]").map((el) => {
+    const ws = [];
+    const walk = (node) => {
+      for (const ch of [...node.childNodes]) {
+        if (ch.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            const s = document.createElement("span"); s.className = "w"; s.textContent = part; frag.appendChild(s); ws.push(s);
+          });
+          ch.replaceWith(frag);
+        } else if (ch.nodeType === 1 && ch.tagName !== "BR") walk(ch);
+      }
+    };
+    walk(el);
+    return { el, ws, last: -1 };
+  });
+  const writeOf = new Map(writes.map((w) => [w.el, w]));
+  // scrub: q 0..1 writes the line in, a few words overlapping, the way the home page's line arrives out of the blur
+  function scrub(w, q) {
+    q = clamp(q, 0, 1);
+    if (Math.abs(q - w.last) < 0.002) return;
+    w.last = q;
+    const n = w.ws.length, over = Math.min(3, n);
+    w.ws.forEach((s, i) => {
+      const r = clamp(q * (n + over) - i, 0, over) / over;
+      const e = 1 - Math.pow(1 - r, 2);
+      s.style.opacity = e.toFixed(3);
+      s.style.filter = e > 0.995 ? "none" : `blur(${((1 - e) * 12).toFixed(1)}px)`;
+      s.style.transform = e > 0.995 ? "none" : `translateY(${((1 - e) * 0.32).toFixed(3)}em)`;
+    });
+  }
+
+  // ---- the rest of a case arrives as you read ----
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+    { rootMargin: "0px 0px -12% 0px" });
+  $$(".rest > :not(.nots)").forEach((el) => io.observe(el));
+
+  // ---- under each word, a dictionary entry for its case ----
+  const DICT = {
+    bs: {
+      _: ["mi", "zamj.", "lična zamjenica, prvo lice množine. vidi i: <b>daliah</b>."],
+      nominativ: ["no·mi·na·tiv", "im. m.", "padež onoga ko nešto radi."],
+      genitiv: ["ge·ni·tiv", "im. m.", "padež porijekla i pripadanja."],
+      dativ: ["da·tiv", "im. m.", "padež onoga kome je nešto namijenjeno."],
+      akuzativ: ["a·ku·za·tiv", "im. m.", "padež onoga na što je radnja usmjerena."],
+      vokativ: ["vo·ka·tiv", "im. m.", "padež dozivanja. upotreba: kad nekoga zovete na kafu."],
+      instrumental: ["in·stru·men·tal", "im. m.", "padež društva i sredstva."],
+      lokativ: ["lo·ka·tiv", "im. m.", "padež mjesta i onoga o čemu se priča."],
+      asks: "pita",
+    },
+    en: {
+      _: ["we", "pron.", "first person plural. see also: <b>daliah</b>."],
+      nominative: ["nom·i·na·tive", "n.", "the case of whoever does the thing."],
+      genitive: ["gen·i·tive", "n.", "the case of origin and belonging."],
+      dative: ["da·tive", "n.", "the case of whoever something is meant for."],
+      accusative: ["ac·cu·sa·tive", "n.", "the case of whatever the action lands on."],
+      vocative: ["voc·a·tive", "n.", "the case of calling out. usage: asking someone out for coffee."],
+      instrumental: ["in·stru·men·tal", "n.", "the case of company and of means."],
+      locative: ["loc·a·tive", "n.", "the case of place, and of what is being talked about."],
+      asks: "asks",
+    },
+  }[LANG];
+  function entry(sc) {
+    const d = DICT[sc.cs || "_"];
+    if (!d) return "";
+    const asks = sc.q && sc.q !== sc.word ? ` ${DICT.asks}: <b>${sc.q}</b>` : "";
+    return `<span class="dw">${d[0]}</span><span class="pos">${d[1]}</span><span class="def">${d[2]}${asks}</span>`;
+  }
+
+  // ---- scenes: one per case; the word on the left belongs to whichever case is up ----
+  const TILTS = [-3.2, 2.4, -2, 3.4, -4, 2.2, -2.8, 3]; // like the cards on the home page: each sits a little differently
+  const scenes = $$(".sc").map((sc, k) => ({
+    sc, word: sc.dataset.word, cs: sc.dataset.case || "", q: sc.dataset.q || "",
+    hej: sc.classList.contains("sc--hej"), withUs: sc.dataset.case === "instrumental",
+    tilt: TILTS[k % TILTS.length],
+  }));
+  const mf = $(".mf");
+  const forms = [...new Set(scenes.map((s) => s.word))];
+
+  // ---- the word on stage ----
+  const wordEl = $("#word"), noteEl = $("#note"), card = $("#card"), stage = $("#stage"), wfr = $("#wfr"), flash = $(".flash");
+  const FONT_W = 500, LS = -0.05;
+  const mctx = document.createElement("canvas").getContext("2d");
+  const font = (size) => `${FONT_W} ${size}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const advance = (w, size) => { mctx.font = font(size); return [...w].map((c) => mctx.measureText(c).width); };
+  const widthOf = (w, size) => advance(w, size).reduce((a, b) => a + b, 0) + LS * size * [...w].length;
+  // each form as big as the left half allows: the short "mi." and "nas" land huge, "o nama" smaller
+  let size = 200;
+  const sizes = {};
+  function fit() {
+    forms.forEach((w) => { sizes[w] = Math.floor(Math.min((innerWidth * (phone() ? 0.8 : 0.4)) / widthOf(w, 100) * 100, innerHeight * (phone() ? 0.17 : 0.33))); });
+    if (cur) setSize(cur.word);
+  }
+  const setSize = (w) => { size = sizes[w] || size; stage.style.setProperty("--ws", size + "px"); };
+
+  // where the letters actually are inside the word's box (for the frame when there is no dust to ask)
+  function inkOf(w) {
+    const adv = advance(w, size), ls = LS * size, cv = document.createElement("canvas");
+    cv.width = Math.ceil(adv.reduce((a, b) => a + b, 0) + size * 0.3); cv.height = Math.ceil(size * 1.3);
+    const c = cv.getContext("2d", { willReadFrequently: true }), pad = size * 0.15;
+    c.font = font(size);
+    const m = c.measureText(w), fa = m.fontBoundingBoxAscent ?? size, fd = m.fontBoundingBoxDescent ?? size * 0.26;
+    let x = pad; [...w].forEach((ch, i) => { c.fillText(ch, x, pad + (size - (fa + fd)) / 2 + fa); x += adv[i] + ls; });
+    const d = c.getImageData(0, 0, cv.width, cv.height).data;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let y = 0; y < cv.height; y += 2) for (let X = 0; X < cv.width; X += 2) if (d[(y * cv.width + X) * 4 + 3] > 140) { x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return [x0 - pad, y0 - pad, x1 - pad, y1 - pad];
+  }
+
+  // ghost frame: each side a little inside or outside the letters, new every time a word lands
+  let inkBox = null;
+  function placeFrame() {
+    if (!inkBox) return;
+    // the same air on all four sides of the letters
+    const [x0, y0, x1, y1] = inkBox, m = clamp(size * 0.13, 14, 40);
+    wfr.style.cssText = `left:${(x0 - m).toFixed(1)}px;top:${(y0 - m).toFixed(1)}px;width:${(x1 - x0 + 2 * m).toFixed(1)}px;height:${(y1 - y0 + 2 * m).toFixed(1)}px`;
+  }
+
+  let current = null, cur = null, settled = false;
+  function clearWord() { settled = false; wfr.classList.remove("on"); noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
+  // a scene takes the stage: its word gathers out of the dust (or out of the last word, with a burst)
+  function show(sc) {
+    cur = sc; current = sc.word;
+    clearWord();
+    setSize(sc.word);
+    wordEl.textContent = sc.word;
+    card.style.setProperty("--tilt", sc.tilt + "deg");
+    noteEl.innerHTML = entry(sc);
+    requestAnimationFrame(() => noteEl.classList.add("on"));
+    if (dust) dust.morph(sc.word, sc.tilt);
+    else { inkBox = null; requestAnimationFrame(() => { wordEl.classList.add("solid"); settle(); }); }
+  }
+  // the stage empties: scrolling on, the word bursts into dust; scrolling back, it just lets go
+  function leave(burst) {
+    cur = null; current = null;
+    clearWord();
+    if (burst && !reduce) { flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); }
+    if (dust) dust.release(burst);
+  }
+  function settle() {
+    if (settled || !cur) return;
+    settled = true;
+    if (!inkBox) inkBox = inkOf(cur.word);
+    placeFrame();
+    void wfr.offsetWidth;
+    wfr.classList.add("on");
+  }
+
+  // ---- scroll: which case is up, how far each line has written ----
+  // lines write as they rise from the bottom of the screen; on arrival, the ones already in view write in over a second or two
+  let t0 = 0, ramp = 0;
+  function onScroll() {
+    const vh = innerHeight, line = vh * (phone() ? 0.62 : 0.58);
+    ramp = clamp((performance.now() - t0 - 700) / 1700, 0, 1);
+    for (const w of writes) {
+      const r = w.el.getBoundingClientRect();
+      if (r.top > vh * 1.1 || r.bottom < -vh * 0.5) { if (r.top > vh) scrub(w, 0); continue; }
+      scrub(w, Math.min(ramp, (vh * 0.92 - r.top) / (vh * 0.32)));
+    }
+    // numbers: they come up out of the blur with their rule, and drift a little slower than the text
+    for (const k of nums) {
+      const r = k.li.getBoundingClientRect();
+      if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+      const q = clamp(Math.min(ramp, (vh * 1.02 - r.top) / (vh * 0.45)), 0, 1);
+      const e = 1 - Math.pow(1 - q, 2);
+      k.n.style.opacity = e.toFixed(3);
+      k.n.style.filter = e > 0.99 ? "none" : `blur(${((1 - e) * 18).toFixed(1)}px)`;
+      k.n.style.setProperty("--ny", ((r.top + r.height / 2 - vh / 2) * -0.22).toFixed(1) + "px");
+    }
+    let active = null;
+    if (mf.getBoundingClientRect().top > line) { active = scenes[0]; for (const s of scenes) if (s.sc.getBoundingClientRect().top < line) active = s; }
+    if (active !== cur) {
+      if (active) show(active);
+      else leave(true);
+    }
+    doc.style.setProperty("--read", (scrollY / Math.max(1, doc.scrollHeight - vh)).toFixed(4));
+    document.body.classList.toggle("scrolled", scrollY > 40);
+    if (ramp < 1) requestAnimationFrame(onScroll);
+  }
+
+  // ---- fog: a few slow violet clouds and a light that leans toward the pointer (CSS gradients, moved here) ----
+  function makeFog() {
+    const els = $$("#fog i"), light = $("#fog b");
+    const drift = [[0.06, 0.05, 0.00007], [0.07, 0.06, 0.00005], [0.05, 0.07, 0.00009]];
+    let lx = 0.5, ly = 0.45, tx = 0.5, ty = 0.45, pulse = 0;
+    addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; }, { passive: true });
+    const frame = (t) => {
+      lx += (tx - lx) * 0.02; ly += (ty - ly) * 0.02; pulse *= 0.95;
+      const sy = scrollY / innerHeight;
+      els.forEach((el, i) => {
+        const [ax, ay, sp] = drift[i % drift.length];
+        el.style.transform = `translate(${(Math.sin(t * sp + i * 2) * ax * 100).toFixed(2)}vw, ${((Math.cos(t * sp * 1.3 + i) * ay + Math.sin(sy * 0.5 + i * 1.7) * 0.05) * 100).toFixed(2)}vh)`;
+      });
+      light.style.transform = `translate(${((lx - 0.5) * 18).toFixed(2)}vw, ${((ly - 0.5) * 14).toFixed(2)}vh) scale(${(1 + pulse * 0.6).toFixed(3)})`;
+      light.style.opacity = (0.75 + pulse).toFixed(3);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return { resize() {}, pulse: () => { pulse = 0.5; } };
+  }
+
+  // ---- dust ----
+  let dust = null, fog = null;
+  function makeDust() {
+    const canvas = $("#dust");
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
+      attribute vec4 a; uniform vec2 uRes; uniform float uDpr; varying float vA;
+      void main() {
+        gl_Position = vec4(a.x / uRes.x * 2.0 - 1.0, 1.0 - a.y / uRes.y * 2.0, 0.0, 1.0);
+        gl_PointSize = a.z * uDpr * 2.2; vA = a.w;
+      }`));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
+      precision mediump float; varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        float k = smoothstep(1.0, 0.0, d); k *= k;
+        vec3 c = mix(vec3(0.79, 0.64, 0.83), vec3(0.98, 0.95, 0.99), k);
+        gl_FragColor = vec4(c * k * vA, k * vA);
+      }`));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    const uRes = gl.getUniformLocation(prog, "uRes"), uDpr = gl.getUniformLocation(prog, "uDpr");
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const loc = gl.getAttribLocation(prog, "a");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+
+    const N = phone() ? 7000 : 15000, NW = Math.round(N * 0.74);
+    const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
+    const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
+    const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
+    const out = new Float32Array(N * 4);
+    let W = 0, H = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uRes, W, H); gl.uniform1f(uDpr, dpr);
+    }
+    resize();
+    for (let i = 0; i < N; i++) {
+      x[i] = rand(0, W); y[i] = rand(0, H); seed[i] = rand(0, 1000); depth[i] = Math.random();
+      sz[i] = i < NW ? rand(0.7, 1.45) : 0.6 + depth[i] * 1.8;
+      if (i < NW) { kk[i] = rand(0.035, 0.07); rel[i] = 0; }
+      vx[i] = rand(-0.12, 0.12); vy[i] = rand(-0.1, 0.06);
+    }
+
+    // where each particle lands: points sampled from the word drawn the way CSS draws it
+    const cache = new Map();
+    function sample(w) {
+      const key = w + "@" + size;
+      if (cache.has(key)) return cache.get(key);
+      const adv = advance(w, size), ls = LS * size, pad = Math.ceil(size * 0.15);
+      const width = adv.reduce((a, b) => a + b, 0) + ls * adv.length;
+      const cv = document.createElement("canvas");
+      cv.width = Math.ceil(width + pad * 2); cv.height = Math.ceil(size + pad * 2);
+      const c = cv.getContext("2d", { willReadFrequently: true });
+      c.font = font(size);
+      const m = c.measureText(w);
+      const fa = m.fontBoundingBoxAscent ?? size * 1.0, fd = m.fontBoundingBoxDescent ?? size * 0.26;
+      const base = (size - (fa + fd)) / 2 + fa; // a line box of exactly one font size, as with line-height: 1
+      c.fillStyle = "#fff"; c.textBaseline = "alphabetic";
+      let cx = pad;
+      [...w].forEach((ch, i) => { c.fillText(ch, cx, pad + base); cx += adv[i] + ls; });
+      const img = c.getImageData(0, 0, cv.width, cv.height).data;
+      const step = Math.max(1.2, size / 160), pts = [];
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let py = 0; py < cv.height; py += step) for (let px = 0; px < cv.width; px += step) {
+        const ix = (Math.round(py) * cv.width + Math.round(px)) * 4 + 3;
+        if (img[ix] > 140) {
+          const X = px - pad, Y = py - pad;
+          pts.push(X + rand(-step, step) * 0.45, Y + rand(-step, step) * 0.45);
+          if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+        }
+      }
+      const res = new Float32Array(NW * 2), n = pts.length / 2;
+      for (let i = 0; i < NW; i++) { const j = !n ? 0 : n >= NW ? Math.floor((i * n) / NW) : i < n ? i : Math.floor(Math.random() * n); res[i * 2] = pts[j * 2] || 0; res[i * 2 + 1] = pts[j * 2 + 1] || 0; }
+      for (let i = NW - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [res[i * 2], res[j * 2]] = [res[j * 2], res[i * 2]]; [res[i * 2 + 1], res[j * 2 + 1]] = [res[j * 2 + 1], res[i * 2 + 1]]; }
+      const out = { p: res, box: [x0, y0, x1, y1] };
+      cache.set(key, out);
+      return out;
+    }
+
+    let solidAt = Infinity, first = true, on = false, TC = 1, TS = 0, lastW = null;
+    function morph(w, tilt) {
+      const t = performance.now(), s = sample(w), p = s.p;
+      inkBox = s.box;
+      TC = Math.cos(tilt * Math.PI / 180); TS = Math.sin(tilt * Math.PI / 180);
+      const was = on, same = was && w === lastW;
+      lastW = w;
+      on = true;
+      if (same) { solidAt = t + 700; return; }
+      for (let i = 0; i < NW; i++) {
+        tx[i] = p[i * 2]; ty[i] = p[i * 2 + 1];
+        if (first || !was) { rel[i] = t + rand(first ? 250 : 60, first ? 1300 : 700); continue; }
+        const a = rand(0, Math.PI * 2), sp = rand(2, 10);
+        vx[i] += Math.cos(a) * sp; vy[i] += Math.sin(a) * sp - 1.5;
+        rel[i] = t + rand(120, 520);
+      }
+      solidAt = t + (first ? 2300 : was ? 1350 : 1500);
+      first = false;
+    }
+    // the word lets go: a burst outwards from where it stood (soft when you scroll back up)
+    function release(burst) {
+      on = false; lastW = null; solidAt = Infinity;
+      const r = wordEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (let i = 0; i < NW; i++) {
+        let dx = x[i] - cx, dy = y[i] - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+        const sp = burst ? 1.5 + Math.pow(Math.random(), 1.8) * 30 : rand(0.5, 5); // uneven, so the cloud fills in instead of leaving a ring
+        vx[i] = dx * sp + rand(-1, 1) * sp * 0.35; vy[i] = dy * sp + rand(-1, 1) * sp * 0.35;
+      }
+      if (burst && fog) fog.pulse();
+    }
+    function resample() { cache.clear(); if (current) { const s = sample(current); inkBox = s.box; for (let i = 0; i < NW; i++) { tx[i] = s.p[i * 2]; ty[i] = s.p[i * 2 + 1]; } placeFrame(); } }
+
+    let mx = -1e4, my = -1e4, touchUntil = 0;
+    addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; if (e.pointerType !== "mouse") touchUntil = performance.now() + 500; }, { passive: true });
+    addEventListener("pointerdown", (e) => { mx = e.clientX; my = e.clientY; touchUntil = performance.now() + 700; }, { passive: true });
+    document.addEventListener("pointerleave", () => { mx = my = -1e4; });
+    const fine = matchMedia("(pointer: fine)");
+
+    let lastT = performance.now(), lastScroll = scrollY, err = 1e9;
+    function frame(t) {
+      const dt = Math.min(2, (t - lastT) / 16.67); lastT = t;
+      const ds = scrollY - lastScroll; lastScroll = scrollY;
+      const r = wordEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, hw = wordEl.offsetWidth / 2, hh = wordEl.offsetHeight / 2;
+      if (on && t > solidAt && (err < 2.5 || t > solidAt + 1800)) settle(); // the frame draws once the letters have actually landed
+      const hej = !!(cur && cur.hej);
+      const pointerLive = fine.matches || t < touchUntil;
+      const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
+      const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
+      let o = 0, errSum = 0;
+      for (let i = 0; i < N; i++) {
+        const isW = i < NW;
+        if (isW && on) {
+          if (t >= rel[i]) {
+            const lx = tx[i] - hw, ly = ty[i] - hh, gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
+            vx[i] += (gx - x[i]) * kk[i] * dt; vy[i] += (gy - y[i]) * kk[i] * dt; vx[i] *= damp; vy[i] *= damp;
+            errSum += Math.abs(gx - x[i]) + Math.abs(gy - y[i]);
+          } else { vx[i] *= hold; vy[i] *= hold; errSum += 99; }
+        } else {
+          // free dust: a slow drift, with a little parallax against the scroll
+          const k = isW ? 0.45 : depth[i];
+          vx[i] += Math.sin(t * 0.0003 + seed[i]) * 0.004 * dt; vy[i] += Math.cos(t * 0.00025 + seed[i]) * 0.004 * dt;
+          vx[i] *= isW ? Math.pow(0.955, dt) : drift; vy[i] *= isW ? Math.pow(0.955, dt) : drift;
+          y[i] -= ds * (0.12 + k * 0.3);
+        }
+        if (pointerLive) {
+          const dx = x[i] - mx, dy = y[i] - my, d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 0.01 && (F > 0 || isW)) { const d = Math.sqrt(d2), f = (1 - d / R) * F * dt; vx[i] += (dx / d) * f; vy[i] += (dy / d) * f; }
+        }
+        x[i] += vx[i] * dt; y[i] += vy[i] * dt;
+        if (!(isW && on)) { if (x[i] < -10) x[i] += W + 20; else if (x[i] > W + 10) x[i] -= W + 20; if (y[i] < -10) y[i] += H + 20; else if (y[i] > H + 10) y[i] -= H + 20; }
+        let a;
+        if (isW) {
+          const sp = Math.abs(vx[i]) + Math.abs(vy[i]);
+          a = on ? (t >= rel[i] ? 0.85 + (hej ? 0.15 : 0) : 0.45) : Math.min(0.9, 0.16 + sp * 0.06);
+        } else a = 0.1 + depth[i] * 0.28;
+        const shk = isW && on ? (hej ? 1.4 : 0.35) : 0;
+        out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk;
+        out[o++] = y[i] + Math.cos(t * 0.0017 + seed[i] * 1.3) * shk;
+        out[o++] = sz[i];
+        out[o++] = a;
+      }
+      err = errSum / NW;
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.POINTS, 0, N);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return { morph, release, resize, resample };
+  }
+
+  // the stage leans a little toward the pointer, like the cards on the home page
+  function parallax() {
+    let px = 0, py = 0, tx = 0, ty = 0;
+    addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); }, { passive: true });
+    const f = () => { px += (tx - px) * 0.05; py += (ty - py) * 0.05; stage.style.transform = `translate(${(px * -14).toFixed(2)}px, ${(py * -10).toFixed(2)}px)`; requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+
+  const start = () => {
+    fit();
+    if (!reduce) { dust = makeDust(); fog = makeFog(); parallax(); }
+    document.body.classList.add(dust ? "has-dust" : "no-dust");
+    t0 = performance.now();
+    onScroll();
+    let ticking = false;
+    addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }, { passive: true });
+    let rt;
+    let lastW = innerWidth;
+    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+      const widthChanged = innerWidth !== lastW; lastW = innerWidth;
+      if (dust) dust.resize();
+      if (widthChanged || !phone()) { fit(); if (dust) dust.resample(); }
+      onScroll();
+    }, 150); });
+    requestAnimationFrame(() => document.body.classList.add("is-ready"));
+  };
+  const sampleText = forms.join("") + "čćšžđ";
+  (document.fonts?.load ? Promise.all([document.fonts.load(font(100), sampleText), document.fonts.ready]) : Promise.resolve()).then(start, start);
+})();
