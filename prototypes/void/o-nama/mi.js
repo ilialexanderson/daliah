@@ -82,7 +82,7 @@
   // ---- the rest of a case arrives as you read ----
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
     { rootMargin: "0px 0px -12% 0px" });
-  $$(".rest > *").forEach((el) => io.observe(el));
+  $$(".rest > :not(.nots)").forEach((el) => io.observe(el));
 
   // ---- under each word, a dictionary entry for its case ----
   const DICT = {
@@ -116,26 +116,15 @@
     return `<span class="dw">${d[0]}</span><span class="pos">${d[1]}</span><span class="def">${d[2]}${asks}</span>`;
   }
 
-  // ---- scenes ----
-  // a scene's progress p: 0 when its pinned screen locks, 1 when it lets go; negative while it is still coming up
-  const SPLIT = 0.3;
+  // ---- scenes: one per case; the word on the left belongs to whichever case is up ----
   const TILTS = [-3.2, 2.4, -2, 3.4, -4, 2.2, -2.8, 3]; // like the cards on the home page: each sits a little differently
-  const scenes = $$(".pinwrap").map((wrap, k) => {
-    const sc = wrap.closest(".sc"), rule = wrap.classList.contains("pinwrap--rule"), title = wrap.classList.contains("pinwrap--title");
-    const says = $$("[data-write]", wrap).map((el) => writeOf.get(el));
-    const intro = sc?.classList.contains("sc--intro");
-    // where each line writes, in p
-    const plan = intro ? [[0.22, 0.3], [0.55, 0.25]] : sc ? [[SPLIT + 0.04, 0.34]] : title ? [[-0.9, 1.3]] : [[-1.5, 1.9]];
-    return {
-      wrap, says, plan, intro,
-      word: sc ? sc.dataset.word : null,
-      cs: sc?.dataset.case || "", q: sc?.dataset.q || "",
-      hej: !!sc?.classList.contains("sc--hej"),
-      split: intro ? 0.16 : SPLIT,
-      tilt: TILTS[k % TILTS.length],
-    };
-  });
-  const forms = [...new Set(scenes.filter((s) => s.word).map((s) => s.word))];
+  const scenes = $$(".sc").map((sc, k) => ({
+    sc, word: sc.dataset.word, cs: sc.dataset.case || "", q: sc.dataset.q || "",
+    hej: sc.classList.contains("sc--hej"), withUs: sc.dataset.case === "instrumental",
+    tilt: TILTS[k % TILTS.length],
+  }));
+  const mf = $(".mf");
+  const forms = [...new Set(scenes.map((s) => s.word))];
 
   // ---- the word on stage ----
   const wordEl = $("#word"), noteEl = $("#note"), card = $("#card"), stage = $("#stage"), wfr = $("#wfr"), flash = $(".flash");
@@ -144,19 +133,21 @@
   const font = (size) => `${FONT_W} ${size}px "Plus Jakarta Sans", system-ui, sans-serif`;
   const advance = (w, size) => { mctx.font = font(size); return [...w].map((c) => mctx.measureText(c).width); };
   const widthOf = (w, size) => advance(w, size).reduce((a, b) => a + b, 0) + LS * size * [...w].length;
+  // each form as big as the left half allows: the short "mi." and "nas" land huge, "o nama" smaller
   let size = 200;
+  const sizes = {};
   function fit() {
-    const widest = Math.max(...forms.map((w) => widthOf(w, 100)));
-    size = Math.floor(Math.min((innerWidth * (phone() ? 0.8 : 0.56)) / widest * 100, innerHeight * (phone() ? 0.2 : 0.27)));
-    stage.style.setProperty("--ws", size + "px");
+    forms.forEach((w) => { sizes[w] = Math.floor(Math.min((innerWidth * (phone() ? 0.8 : 0.4)) / widthOf(w, 100) * 100, innerHeight * (phone() ? 0.17 : 0.33))); });
+    if (cur) setSize(cur.word);
   }
+  const setSize = (w) => { size = sizes[w] || size; stage.style.setProperty("--ws", size + "px"); };
 
   // ghost frame: each side a little inside or outside the letters, new every time a word lands
   let inkBox = null;
   function placeFrame() {
     if (!inkBox) return;
     const [x0, y0, x1, y1] = inkBox, m = clamp(Math.min(x1 - x0, y1 - y0) * 0.16, 12, 40);
-    const s = [0, 1, 2, 3].map((k) => (k < 2 && Math.random() < 0.3 ? -0.25 : 1) * rand(0.5, 1.3) * m); // left/right may cut in a little, top and bottom stay clear
+    const s = [0, 1, 2, 3].map(() => rand(0.45, 1.35) * m); // always a little outside the letters, never the same twice
     wfr.style.cssText = `left:${(x0 - s[0]).toFixed(1)}px;top:${(y0 - s[2]).toFixed(1)}px;width:${(x1 - x0 + s[0] + s[1]).toFixed(1)}px;height:${(y1 - y0 + s[2] + s[3]).toFixed(1)}px`;
   }
 
@@ -166,6 +157,7 @@
   function show(sc) {
     cur = sc; current = sc.word;
     clearWord();
+    setSize(sc.word);
     wordEl.textContent = sc.word;
     card.style.setProperty("--tilt", sc.tilt + "deg");
     noteEl.innerHTML = entry(sc);
@@ -189,23 +181,26 @@
     wfr.classList.add("on");
   }
 
-  // ---- scroll: which scene holds the screen, how far each line has written ----
+  // ---- scroll: which case is up, how far each line has written ----
+  // lines write as they rise from the bottom of the screen; on arrival, the ones already in view write in over a second or two
+  let t0 = 0, ramp = 0;
   function onScroll() {
-    const vh = innerHeight;
-    let active = null, curP = 0;
-    for (const s of scenes) {
-      const r = s.wrap.getBoundingClientRect(), range = Math.max(1, r.height - vh), p = -r.top / range;
-      s.says.forEach((w, i) => { const [a, b] = s.plan[i] || s.plan[0]; scrub(w, (p - a) / b); });
-      if (s.word && p >= -0.4 && p < s.split) active = s;
-      if (s === cur) curP = p;
+    const vh = innerHeight, line = vh * (phone() ? 0.62 : 0.58);
+    ramp = clamp((performance.now() - t0 - 700) / 1700, 0, 1);
+    for (const w of writes) {
+      const r = w.el.getBoundingClientRect();
+      if (r.top > vh * 1.1 || r.bottom < -vh * 0.5) { if (r.top > vh) scrub(w, 0); continue; }
+      scrub(w, Math.min(ramp, (vh * 0.92 - r.top) / (vh * 0.32)));
     }
+    let active = null;
+    if (mf.getBoundingClientRect().top > line) { active = scenes[0]; for (const s of scenes) if (s.sc.getBoundingClientRect().top < line) active = s; }
     if (active !== cur) {
       if (active) show(active);
-      else leave(curP >= cur.split);
+      else leave(true);
     }
-    const read = scrollY / Math.max(1, doc.scrollHeight - vh);
-    doc.style.setProperty("--read", read.toFixed(4));
+    doc.style.setProperty("--read", (scrollY / Math.max(1, doc.scrollHeight - vh)).toFixed(4));
     document.body.classList.toggle("scrolled", scrollY > 40);
+    if (ramp < 1) requestAnimationFrame(onScroll);
   }
 
   // ---- fog: a few slow violet clouds and a light that leans toward the pointer (CSS gradients, moved here) ----
@@ -361,10 +356,10 @@
       const ds = scrollY - lastScroll; lastScroll = scrollY;
       const r = wordEl.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2, hw = wordEl.offsetWidth / 2, hh = wordEl.offsetHeight / 2;
-      if (on && t > solidAt && err < 2.5) settle(); // the frame draws once the letters have actually landed
+      if (on && t > solidAt && (err < 2.5 || t > solidAt + 1800)) settle(); // the frame draws once the letters have actually landed
       const hej = !!(cur && cur.hej);
       const pointerLive = fine.matches || t < touchUntil;
-      const R = hej ? 230 : 120, F = hej ? 2.6 : 0.9, R2 = R * R;
+      const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
       for (let i = 0; i < N; i++) {
@@ -384,7 +379,7 @@
         }
         if (pointerLive) {
           const dx = x[i] - mx, dy = y[i] - my, d2 = dx * dx + dy * dy;
-          if (d2 < R2 && d2 > 0.01) { const d = Math.sqrt(d2), f = (1 - d / R) * F * dt; vx[i] += (dx / d) * f; vy[i] += (dy / d) * f; }
+          if (d2 < R2 && d2 > 0.01 && (F > 0 || isW)) { const d = Math.sqrt(d2), f = (1 - d / R) * F * dt; vx[i] += (dx / d) * f; vy[i] += (dy / d) * f; }
         }
         x[i] += vx[i] * dt; y[i] += vy[i] * dt;
         if (!(isW && on)) { if (x[i] < -10) x[i] += W + 20; else if (x[i] > W + 10) x[i] -= W + 20; if (y[i] < -10) y[i] += H + 20; else if (y[i] > H + 10) y[i] -= H + 20; }
@@ -421,6 +416,7 @@
     fit();
     if (!reduce) { dust = makeDust(); fog = makeFog(); parallax(); }
     document.body.classList.add(dust ? "has-dust" : "no-dust");
+    t0 = performance.now();
     onScroll();
     let ticking = false;
     addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }, { passive: true });

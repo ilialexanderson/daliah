@@ -44,16 +44,17 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
 .scroll-hint-line { width: 1px; height: 36px; background: linear-gradient(var(--ink), transparent); transform-origin: top; animation: hint 2.2s cubic-bezier(.7, 0, .2, 1) infinite; }
 @keyframes hint { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
-/* ---------- the word on stage: dust gathers into it inside a ghost frame ---------- */
-.stage { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: grid; place-items: center; align-content: center; }
+/* ---------- the word, on the left: dust gathers into it inside a ghost frame ---------- */
+.stage { position: fixed; top: 0; bottom: 0; left: 0; right: 50%; z-index: 2; pointer-events: none; display: grid; place-items: center; align-content: center; }
 .card { position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform 1.2s var(--ease); }
 .word { margin: 0; font-family: var(--display); font-weight: 500; font-size: var(--ws, 200px); line-height: 1; letter-spacing: -0.05em; white-space: nowrap;
-  color: var(--ink-strong); opacity: 0; }
+  color: var(--ink-strong); opacity: 0; transition: opacity .25s ease; }
 .no-dust .word.solid { opacity: 1; transition: opacity .6s ease; }
+.has-dust .word.solid { opacity: .16; transition: opacity 1.6s ease; } /* the real letters, barely there under the dust, so it reads clean */
 .wfr { position: absolute; border: 1px solid rgba(246, 239, 248, .42); clip-path: inset(0 100% 100% 0); transition: none; }
 .wfr.on { clip-path: inset(-2px); transition: clip-path 1.6s var(--ease); }
 /* a dictionary entry for the case: headword in syllables, part of speech, a one-line definition */
-.note { margin: calc(var(--ws, 200px) * .2 + 12px) auto 0; max-width: 30em; padding: 0 var(--gutter); font-size: clamp(14px, 1vw, 17px); line-height: 1.55;
+.note { margin: calc(var(--ws, 200px) * .22 + 14px) auto 0; max-width: 26em; padding: 0 var(--gutter); font-size: clamp(14px, 1vw, 17px); line-height: 1.55;
   color: var(--ink-dim); opacity: 0; transition: none; text-align: center; text-wrap: balance; }
 .note .dw { font-weight: 600; color: var(--ink-strong); letter-spacing: .01em; }
 .note .pos { margin-left: .6em; color: var(--lilac); }
@@ -61,51 +62,54 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
 .note .def b { font-weight: 500; color: var(--ink); }
 .note.on { opacity: 1; transition: opacity 1.1s ease .5s; }
 
-/* ---------- scenes ---------- */
+/* ---------- the text, on the right: each case's line writes itself as it comes up, the rest follows ---------- */
 .mi-page main, .mi-page .foot { position: relative; z-index: 3; }
 .mi-page main { max-width: none; padding: 0; }
-.pinwrap { height: 180vh; }
-.sc--intro .pinwrap { height: 175vh; }
-.pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; align-content: center; gap: clamp(22px, 4vh, 40px);
-  padding: 0 var(--gutter); text-align: center; }
-.say { margin: 0 auto; max-width: 19em; font-weight: 400; font-size: clamp(26px, 3.3vw, 50px); line-height: 1.22; letter-spacing: -0.02em; color: var(--ink-strong); text-wrap: balance; }
+.sc { margin-left: 50%; padding: 0 max(var(--gutter), 7vw) 30vh 1vw; max-width: 46em; }
+.sc--intro { padding-top: 34vh; }
+.sc .pinwrap, .sc .pin { display: contents; }
+.mf .pinwrap, .mf .pin { display: block; }
+.say { margin: 0 0 .9em; max-width: 15em; font-weight: 400; font-size: clamp(28px, 3.1vw, 54px); line-height: 1.16; letter-spacing: -0.025em; color: var(--ink-strong); text-wrap: balance; }
 .say em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: .7; letter-spacing: 0; color: var(--lilac); }
-.say--small { max-width: 28em; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.5; letter-spacing: -0.005em; color: var(--ink); }
-.say .w { display: inline-block; opacity: 0; will-change: opacity, filter, transform; }
-
-/* the rest of a case: a narrow column under the scene, read at its own pace */
-.rest { max-width: 32em; margin: 0 auto; padding: 4vh var(--gutter) 24vh; font-size: clamp(18px, 1.35vw, 23px); line-height: 1.7; color: var(--ink); }
+.say--small { max-width: 26em; font-size: clamp(18px, 1.4vw, 23px); line-height: 1.55; letter-spacing: -0.005em; color: var(--ink); }
+[data-write] .w { display: inline-block; opacity: 0; will-change: opacity, filter, transform; }
+.rest { font-size: clamp(17px, 1.2vw, 21px); line-height: 1.7; color: var(--ink); max-width: 30em; }
 .rest p { margin: 0 0 1.2em; text-wrap: pretty; }
-.rest .sub { margin: 2em 0 .8em; font-size: clamp(24px, 2.1vw, 34px); line-height: 1.2; letter-spacing: -0.02em; color: var(--ink-strong); }
-.rest .sub--end { margin: 1.6em 0 0; }
+.rest .sub { margin: 2.2em 0 .7em; font-size: clamp(26px, 2.4vw, 40px); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink-strong); }
+.rest .sub--end { margin: 1.4em 0 0; }
 .rest .aside { color: var(--ink-dim); }
-.nots { list-style: none; margin: 1.4em 0 1.6em; padding: 0; }
-.nots li { position: relative; padding: .5em 0 .5em 1.6em; color: var(--ink-strong); }
-.nots li::before { content: ""; position: absolute; left: 0; top: 1.25em; width: .85em; height: 1px; background: var(--lilac); }
-.rest > * { opacity: 0; transform: translateY(26px); filter: blur(6px); transition: opacity 1s var(--ease), transform 1.2s var(--ease), filter 1s ease; }
+/* the three "we don't" lines: said out loud, one after another */
+.nots { list-style: none; margin: 1.6em 0 1.8em; padding: 0; max-width: 18em; }
+.nots li { margin: 0 0 .9em; font-size: clamp(22px, 2vw, 34px); line-height: 1.2; letter-spacing: -0.02em; color: var(--ink-strong); text-wrap: balance; }
+.rest > :not(.nots) { opacity: 0; transform: translateY(26px); filter: blur(6px); transition: opacity 1s var(--ease), transform 1.2s var(--ease), filter 1s ease; }
 .rest > .in { opacity: 1; transform: none; filter: none; }
 
-/* ---------- the seven rules: each one gets the screen to itself ---------- */
-.mf { padding-top: 10vh; }
-.rules { list-style: none; margin: 0; padding: 0; }
-.pinwrap--title { height: 140vh; }
-.pinwrap--rule { height: 125vh; }
-.say--title { max-width: 11em; font-size: clamp(40px, 6.4vw, 118px); line-height: 1; letter-spacing: -0.045em; }
-.say--rule { max-width: 15em; font-size: clamp(28px, 3.6vw, 62px); line-height: 1.12; letter-spacing: -0.03em; }
-.mi-page .foot { padding-top: 8vh; text-align: center; }
+/* ---------- the seven rules: the word is gone, the whole screen is theirs ---------- */
+.mf { padding: 14vh var(--gutter) 0; }
+.say--title { margin: 0 auto 30vh; text-align: center; max-width: 11em; font-size: clamp(44px, 7vw, 132px); line-height: 1; letter-spacing: -0.045em; }
+.rules { list-style: none; margin: 0 auto; padding: 0; max-width: 1500px; }
+.rules > li { margin: 0 0 26vh; }
+.say--rule { margin: 0; max-width: 14em; font-size: clamp(30px, 4vw, 72px); line-height: 1.08; letter-spacing: -0.035em; }
+.rules > li:nth-child(even) .say--rule { margin-left: auto; text-align: right; }
+.rules > li:last-child .say--rule { margin: 0 auto; text-align: center; max-width: 13em; font-size: clamp(36px, 5.4vw, 100px); }
+.mi-page .foot { padding-top: 6vh; text-align: center; }
 .mi-page .foot-links { justify-content: center; }
 
 @media (max-width: 860px) {
   .top-right { gap: 20px; }
   .top-right [data-t="all"] { display: none; }
-  .pinwrap { height: 170vh; }
-  .say { max-width: 13em; }
-  .rest { padding-bottom: 26vh; }
+  /* the word stays up top, the text scrolls under it */
+  .stage { right: 0; bottom: auto; height: 40svh; z-index: 5; padding-top: 4svh;
+    background: linear-gradient(var(--void) 84%, rgba(21, 11, 23, 0)); }
+  #dust { z-index: 6; }
+  .note { font-size: 13px; }
+  .sc { margin-left: 0; padding: 0 var(--gutter) 24vh; }
+  .sc--intro { padding-top: 46svh; }
+  .say { max-width: none; }
+  .rules > li:nth-child(even) .say--rule { margin-left: 0; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .say .w, .rest > * { opacity: 1 !important; filter: none !important; transform: none !important; transition: none; }
-  .pinwrap, .pinwrap--rule, .pinwrap--title { height: auto; }
-  .pin { position: static; min-height: 70vh; }
+  [data-write] .w, .rest > * { opacity: 1 !important; filter: none !important; transform: none !important; transition: none; }
   .scroll-hint-line { animation: none; }
 }
