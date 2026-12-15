@@ -116,12 +116,12 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
   /* the word stays up top, the text scrolls under it */
   /* as tall as the word and its entry need (a short screen or a three-line entry would spill out of a fixed height),
      solid all the way under the entry, then a short fade, so the text never shows through it */
-  .stage { right: 0; bottom: auto; height: auto; min-height: 40svh; z-index: 5; padding: calc(4svh + 42px) 0 calc(26px + 3svh); /* +42px: clear of the menu up top on short screens */
-    background: linear-gradient(var(--void) calc(100% - 26px - 3svh), rgba(21, 11, 23, 0)); }
+  .stage { right: 0; bottom: auto; height: auto; min-height: 40svh; z-index: 5; padding: calc(4svh + 42px) 0 calc(64px + 7svh); /* +42px: clear of the menu up top on short screens */
+    background: linear-gradient(#211126 calc(100% - 64px - 7svh), rgba(33, 17, 38, .85) calc(100% - 34px - 4svh), rgba(33, 17, 38, 0)); } /* page colour; a longer, softer fade */
   #dust { z-index: 6; }
   .note { font-size: 13px; }
   .sc { margin-left: 0; padding: 0 var(--gutter) 24vh; }
-  .sc--intro { padding-top: 46svh; }
+  .sc--intro { padding-top: 54svh; }
   .say { max-width: none; }
   .rules > li:nth-child(even) .say--rule { margin-left: 0; text-align: left; }
   .num { font-size: 74vw; left: -.08em; }
