@@ -2,16 +2,16 @@
    "mi" declined through the seven cases gathers out of dust inside a ghost frame, bursts, and the case's
    sentence writes itself where the word was. The seven rules close it, one by one. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mi-page { background: var(--void); }
-.mi-page::before { opacity: .13; } /* grain, a touch heavier, as on the home page */
+.mi-page { background: #211126; } /* a little lighter than the home void, so the fog reads warmer */
+.mi-page::before { opacity: .19; } /* grain, a touch heavier, as on the home page */
 .mi-page .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: lowercase; color: var(--ink-dim); }
 
 #fog { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 #fog i, #fog b { position: absolute; display: block; border-radius: 50%; will-change: transform; }
-#fog i:nth-child(1) { width: 62vmax; height: 50vmax; left: calc(62% - 31vmax); top: -22vmax; background: radial-gradient(closest-side, rgba(160, 100, 176, .46), rgba(160, 100, 176, 0)); }
-#fog i:nth-child(2) { width: 100vmax; height: 80vmax; left: -42vmax; top: 34%; background: radial-gradient(closest-side, rgba(92, 48, 110, .30), rgba(92, 48, 110, 0)); }
-#fog i:nth-child(3) { width: 70vmax; height: 60vmax; right: -30vmax; bottom: -34vmax; background: radial-gradient(closest-side, rgba(118, 68, 138, .2), rgba(118, 68, 138, 0)); }
-#fog b { width: 64vmax; height: 50vmax; left: calc(50% - 32vmax); top: calc(48% - 25vmax); background: radial-gradient(closest-side, rgba(201, 162, 207, .16), rgba(201, 162, 207, 0)); }
+#fog i:nth-child(1) { width: 62vmax; height: 50vmax; left: calc(62% - 31vmax); top: -22vmax; background: radial-gradient(closest-side, rgba(170, 108, 186, .62), rgba(170, 108, 186, 0)); }
+#fog i:nth-child(2) { width: 100vmax; height: 80vmax; left: -42vmax; top: 34%; background: radial-gradient(closest-side, rgba(110, 60, 128, .42), rgba(110, 60, 128, 0)); }
+#fog i:nth-child(3) { width: 70vmax; height: 60vmax; right: -30vmax; bottom: -34vmax; background: radial-gradient(closest-side, rgba(128, 76, 148, .3), rgba(128, 76, 148, 0)); }
+#fog b { width: 64vmax; height: 50vmax; left: calc(50% - 32vmax); top: calc(48% - 25vmax); background: radial-gradient(closest-side, rgba(205, 166, 214, .24), rgba(205, 166, 214, 0)); }
 #dust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
 .flash { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   background: radial-gradient(40vmax 30vmax at 50% 50%, rgba(220, 190, 235, .32), transparent 70%); }

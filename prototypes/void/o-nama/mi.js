@@ -562,7 +562,7 @@
             if (dl < R && dl > 0.01) { const push = ss(R, 0, dl) * 0.09 * H / 2 * clamp(7 / z, 0.35, 1.6); sx += dx / dl * push; sy += dy / dl * push; }
           }
           const bk = ss(0.08, 0.5, coc); // the home page's grain pass hides most of its soft discs; here they are dimmed instead
-          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a * (1 - 0.5 * bk); out[o++] = bk;
+          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = Math.min(1, a * 1.6 * (1 - 0.25 * bk)); out[o++] = bk; // a little stronger than the home page's: no grain pass here
         }
       }
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
