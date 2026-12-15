@@ -514,10 +514,11 @@ function startGL() {
   const dustMat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-    uniforms: { uTime: { value: 0 }, uFocus: { value: CFG.focus.from }, uPx: { value: 1000 }, uAlpha: { value: 0 }, uAgitate: { value: 0 }, uBlast: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uFocus: { value: CFG.focus.from }, uPx: { value: 1000 }, uAlpha: { value: 0 }, uAgitate: { value: 0 }, uBlast: { value: 0 }, uCur: { value: new THREE.Vector3(0, 0, 0) }, uAsp: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute vec4 aSeed;
-      uniform float uTime, uFocus, uPx, uAlpha, uAgitate, uBlast;
+      uniform float uTime, uFocus, uPx, uAlpha, uAgitate, uBlast, uAsp;
+      uniform vec3 uCur; // pointer in clip space (xy) and how strongly it acts (z)
       varying float vAlpha, vCoc, vTint;
       ${dofChunk}
       void main(){
@@ -538,6 +539,10 @@ function startGL() {
         float coc; float size = dofSize(z, sharp, aSeed.y, coc);
         gl_PointSize = size;
         gl_Position = projectionMatrix * mv;
+        // the cursor parts the dust a little: grains near it drift away, the near ones more than the far ones
+        { vec2 ndc = gl_Position.xy / gl_Position.w, dv = (ndc - uCur.xy) * vec2(uAsp, 1.0); float dl = length(dv);
+          float push = smoothstep(0.34, 0.0, dl) * uCur.z * 0.055 * clamp(7.0 / z, 0.35, 1.6);
+          if (dl > 1e-4) gl_Position.xy += (dv / dl) * vec2(1.0 / uAsp, 1.0) * push * gl_Position.w; }
         float energy = (sharp * sharp) / (size * size);
         float tw = 0.65 + 0.35 * sin(uTime * (0.4 + aSeed.x * 1.7) + aSeed.z * 40.0);
         float depthFade = smoothstep(46.0, 16.0, z) * smoothstep(0.25, 1.4, z);
@@ -1253,6 +1258,11 @@ function startGL() {
     dustMat.uniforms.uFocus.value = focus;
     dustMat.uniforms.uAlpha.value = easedReveal * (1 - 0.35 * built);
     dustMat.uniforms.uAgitate.value = k * pre;
+    { // pointer for the dust: smoothed so it glides, and fades in only once the mouse has really moved
+      const cu = dustMat.uniforms.uCur.value, want = !isTouch && state.mouseSeen ? 1 : 0;
+      cu.x += (state.mx - cu.x) * (1 - Math.exp(-dt * 9)); cu.y += (-state.my - cu.y) * (1 - Math.exp(-dt * 9));
+      cu.z += (want * (0.5 + 0.5 * Math.min(1, state.vel / 3)) - cu.z) * (1 - Math.exp(-dt * 3));
+      dustMat.uniforms.uAsp.value = W / H; }
     dustMat.uniforms.uBlast.value = exploded && blastT > 0 ? (1 - Math.exp(-blastT * 2.5)) * Math.exp(-blastT * 0.6) : 0;
 
     const tHand = smooth(0, 0.004, p), titleLive = body.classList.contains("is-ready") && !exploded && p < CFG.title.out + 0.02;

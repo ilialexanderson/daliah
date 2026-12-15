@@ -296,17 +296,20 @@
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
-      attribute vec4 a; uniform vec2 uRes; uniform float uDpr; varying float vA;
+      attribute vec4 a; attribute float b; uniform vec2 uRes; uniform float uDpr; varying float vA, vB;
       void main() {
         gl_Position = vec4(a.x / uRes.x * 2.0 - 1.0, 1.0 - a.y / uRes.y * 2.0, 0.0, 1.0);
-        gl_PointSize = a.z * uDpr * 2.2; vA = a.w;
+        gl_PointSize = a.z * uDpr * 2.2; vA = a.w; vB = b;
       }`));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
-      precision mediump float; varying float vA;
+      precision mediump float; varying float vA, vB;
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
         float k = smoothstep(1.0, 0.0, d); k *= k;
-        vec3 c = mix(vec3(0.79, 0.64, 0.83), vec3(0.98, 0.95, 0.99), k);
+        // close dust is out of focus: a soft, even disc instead of a bright point (same idea as the home page's bokeh)
+        float disc = smoothstep(1.0, 0.8, d) * (0.75 + 0.25 * smoothstep(0.5, 1.0, d));
+        k = mix(k, disc, vB);
+        vec3 c = mix(mix(vec3(0.79, 0.64, 0.83), vec3(0.98, 0.95, 0.99), k), vec3(0.79, 0.64, 0.83), vB);
         gl_FragColor = vec4(c * k * vA, k * vA);
       }`));
     gl.linkProgram(prog);
@@ -317,11 +320,14 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     const loc = gl.getAttribLocation(prog, "a");
     gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 20, 0);
+    const locB = gl.getAttribLocation(prog, "b");
+    gl.enableVertexAttribArray(locB);
+    gl.vertexAttribPointer(locB, 1, gl.FLOAT, false, 20, 16);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
 
-    const N = phone() ? 7000 : 15000, NW = Math.round(N * 0.74), NO = phone() ? 1300 : 2800; // NO of the free dust trace the frame
+    const N = phone() ? 8500 : 19000, NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800; // NO of the free dust trace the frame
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
@@ -333,7 +339,8 @@
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
     const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
-    const out = new Float32Array(N * 4);
+    const out = new Float32Array(N * 5), bl = new Float32Array(N); // bl: how out of focus a grain is (close ambient dust only)
+    let psx = 0, psy = 0; // the pointer, smoothed, for the depth parallax
     let W = 0, H = 0, dpr = 1;
     function resize() {
       dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
@@ -344,7 +351,8 @@
     resize();
     for (let i = 0; i < N; i++) {
       x[i] = rand(0, W); y[i] = rand(0, H); seed[i] = rand(0, 1000); depth[i] = Math.random();
-      sz[i] = i < NW ? rand(0.7, 1.45) : 0.6 + depth[i] * 1.8;
+      sz[i] = i < NW ? rand(0.7, 1.45) : 0.7 + Math.pow(depth[i], 6) * 5.8; // far dust: fine points; the nearest: big soft discs
+      if (i >= NW) { const q = clamp((depth[i] - 0.72) / 0.28, 0, 1); bl[i] = q * q * (3 - 2 * q); }
       if (i < NW) { kk[i] = rand(0.035, 0.07); rel[i] = 0; }
       vx[i] = rand(-0.12, 0.12); vy[i] = rand(-0.1, 0.06);
     }
@@ -437,6 +445,7 @@
       const hej = !!(cur && cur.hej);
       const pointerLive = fine.matches || t < touchUntil;
       const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
+      { const live = pointerLive && mx > -1e3; psx += ((live ? mx / W - 0.5 : 0) - psx) * 0.04 * dt; psy += ((live ? my / H - 0.5 : 0) - psy) * 0.04 * dt; }
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
       // how far the case has formed: at the home cards' own pace (their burst plays locked at a fixed speed:
@@ -467,6 +476,7 @@
           vx[i] = 0; vy[i] = 0;
           out[o++] = x[i]; out[o++] = y[i]; out[o++] = 0.95;
           out[o++] = (0.35 + 0.6 * fe) * (l < 1 ? 1 : handoff);
+          out[o++] = 0;
           continue;
           }
         }
@@ -485,24 +495,26 @@
           const k = isW ? 0.45 : depth[i];
           vx[i] += Math.sin(t * 0.0003 + seed[i]) * 0.004 * dt; vy[i] += Math.cos(t * 0.00025 + seed[i]) * 0.004 * dt;
           vx[i] *= isW ? Math.pow(0.955, dt) : drift; vy[i] *= isW ? Math.pow(0.955, dt) : drift;
-          y[i] -= ds * (0.12 + k * 0.3);
+          y[i] -= ds * (isW ? 0.12 + k * 0.3 : 0.05 + k * k * 0.85); // near dust rushes past with the scroll, far dust barely moves
         }
         if (pointerLive) {
           const dx = x[i] - mx, dy = y[i] - my, d2 = dx * dx + dy * dy;
-          if (d2 < R2 && d2 > 0.01 && (F > 0 || isW)) { const d = Math.sqrt(d2), f = (1 - d / R) * F * dt; vx[i] += (dx / d) * f; vy[i] += (dy / d) * f; }
+          if (d2 < R2 && d2 > 0.01 && (F > 0 || isW)) { const d = Math.sqrt(d2), f = (1 - d / R) * F * dt * (isW ? 1 : 0.5 + depth[i]); vx[i] += (dx / d) * f; vy[i] += (dy / d) * f; }
         }
         x[i] += vx[i] * dt; y[i] += vy[i] * dt;
-        if (!(isW && on)) { if (x[i] < -10) x[i] += W + 20; else if (x[i] > W + 10) x[i] -= W + 20; if (y[i] < -10) y[i] += H + 20; else if (y[i] > H + 10) y[i] -= H + 20; }
+        if (!(isW && on)) { if (x[i] < -24) x[i] += W + 48; else if (x[i] > W + 24) x[i] -= W + 48; if (y[i] < -24) y[i] += H + 48; else if (y[i] > H + 24) y[i] -= H + 48; }
         let a;
         if (isW) {
           const sp = Math.abs(vx[i]) + Math.abs(vy[i]);
           a = on ? (qs >= thr[i] ? 0.85 + (hej ? 0.15 : 0) : 0.45) : Math.min(0.9, 0.16 + sp * 0.06);
-        } else a = 0.1 + depth[i] * 0.28;
+        } else a = (0.1 + depth[i] * 0.28) * (1 - 0.6 * bl[i]);
         const shk = isW && on ? (hej ? 1.4 : 0.35) : 0;
-        out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk;
-        out[o++] = y[i] + Math.cos(t * 0.0017 + seed[i] * 1.3) * shk;
+        const dd = isW ? 0 : depth[i] * depth[i];
+        out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk - psx * 90 * dd;  // depth parallax: the near dust slides against the pointer
+        out[o++] = y[i] + Math.cos(t * 0.0017 + seed[i] * 1.3) * shk - psy * 60 * dd;
         out[o++] = sz[i];
         out[o++] = a;
+        out[o++] = isW ? 0 : bl[i];
       }
       err = errSum / NW;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
