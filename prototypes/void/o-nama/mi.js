@@ -266,25 +266,98 @@
     if (ramp < 1) requestAnimationFrame(onScroll);
   }
 
-  // ---- fog: a few slow violet clouds and a light that leans toward the pointer (CSS gradients, moved here) ----
+  // ---- fog: the home page's noise fog (drifting clouds, a light with shafts through them), drawn small and scaled up.
+  // The light leans toward the pointer. Without WebGL the CSS clouds in #fog stay as they were.
   function makeFog() {
-    const els = $$("#fog i"), light = $("#fog b");
-    const drift = [[0.06, 0.05, 0.00007], [0.07, 0.06, 0.00005], [0.05, 0.07, 0.00009]];
+    const host = $("#fog"), cv = document.createElement("canvas"), g = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
     let lx = 0.5, ly = 0.45, tx = 0.5, ty = 0.45, pulse = 0;
     addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; }, { passive: true });
+    if (!g) return { resize() {}, pulse: () => {} };
+    const vs = "attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }";
+    const fs = `precision highp float;
+      varying vec2 vUv;
+      uniform float uTime, uScroll, uPulse;
+      uniform vec2 uRes, uCam, uLight;
+      float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float noise(vec3 x){
+        vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+      }
+      float fbm(vec3 p, int oct){
+        float a = 0.5, s = 0.0;
+        for (int i = 0; i < 6; i++){ if (i >= oct) break; s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; }
+        return s;
+      }
+      float fog(vec2 uv){
+        vec2 p = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
+        float t = uTime, d = 0.0;
+        for (int i = 0; i < 3; i++){
+          float fi = float(i);
+          float sc = 1.1 + fi * 0.85;
+          vec2 q = p * sc + uCam * (0.05 + fi * 0.07) + vec2(t * (0.011 + fi * 0.007), t * (0.003 - fi * 0.002) + uScroll * (0.25 + fi * 0.2));
+          float w = fbm(vec3(q * 0.7, t * 0.018 + fi * 5.0), 2);
+          float f = fbm(vec3(q + w * 1.1, t * 0.026 + fi * 3.1), 4);
+          d += smoothstep(0.38, 0.82, f) * (0.7 - fi * 0.17);
+        }
+        return d;
+      }
+      float fogLite(vec2 uv){
+        vec2 q = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.3 + uCam * 0.06 + vec2(uTime * 0.012, uScroll * 0.3);
+        return smoothstep(0.3, 0.8, fbm(vec3(q, uTime * 0.026), 2));
+      }
+      void main(){
+        vec2 uv = vUv, asp = vec2(uRes.x / uRes.y, 1.0);
+        float dens = fog(uv);
+        float ld = length((uv - uLight) * asp);
+        float glow = exp(-ld * 2.4) * 0.6 + exp(-ld * 9.0) * 0.35;
+        vec2 stepv = (uLight - uv) / 8.0, s = uv; float occ = 0.0;
+        for (int i = 0; i < 8; i++){ s += stepv; occ += fogLite(s); }
+        float shaft = exp(-occ * 0.32);
+        vec2 dir = normalize((uv - uLight) * asp + 1e-5);
+        float rays = 0.6 + 0.4 * noise(vec3(dir * 5.0, uTime * 0.05)) * noise(vec3(dir * 11.0, uTime * 0.03 + 4.0));
+        rays = mix(1.0, rays, smoothstep(0.04, 0.35, ld));
+        vec3 base = vec3(0.082, 0.043, 0.090) * 1.3;          // the home void's #150b17, a little lighter
+        vec3 fogCol = vec3(0.215, 0.120, 0.235) * 1.12;      // the home fog's colour
+        vec3 lightCol = vec3(0.600, 0.470, 0.660);
+        vec3 col = base;
+        col += fogCol * dens * (0.6 + 0.45 * shaft);
+        col += lightCol * glow * shaft * rays * (0.36 + uPulse * 0.5);
+        col += lightCol * exp(-ld * 1.1) * shaft * rays * 0.08;
+        col += lightCol * glow * dens * 0.22;
+        col *= mix(0.78, 1.06, smoothstep(0.0, 1.0, uv.y));
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+    const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
+    const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, vs)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) return { resize() {}, pulse: () => {} };
+    g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const lp = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 2, g.FLOAT, false, 0, 0);
+    const U = (n) => g.getUniformLocation(pr, n);
+    const uTime = U("uTime"), uScroll = U("uScroll"), uPulse = U("uPulse"), uRes = U("uRes"), uCam = U("uCam"), uLight = U("uLight");
+    host.textContent = ""; host.appendChild(cv);
+    cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    const resize = () => {
+      const k = phone() ? 0.3 : 0.36; // drawn small: the fog is soft anyway, and the scale-up smooths it further
+      cv.width = Math.max(2, Math.round(innerWidth * k)); cv.height = Math.max(2, Math.round(innerHeight * k));
+      g.viewport(0, 0, cv.width, cv.height); g.uniform2f(uRes, cv.width, cv.height);
+    };
+    resize();
+    const t0 = performance.now();
     const frame = (t) => {
       lx += (tx - lx) * 0.02; ly += (ty - ly) * 0.02; pulse *= 0.95;
-      const sy = scrollY / innerHeight;
-      els.forEach((el, i) => {
-        const [ax, ay, sp] = drift[i % drift.length];
-        el.style.transform = `translate(${(Math.sin(t * sp + i * 2) * ax * 100).toFixed(2)}vw, ${((Math.cos(t * sp * 1.3 + i) * ay + Math.sin(sy * 0.5 + i * 1.7) * 0.05) * 100).toFixed(2)}vh)`;
-      });
-      light.style.transform = `translate(${((lx - 0.5) * 18).toFixed(2)}vw, ${((ly - 0.5) * 14).toFixed(2)}vh) scale(${(1 + pulse * 0.6).toFixed(3)})`;
-      light.style.opacity = (0.75 + pulse).toFixed(3);
+      g.uniform1f(uTime, (t - t0) / 1000 + 40);
+      g.uniform1f(uScroll, scrollY / innerHeight * 0.12);
+      g.uniform1f(uPulse, pulse);
+      g.uniform2f(uCam, (lx - 0.5) * 2, (0.5 - ly) * 2);
+      g.uniform2f(uLight, 0.6 + (lx - 0.5) * 0.18, 0.78 - (ly - 0.5) * 0.14);
+      g.drawArrays(g.TRIANGLES, 0, 3);
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-    return { resize() {}, pulse: () => { pulse = 0.5; } };
+    return { resize, pulse: () => { pulse = 0.5; } };
   }
 
   // ---- dust ----
@@ -593,7 +666,7 @@
     let lastW = innerWidth;
     addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
       const widthChanged = innerWidth !== lastW; lastW = innerWidth;
-      if (dust) dust.resize();
+      if (dust) dust.resize(); if (fog) fog.resize();
       if (widthChanged || !phone()) { fit(); if (dust) dust.resample(); }
       placeFrame();
       onScroll();
