@@ -51,8 +51,9 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
   color: var(--ink-strong); opacity: 0; transition: opacity .25s ease; }
 .no-dust .word.solid { opacity: 1; transition: opacity .6s ease; }
 .has-dust .word.solid { opacity: .16; transition: opacity 1.6s ease; } /* the real letters, barely there under the dust, so it reads clean */
-.wfr { position: absolute; border: 1px solid rgba(246, 239, 248, .42); clip-path: inset(0 100% 100% 0); transition: none; }
-.wfr.on { clip-path: inset(-2px); transition: clip-path 1.6s var(--ease); }
+.wfr { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .3s linear; }
+.wfr path { fill: none; stroke: rgba(246, 239, 248, .5); stroke-width: 1; shape-rendering: geometricPrecision; }
+.wfr.on { opacity: 1; transition: opacity 1.1s var(--ease) .1s; }
 /* a dictionary entry for the case: headword in syllables, part of speech, a one-line definition */
 .note { margin: calc(var(--ws, 200px) * .22 + 14px) auto 0; max-width: 26em; padding: 0 var(--gutter); font-size: clamp(14px, 1vw, 17px); line-height: 1.55;
   color: var(--ink-dim); opacity: 0; transition: none; text-align: center; text-wrap: balance; }
