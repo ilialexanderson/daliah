@@ -343,7 +343,7 @@
     let oOn = false, qs = 0, qStart = Infinity; // qs: how far this case has formed, 0..1, following the scroll (smoothed)
     const sstep = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
-    const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
+    const gd = new Float32Array(NW), tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
     const out = new Float32Array((N + HD) * 5);
     let psx = 0, psy = 0; // the pointer, smoothed (moves the camera a little, like on the home page)
@@ -460,7 +460,7 @@
       if (on && t > solidAt && (err < 2.5 || t > solidAt + 1800)) settle(); // the real letters show once the dust has actually landed
       const hej = !!(cur && cur.hej);
       const pointerLive = fine.matches || t < touchUntil;
-      const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
+      const withUs = !!(cur && cur.withUs), R = hej ? 380 : withUs ? 480 : 220, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
       { const live = pointerLive && mx > -1e3; psx += ((live ? mx / W - 0.5 : 0) - psx) * 0.04 * dt; psy += ((live ? my / H - 0.5 : 0) - psy) * 0.04 * dt; }
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
@@ -501,7 +501,7 @@
             wasRel[i] = 1;
             const lx = tx[i] - hw, ly = ty[i] - hh, gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
             vx[i] += (gx - x[i]) * kk[i] * dt; vy[i] += (gy - y[i]) * kk[i] * dt; vx[i] *= damp; vy[i] *= damp;
-            errSum += Math.abs(gx - x[i]) + Math.abs(gy - y[i]);
+            const e1 = Math.abs(gx - x[i]) + Math.abs(gy - y[i]); errSum += e1; gd[i] = e1;
           } else {
             if (wasRel[i]) { wasRel[i] = 0; vx[i] += rand(-3, 3); vy[i] += rand(-3, 3); } // scrolled back: it lets go again
             vx[i] *= hold; vy[i] *= hold; errSum += 99;
@@ -522,7 +522,8 @@
         let a;
         if (isW) {
           const sp = Math.abs(vx[i]) + Math.abs(vy[i]);
-          a = on ? (qs >= thr[i] ? 0.85 + (hej ? 0.15 : 0) : 0.1) : Math.min(0.6, 0.04 + sp * 0.07); // loose grains stay faint, like the home page's shards before the burst
+          a = on && qs >= thr[i] ? (0.85 + (hej ? 0.15 : 0)) * ss(420, 30, gd[i]) // a grain appears out of the air as it nears its place
+            : Math.min(0.5, Math.max(0, sp - 0.4) * 0.12); // loose grains are invisible, except while a burst throws them
         } else a = 0; // the frame's grains show only while they trace it
         const shk = isW && on ? (hej ? 1.4 : 0.35) : 0;
         out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk;
@@ -536,7 +537,7 @@
       // the air: the home page's dust maths, projected here (sizes in device pixels, as the home shader has them)
       { const T = t / 1000, Hd = H * dpr, f = H / (2 * TAN), camX = psx * 1.1, camY = -psy * 1.1, camS = scrollY * 0.3 * FOCUS / f;
         airIn = Math.min(1, airIn + 0.012 * dt);
-        const R = 0.34 * H / 2, live = pointerLive && mx > -1e3;
+        const R = 0.55 * H / 2, live = pointerLive && mx > -1e3;
         for (let k = 0; k < HD; k++) {
           const s0 = hs[k * 4], s1 = hs[k * 4 + 1], s2 = hs[k * 4 + 2], s3 = hs[k * 4 + 3];
           let wx = hx[k] + Math.sin(T * 0.07 * (0.4 + s0) + s1 * TAU) * 0.9 + T * 0.045;
