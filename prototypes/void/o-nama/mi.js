@@ -176,30 +176,39 @@
   const ghostOf = (w) => { let h = [...w].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
     const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; };
     return [0, 1, 2, 3].map(() => (r() < 0.5 ? -1 : 1) * (0.02 + r() * 0.05)); };
-  let inkBox = null, frA = 0;
+  let inkBox = null, edgeLocal = null;
   function placeFrame() {
     if (!inkBox || !cur) return;
     const [x0, y0, x1, y1] = inkBox, m = clamp(size * 0.13, 14, 40);
     const w = card.offsetWidth, h = card.offsetHeight, cx = card.offsetLeft + w / 2, cy = card.offsetTop + h / 2;
     const an = cur.tilt * Math.PI / 180, co = Math.cos(an), si = Math.sin(an);
     const pt = (x, y) => { const dx = x - w / 2, dy = y - h / 2; return (cx + dx * co - dy * si).toFixed(2) + " " + (cy + dx * si + dy * co).toFixed(2); };
+    // the edge is drawn from its top-left corner, the ghost from the opposite one
     const rect = (l, t, r, b) => `M${pt(l, t)}L${pt(r, t)}L${pt(r, b)}L${pt(l, b)}Z`;
+    const back = (l, t, r, b) => `M${pt(r, b)}L${pt(l, b)}L${pt(l, t)}L${pt(r, t)}Z`;
     const L = x0 - m, T = y0 - m, R = x1 + m, B = y1 + m, W = R - L, H = B - T, u = Math.min(W, H);
     // positive = inside the edge, negative = outside; scaled to the short side so a long word doesn't get a lopsided frame
     const [gl, gr, gt, gb] = ghostOf(cur.word).map((v) => v * u);
     frEdge.setAttribute("d", rect(L, T, R, B));
-    frGhost.setAttribute("d", rect(L + gl, T + gt, R - gr, B - gb));
+    edgeLocal = [L - w / 2, T - h / 2, R - w / 2, B - h / 2];
+    frGhost.setAttribute("d", back(L + gl, T + gt, R - gr, B - gb));
   }
-  // how far the letters have landed (0..1), from the dust's average distance to its targets
-  function frameLand(err, on) {
-    const tgt = on && cur ? clamp((Math.log(160) - Math.log(Math.max(err, 1))) / (Math.log(160) - Math.log(4)), 0, 1) : 0;
-    frA += (tgt - frA) * (tgt > frA ? 0.09 : 0.3);
-    if (frA < 0.003) frA = 0;
-    frSvg.style.opacity = (frA * frA * (3 - 2 * frA)).toFixed(3);
+  // like the home cards: dust traces the outline first (see makeDust); the sharp line comes up once it is traced,
+  // the ghost frame a beat later, and the letters gather inside
+  function drawFrame(delay) {
+    if (!cur) return;
+    placeFrame();
+    for (const p of [frEdge, frGhost]) p.getAnimations().forEach((x) => x.cancel());
+    frSvg.style.opacity = 1;
+    if (reduce || !dust) return;
+    frEdge.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: delay + 470, easing: "ease-out", fill: "both" });
+    frGhost.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: delay + 820, easing: "ease-out", fill: "both" });
   }
 
+
+
   let current = null, cur = null, settled = false;
-  function clearWord() { settled = false; if (!dust) frSvg.style.opacity = 0; noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
+  function clearWord() { settled = false; frSvg.style.opacity = 0; noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
   // a scene takes the stage: its word gathers out of the dust (or out of the last word, with a burst)
   function show(sc) {
     cur = sc; current = sc.word;
@@ -209,7 +218,7 @@
     card.style.setProperty("--tilt", sc.tilt + "deg");
     noteEl.innerHTML = entry(sc);
     requestAnimationFrame(() => noteEl.classList.add("on"));
-    if (dust) { dust.morph(sc.word, sc.tilt); placeFrame(); }
+    if (dust) { const same = dust.morph(sc.word, sc.tilt); drawFrame(same ? -1e4 : dust.lineDelay()); }
     else { inkBox = null; requestAnimationFrame(() => { wordEl.classList.add("solid"); settle(); }); }
   }
   // the stage empties: scrolling on, the word bursts into dust; scrolling back, it just lets go
@@ -223,8 +232,7 @@
     if (settled || !cur) return;
     settled = true;
     if (!inkBox) inkBox = inkOf(cur.word);
-    placeFrame();
-    if (!dust) frSvg.style.opacity = 1;
+    if (!dust) drawFrame(0);
   }
 
   // ---- scroll: which case is up, how far each line has written ----
@@ -314,7 +322,12 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
 
-    const N = phone() ? 7000 : 15000, NW = Math.round(N * 0.74);
+    const N = phone() ? 7000 : 15000, NW = Math.round(N * 0.74), NO = phone() ? 1300 : 2800; // NO of the free dust trace the frame
+    const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
+    for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
+    // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
+    const SWEEP = 430, FLIGHT = 300;
+    let oOn = false, oStart = Infinity, oGrab = false;
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
     const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
@@ -370,7 +383,7 @@
       return out;
     }
 
-    let solidAt = Infinity, first = true, on = false, TC = 1, TS = 0, lastW = null;
+    let lineWait = 0, solidAt = Infinity, first = true, on = false, TC = 1, TS = 0, lastW = null;
     function morph(w, tilt) {
       const t = performance.now(), s = sample(w), p = s.p;
       inkBox = s.box;
@@ -378,20 +391,26 @@
       const was = on, same = was && w === lastW;
       lastW = w;
       on = true;
-      if (same) { solidAt = t + 700; return; }
+      if (same) { solidAt = t + 700; return true; }
       for (let i = 0; i < NW; i++) {
         tx[i] = p[i * 2]; ty[i] = p[i * 2 + 1];
-        if (first || !was) { rel[i] = t + rand(first ? 250 : 60, first ? 1300 : 700); continue; }
+        if (first || !was) { rel[i] = t + rand(first ? 700 : 420, first ? 1600 : 1000); continue; }
         const a = rand(0, Math.PI * 2), sp = rand(2, 10);
         vx[i] += Math.cos(a) * sp; vy[i] += Math.sin(a) * sp - 1.5;
-        rel[i] = t + rand(120, 520);
+        rel[i] = t + rand(480, 980);
       }
-      solidAt = t + (first ? 2300 : was ? 1350 : 1500);
+      solidAt = t + (first ? 2500 : was ? 1750 : 1800);
+      lineWait = first ? 300 : was ? 160 : 80;
+      if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = 1.5 + Math.pow(Math.random(), 1.8) * 22; vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
+      oOn = true; oStart = t + lineWait; oGrab = true;
       first = false;
+      return false;
     }
     // the word lets go: a burst outwards from where it stood (soft when you scroll back up)
     function release(burst) {
       on = false; lastW = null; solidAt = Infinity;
+      if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = burst ? 1.5 + Math.pow(Math.random(), 1.8) * 22 : rand(0.3, 3); vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
+      oOn = false;
       const r = wordEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       for (let i = 0; i < NW; i++) {
         let dx = x[i] - cx, dy = y[i] - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
@@ -420,8 +439,25 @@
       const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
+      const tracing = oOn && on && t >= oStart && edgeLocal;
+      if (tracing && oGrab) { oGrab = false; for (let j = 0; j < NO; j++) { osx[j] = x[NW + j]; osy[j] = y[NW + j]; } }
+      let eL = 0, eT = 0, eR = 0, eB = 0, eW = 0, eH = 0, eP = 1;
+      if (tracing) { [eL, eT, eR, eB] = edgeLocal; eW = eR - eL; eH = eB - eT; eP = 2 * (eW + eH); }
+      const handoff = 1 - 0.8 * clamp((t - solidAt) / 700, 0, 1); // the traced dust stays until the word is whole, then mostly hands over to the line
       for (let i = 0; i < N; i++) {
-        const isW = i < NW;
+        const isW = i < NW, j = i - NW;
+        if (tracing && j >= 0 && j < NO) {
+          let d = per[j] * eP, lx, ly;
+          if (d < eW) { lx = eL + d; ly = eT; } else if ((d -= eW) < eH) { lx = eR; ly = eT + d; } else if ((d -= eH) < eW) { lx = eR - d; ly = eB; } else { lx = eL; ly = eB - (d - eW); }
+          const gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
+          const l = clamp((t - oStart - per[j] * SWEEP) / FLIGHT, 0, 1), fe = l * l * (3 - 2 * l), arc = Math.sin(fe * Math.PI);
+          if (l < 1) { x[j + NW] = osx[j] + (gx - osx[j]) * fe + owx[j] * arc; y[j + NW] = osy[j] + (gy - osy[j]) * fe + owy[j] * arc; }
+          else { const k = Math.min(1, 0.35 * dt); x[i] += (gx - x[i]) * k; y[i] += (gy - y[i]) * k; }
+          vx[i] = 0; vy[i] = 0;
+          out[o++] = x[i]; out[o++] = y[i]; out[o++] = 0.95;
+          out[o++] = l <= 0 ? 0.1 + depth[i] * 0.28 : (0.35 + 0.6 * fe) * (l < 1 ? 1 : handoff);
+          continue;
+        }
         if (isW && on) {
           if (t >= rel[i]) {
             const lx = tx[i] - hw, ly = ty[i] - hh, gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
@@ -453,14 +489,13 @@
         out[o++] = a;
       }
       err = errSum / NW;
-      frameLand(err, on);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.POINTS, 0, N);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    return { morph, release, resize, resample };
+    return { morph, release, resize, resample, lineDelay: () => lineWait };
   }
 
   // the stage leans a little toward the pointer, like the cards on the home page
