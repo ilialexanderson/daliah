@@ -193,8 +193,8 @@
     edgeLocal = [L - w / 2, T - h / 2, R - w / 2, B - h / 2];
     frGhost.setAttribute("d", back(L + gl, T + gt, R - gr, B - gb));
   }
-  // like the home cards: everything runs on the scroll (see makeDust): dust traces the outline, the sharp line comes up,
-  // then the ghost frame, while the letters gather inside. scroll back and it all goes back
+  // like the home cards (see makeDust): dust traces the outline, the sharp line comes up, then the ghost frame,
+  // while the letters gather inside, at the home page's pace
   function drawFrame() {
     if (!cur) return;
     placeFrame();
@@ -327,7 +327,8 @@
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
     const ost = new Uint8Array(NO), thr = new Float32Array(NW), wasRel = new Uint8Array(NW);
     for (let i = 0; i < NW; i++) thr[i] = 0.3 + Math.random() * 0.55; // like the home cards: the fill starts at 30% of the way
-    let oOn = false, qs = 0; // qs: how far this case has formed, 0..1, following the scroll (smoothed)
+    const FORM_MS = 2190; // = 1.6 / (2.8 burst units over 0.23 / 0.06 s) on the home page
+    let oOn = false, qs = 0, qStart = Infinity; // qs: how far this case has formed, 0..1, following the scroll (smoothed)
     const sstep = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
     const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
@@ -401,6 +402,7 @@
       }
       if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = 1.5 + Math.pow(Math.random(), 1.8) * 22; vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
       ost.fill(0); oOn = true; qs = 0; solidAt = Infinity;
+      qStart = performance.now() + (first ? 600 : 330); // a beat for the burst first, like the home page's hold
       first = false;
       return false;
     }
@@ -437,11 +439,10 @@
       const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
-      // how far the case has formed: from the moment its text crosses the line, over the next 40% of a screen of scrolling
+      // how far the case has formed: at the home cards' own pace (their burst plays locked at a fixed speed:
+      // one card takes 1.6 of its units at 0.06 of the scroll per second, about 2.2 s), not at the speed of the scroll
       if (on && cur) {
-        const q = clamp(((phone() ? 0.62 : 0.58) * H - cur.sc.getBoundingClientRect().top) / (H * 0.4), 0, 1);
-        qs += (q - qs) * (1 - Math.pow(0.9, dt));
-        if (Math.abs(q - qs) < 0.002) qs = q;
+        qs = clamp((t - qStart) / FORM_MS, 0, 1);
         frEdge.style.opacity = sstep(0.3, 0.45, qs).toFixed(3);   // the home card's line: right after the dust has traced it
         frGhost.style.opacity = sstep(0.5, 0.85, qs).toFixed(3);  // and its ghost frame
         if (qs > 0.97 && solidAt === Infinity) solidAt = t + 250;
