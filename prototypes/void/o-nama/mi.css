@@ -52,7 +52,7 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
 .no-dust .word.solid { opacity: 1; transition: opacity .6s ease; }
 .has-dust .word.solid { opacity: .16; transition: opacity 1.6s ease; } /* the real letters, barely there under the dust, so it reads clean */
 .wfr { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .25s linear; }
-.wfr path { fill: none; stroke-width: 1; shape-rendering: geometricPrecision; stroke-dasharray: 1 1; stroke-linecap: square; }
+.wfr path { fill: none; stroke-width: 1; shape-rendering: geometricPrecision; }
 .wfr .edge { stroke: rgba(246, 239, 248, .3); }
 .wfr .ghost { stroke: rgba(246, 239, 248, .55); }
 /* a dictionary entry for the case: headword in syllables, part of speech, a one-line definition */

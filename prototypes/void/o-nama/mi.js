@@ -171,13 +171,12 @@
   const frSvg = document.createElementNS(SVGNS, "svg"); frSvg.setAttribute("class", "wfr"); frSvg.setAttribute("aria-hidden", "true");
   const frEdge = document.createElementNS(SVGNS, "path"), frGhost = document.createElementNS(SVGNS, "path");
   frEdge.setAttribute("class", "edge"); frGhost.setAttribute("class", "ghost");
-  for (const p of [frEdge, frGhost]) p.setAttribute("pathLength", "1");
   frSvg.append(frEdge, frGhost); stage.appendChild(frSvg);
   // each word keeps its own ghost offsets, so coming back to a case shows the same frame
   const ghostOf = (w) => { let h = [...w].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
     const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; };
     return [0, 1, 2, 3].map(() => (r() < 0.5 ? -1 : 1) * (0.02 + r() * 0.05)); };
-  let inkBox = null;
+  let inkBox = null, edgeLocal = null;
   function placeFrame() {
     if (!inkBox || !cur) return;
     const [x0, y0, x1, y1] = inkBox, m = clamp(size * 0.13, 14, 40);
@@ -191,19 +190,21 @@
     // positive = inside the edge, negative = outside; scaled to the short side so a long word doesn't get a lopsided frame
     const [gl, gr, gt, gb] = ghostOf(cur.word).map((v) => v * u);
     frEdge.setAttribute("d", rect(L, T, R, B));
+    edgeLocal = [L - w / 2, T - h / 2, R - w / 2, B - h / 2];
     frGhost.setAttribute("d", back(L + gl, T + gt, R - gr, B - gb));
   }
-  // like the home cards: the lines come first, drawn along the edges, and the letters gather inside them after
+  // like the home cards: dust traces the outline first (see makeDust); the sharp line comes up once it is traced,
+  // the ghost frame a beat later, and the letters gather inside
   function drawFrame(delay) {
     if (!cur) return;
     placeFrame();
     for (const p of [frEdge, frGhost]) p.getAnimations().forEach((x) => x.cancel());
     frSvg.style.opacity = 1;
     if (reduce || !dust) return;
-    const ease = "cubic-bezier(.65, 0, .25, 1)";
-    frEdge.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 560, delay, easing: ease, fill: "both" });
-    frGhost.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 640, delay: delay + 130, easing: ease, fill: "both" });
+    frEdge.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: delay + 470, easing: "ease-out", fill: "both" });
+    frGhost.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: delay + 820, easing: "ease-out", fill: "both" });
   }
+
 
 
   let current = null, cur = null, settled = false;
@@ -321,7 +322,12 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
 
-    const N = phone() ? 7000 : 15000, NW = Math.round(N * 0.74);
+    const N = phone() ? 7000 : 15000, NW = Math.round(N * 0.74), NO = phone() ? 1300 : 2800; // NO of the free dust trace the frame
+    const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
+    for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
+    // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
+    const SWEEP = 430, FLIGHT = 300;
+    let oOn = false, oStart = Infinity, oGrab = false;
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
     const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
@@ -395,12 +401,16 @@
       }
       solidAt = t + (first ? 2500 : was ? 1750 : 1800);
       lineWait = first ? 300 : was ? 160 : 80;
+      if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = 1.5 + Math.pow(Math.random(), 1.8) * 22; vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
+      oOn = true; oStart = t + lineWait; oGrab = true;
       first = false;
       return false;
     }
     // the word lets go: a burst outwards from where it stood (soft when you scroll back up)
     function release(burst) {
       on = false; lastW = null; solidAt = Infinity;
+      if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = burst ? 1.5 + Math.pow(Math.random(), 1.8) * 22 : rand(0.3, 3); vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
+      oOn = false;
       const r = wordEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       for (let i = 0; i < NW; i++) {
         let dx = x[i] - cx, dy = y[i] - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
@@ -429,8 +439,25 @@
       const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
+      const tracing = oOn && on && t >= oStart && edgeLocal;
+      if (tracing && oGrab) { oGrab = false; for (let j = 0; j < NO; j++) { osx[j] = x[NW + j]; osy[j] = y[NW + j]; } }
+      let eL = 0, eT = 0, eR = 0, eB = 0, eW = 0, eH = 0, eP = 1;
+      if (tracing) { [eL, eT, eR, eB] = edgeLocal; eW = eR - eL; eH = eB - eT; eP = 2 * (eW + eH); }
+      const handoff = 1 - 0.8 * clamp((t - solidAt) / 700, 0, 1); // the traced dust stays until the word is whole, then mostly hands over to the line
       for (let i = 0; i < N; i++) {
-        const isW = i < NW;
+        const isW = i < NW, j = i - NW;
+        if (tracing && j >= 0 && j < NO) {
+          let d = per[j] * eP, lx, ly;
+          if (d < eW) { lx = eL + d; ly = eT; } else if ((d -= eW) < eH) { lx = eR; ly = eT + d; } else if ((d -= eH) < eW) { lx = eR - d; ly = eB; } else { lx = eL; ly = eB - (d - eW); }
+          const gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
+          const l = clamp((t - oStart - per[j] * SWEEP) / FLIGHT, 0, 1), fe = l * l * (3 - 2 * l), arc = Math.sin(fe * Math.PI);
+          if (l < 1) { x[j + NW] = osx[j] + (gx - osx[j]) * fe + owx[j] * arc; y[j + NW] = osy[j] + (gy - osy[j]) * fe + owy[j] * arc; }
+          else { const k = Math.min(1, 0.35 * dt); x[i] += (gx - x[i]) * k; y[i] += (gy - y[i]) * k; }
+          vx[i] = 0; vy[i] = 0;
+          out[o++] = x[i]; out[o++] = y[i]; out[o++] = 0.95;
+          out[o++] = l <= 0 ? 0.1 + depth[i] * 0.28 : (0.35 + 0.6 * fe) * (l < 1 ? 1 : handoff);
+          continue;
+        }
         if (isW && on) {
           if (t >= rel[i]) {
             const lx = tx[i] - hw, ly = ty[i] - hh, gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
