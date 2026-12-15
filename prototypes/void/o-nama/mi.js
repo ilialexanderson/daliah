@@ -305,11 +305,16 @@
       precision mediump float; varying float vA, vB;
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
+        if (vB >= 0.0) { // the home page's dust: a soft point in focus, an even disc out of it (same shader maths)
+          if (d > 1.0) discard;
+          float focused = exp(-d * d * 5.0);
+          float disc = smoothstep(1.0, 0.82, d) * (0.7 + 0.3 * smoothstep(0.55, 0.95, d));
+          float h = mix(focused, disc, vB) * vA;
+          gl_FragColor = vec4(vec3(0.82, 0.74, 0.88) * h, h);
+          return;
+        }
         float k = smoothstep(1.0, 0.0, d); k *= k;
-        // close dust is out of focus: a soft, even disc instead of a bright point (same idea as the home page's bokeh)
-        float disc = smoothstep(1.0, 0.8, d) * (0.75 + 0.25 * smoothstep(0.5, 1.0, d));
-        k = mix(k, disc, vB);
-        vec3 c = mix(mix(vec3(0.79, 0.64, 0.83), vec3(0.98, 0.95, 0.99), k), vec3(0.79, 0.64, 0.83), vB);
+        vec3 c = mix(vec3(0.79, 0.64, 0.83), vec3(0.98, 0.95, 0.99), k);
         gl_FragColor = vec4(c * k * vA, k * vA);
       }`));
     gl.linkProgram(prog);
@@ -327,7 +332,8 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
 
-    const N = phone() ? 8500 : 19000, NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800; // NO of the free dust trace the frame
+    const NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800, N = NW + NO; // NO grains trace the frame (unseen until they fly)
+    const HD = phone() ? 6000 : 16000; // the air: the home page's dust, same count, depth and focus
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
@@ -339,8 +345,19 @@
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
     const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
-    const out = new Float32Array(N * 5), bl = new Float32Array(N); // bl: how out of focus a grain is (close ambient dust only)
-    let psx = 0, psy = 0; // the pointer, smoothed, for the depth parallax
+    const out = new Float32Array((N + HD) * 5);
+    let psx = 0, psy = 0; // the pointer, smoothed (moves the camera a little, like on the home page)
+    // the air, built like the home page's dust: world positions in front of a camera at z 8, focused at 7.2 (fov 45)
+    const hx = new Float32Array(HD), hy = new Float32Array(HD), hz = new Float32Array(HD), hs = new Float32Array(HD * 4);
+    for (let k = 0; k < HD; k++) {
+      const near = Math.random() < 0.025;
+      hx[k] = (Math.random() * 2 - 1) * 15; hy[k] = (Math.random() * 2 - 1) * 9;
+      hz[k] = near ? 2 + Math.random() * 4.5 : -42 + Math.pow(Math.random(), 0.8) * 44;
+      for (let q = 0; q < 4; q++) hs[k * 4 + q] = Math.random();
+    }
+    const CAMZ = 8, FOCUS = 7.2, TAN = Math.tan(22.5 * Math.PI / 180), TAU = Math.PI * 2;
+    const ss = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    let airIn = 0;
     let W = 0, H = 0, dpr = 1;
     function resize() {
       dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
@@ -351,8 +368,7 @@
     resize();
     for (let i = 0; i < N; i++) {
       x[i] = rand(0, W); y[i] = rand(0, H); seed[i] = rand(0, 1000); depth[i] = Math.random();
-      sz[i] = i < NW ? rand(0.7, 1.45) : 0.7 + Math.pow(depth[i], 6) * 5.8; // far dust: fine points; the nearest: big soft discs
-      if (i >= NW) { const q = clamp((depth[i] - 0.72) / 0.28, 0, 1); bl[i] = q * q * (3 - 2 * q); }
+      sz[i] = i < NW ? rand(0.7, 1.45) : 0.95;
       if (i < NW) { kk[i] = rand(0.035, 0.07); rel[i] = 0; }
       vx[i] = rand(-0.12, 0.12); vy[i] = rand(-0.1, 0.06);
     }
@@ -475,8 +491,8 @@
           else { const k = Math.min(1, 0.35 * dt); x[i] += (gx - x[i]) * k; y[i] += (gy - y[i]) * k; }
           vx[i] = 0; vy[i] = 0;
           out[o++] = x[i]; out[o++] = y[i]; out[o++] = 0.95;
-          out[o++] = (0.35 + 0.6 * fe) * (l < 1 ? 1 : handoff);
-          out[o++] = 0;
+          out[o++] = (0.35 + 0.6 * fe) * Math.min(1, l * 5) * (l < 1 ? 1 : handoff); // fades in as it leaves
+          out[o++] = -1;
           continue;
           }
         }
@@ -506,20 +522,42 @@
         let a;
         if (isW) {
           const sp = Math.abs(vx[i]) + Math.abs(vy[i]);
-          a = on ? (qs >= thr[i] ? 0.85 + (hej ? 0.15 : 0) : 0.45) : Math.min(0.9, 0.16 + sp * 0.06);
-        } else a = (0.1 + depth[i] * 0.28) * (1 - 0.6 * bl[i]);
+          a = on ? (qs >= thr[i] ? 0.85 + (hej ? 0.15 : 0) : 0.1) : Math.min(0.6, 0.04 + sp * 0.07); // loose grains stay faint, like the home page's shards before the burst
+        } else a = 0; // the frame's grains show only while they trace it
         const shk = isW && on ? (hej ? 1.4 : 0.35) : 0;
-        const dd = isW ? 0 : depth[i] * depth[i];
-        out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk - psx * 90 * dd;  // depth parallax: the near dust slides against the pointer
-        out[o++] = y[i] + Math.cos(t * 0.0017 + seed[i] * 1.3) * shk - psy * 60 * dd;
+        out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk;
+        out[o++] = y[i] + Math.cos(t * 0.0017 + seed[i] * 1.3) * shk;
         out[o++] = sz[i];
         out[o++] = a;
-        out[o++] = isW ? 0 : bl[i];
+        out[o++] = -1;
       }
       err = errSum / NW;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      // the air: the home page's dust maths, projected here (sizes in device pixels, as the home shader has them)
+      { const T = t / 1000, Hd = H * dpr, f = H / (2 * TAN), camX = psx * 1.1, camY = -psy * 1.1, camS = scrollY * 0.3 * FOCUS / f;
+        airIn = Math.min(1, airIn + 0.012 * dt);
+        const R = 0.34 * H / 2, live = pointerLive && mx > -1e3;
+        for (let k = 0; k < HD; k++) {
+          const s0 = hs[k * 4], s1 = hs[k * 4 + 1], s2 = hs[k * 4 + 2], s3 = hs[k * 4 + 3];
+          let wx = hx[k] + Math.sin(T * 0.07 * (0.4 + s0) + s1 * TAU) * 0.9 + T * 0.045;
+          let wy = hy[k] + Math.cos(T * 0.05 * (0.4 + s2) + s0 * TAU) * 0.55 + T * 0.03 * (0.3 + s3) + camS;
+          const wz = hz[k] + Math.sin(T * 0.035 + s3 * TAU) * 0.7;
+          wx = ((wx + 15) % 30 + 30) % 30 - 15; wy = ((wy + 9) % 18 + 18) % 18 - 9;
+          const z = Math.max(0.05, CAMZ - wz);
+          let sx = W / 2 + (wx - camX) * f / z, sy = H / 2 - (wy - camY) * f / z;
+          const sharp = (0.5 + 1.8 * s3 * s3) * Hd * 0.0105 / z, coc = clamp(Math.abs(z - FOCUS) / z * 1.35, 0, 1);
+          const size = Math.min(sharp + coc * Hd * (0.003 + 0.013 * s1 * s1) * (z < 3 ? 2.5 : 1), z < 3 ? 72 : 34);
+          const tw = 0.65 + 0.35 * Math.sin(T * (0.4 + s0 * 1.7) + s2 * 40);
+          const a = airIn * ss(46, 16, z) * ss(0.25, 1.4, z) * tw * clamp(0.9 * (sharp * sharp) / (size * size) + 0.06 * coc, 0, 1) * (0.45 + 0.55 * s2) * 0.85;
+          if (live) { // the pointer parts the air a little, the near grains more (as on the home page)
+            const dx = sx - mx, dy = sy - my, dl = Math.hypot(dx, dy);
+            if (dl < R && dl > 0.01) { const push = ss(R, 0, dl) * 0.09 * H / 2 * clamp(7 / z, 0.35, 1.6); sx += dx / dl * push; sy += dy / dl * push; }
+          }
+          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a; out[o++] = ss(0.08, 0.5, coc);
+        }
+      }
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
-      gl.drawArrays(gl.POINTS, 0, N);
+      gl.drawArrays(gl.POINTS, 0, N + HD);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
