@@ -1,12 +1,12 @@
 // radovi: all case studies. Positions are computed (masonry), so filtering can animate tiles to their new places.
 const I18N = {
   bs: {
-    title: "svi <em>radovi</em>", foot: "imate projekat? <em>hajmo na kafu</em>.", contact: "kontakt", about: "mi smo", other: "EN",
+    title: "svi <em>radovi</em>", foot: "imate projekat? <a href=\"../#kontakt\"><em>hajmo na kafu</em></a>.", contact: "kontakt", about: "mi smo", other: "EN",
     all: "sve", count: (n) => `${n} ${n === 1 ? "projekat" : "projekata"}`, doc: "radovi · daliah",
     tags: { integrisane: "integrisane", "foto-video": "foto-video", dizajn: "dizajn", social: "social", web: "web" },
   },
   en: {
-    title: "all <em>work</em>", foot: "got a project? <em>let's grab a coffee</em>.", contact: "contact", about: "we are", other: "BS",
+    title: "all <em>work</em>", foot: "got a project? <a href=\"../#kontakt\"><em>let's grab a coffee</em></a>.", contact: "contact", about: "we are", other: "BS",
     all: "all", count: (n) => `${n} ${n === 1 ? "project" : "projects"}`, doc: "work · daliah",
     tags: { integrisane: "integrated", "foto-video": "photo-video", dizajn: "design", social: "social", web: "web" },
   },

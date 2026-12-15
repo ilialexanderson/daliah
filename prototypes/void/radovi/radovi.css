@@ -73,6 +73,11 @@ main { padding: 0 var(--gutter); max-width: 1680px; margin: 0 auto; }
 .foot { max-width: 1680px; margin: clamp(80px, 16vh, 180px) auto 0; padding: 0 var(--gutter) 9vh; }
 .foot-line { margin: 0 0 28px; font-size: clamp(32px, 5vw, 80px); letter-spacing: -0.03em; line-height: 1.02; color: var(--ink-strong); }
 .foot-line em { font-family: var(--accent); font-style: italic; font-weight: 400; font-size: 1.08em; line-height: .8; color: var(--lilac); letter-spacing: -0.02em; }
+/* the coffee goes to the contact section on the home page */
+.foot-line a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 92% / 0 1px no-repeat; transition: background-size .6s cubic-bezier(.2, .8, .2, 1); }
+.foot-line a em { transition: color .3s; }
+.foot-line a:hover, .foot-line a:focus-visible { background-size: 100% 1px; }
+.foot-line a:hover em, .foot-line a:focus-visible em { color: var(--ink-strong); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 12px 30px; padding-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) { .tile, .thumb img, .thumb::after, .thumb::before { transition: none; } }
