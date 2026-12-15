@@ -333,7 +333,7 @@
     gl.blendFunc(gl.ONE, gl.ONE);
 
     const NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800, N = NW + NO; // NO grains trace the frame (unseen until they fly)
-    const HD = phone() ? 2600 : 6000; // the air: the home page's dust (its look, depth and focus), spread evenly over the screen at random depths
+    const HD = phone() ? 1500 : 3500; // the air: the home page's dust (its look, depth and focus), spread evenly over the screen at random depths
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
@@ -350,13 +350,13 @@
     // the air, built like the home page's dust: world positions in front of a camera at z 8, focused at 7.2 (fov 45)
     const hx = new Float32Array(HD), hy = new Float32Array(HD), hz = new Float32Array(HD), hs = new Float32Array(HD * 4);
     for (let k = 0; k < HD; k++) {
-      const near = Math.random() < 0.05;
+      const near = Math.random() < 0.025;
       // a random spot on screen (as a fraction of the view at its own depth) and a random depth, so near and far are mixed everywhere
       hx[k] = Math.random() * 2 - 1; hy[k] = Math.random() * 2 - 1;
       hz[k] = near ? 1.6 + Math.random() * 4.4 : 6 + Math.pow(Math.random(), 1.4) * 40; // distance from the camera
       for (let q = 0; q < 4; q++) hs[k * 4 + q] = Math.random();
     }
-    const CAMZ = 8, FOCUS = 7.2, TAN = Math.tan(22.5 * Math.PI / 180), TAU = Math.PI * 2;
+    const CAMZ = 8, FOCUS = 17, TAN = Math.tan(22.5 * Math.PI / 180), TAU = Math.PI * 2;
     const ss = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
     let airIn = 0;
     let W = 0, H = 0, dpr = 1;
@@ -556,7 +556,8 @@
             const dx = sx - mx, dy = sy - my, dl = Math.hypot(dx, dy);
             if (dl < R && dl > 0.01) { const push = ss(R, 0, dl) * 0.09 * H / 2 * clamp(7 / z, 0.35, 1.6); sx += dx / dl * push; sy += dy / dl * push; }
           }
-          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a; out[o++] = ss(0.08, 0.5, coc);
+          const bk = ss(0.08, 0.5, coc); // the home page's grain pass hides most of its soft discs; here they are dimmed instead
+          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a * (1 - 0.45 * bk); out[o++] = bk;
         }
       }
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
