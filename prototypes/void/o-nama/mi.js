@@ -333,7 +333,7 @@
     gl.blendFunc(gl.ONE, gl.ONE);
 
     const NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800, N = NW + NO; // NO grains trace the frame (unseen until they fly)
-    const HD = phone() ? 1500 : 3500; // the air: the home page's dust (its look, depth and focus), spread evenly over the screen at random depths
+    const HD = phone() ? 1000 : 2200; // the air: the home page's dust (its look, depth and focus), spread evenly over the screen at random depths
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
@@ -557,7 +557,7 @@
             if (dl < R && dl > 0.01) { const push = ss(R, 0, dl) * 0.09 * H / 2 * clamp(7 / z, 0.35, 1.6); sx += dx / dl * push; sy += dy / dl * push; }
           }
           const bk = ss(0.08, 0.5, coc); // the home page's grain pass hides most of its soft discs; here they are dimmed instead
-          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a * (1 - 0.45 * bk); out[o++] = bk;
+          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a * (1 - 0.85 * bk); out[o++] = bk;
         }
       }
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
