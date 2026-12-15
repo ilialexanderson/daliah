@@ -213,7 +213,8 @@ const voidEl = document.getElementById("void");
 function readScroll() {
   const max = voidEl.offsetHeight - innerHeight - gridExtraPx - tailPx();
   state.scrollTarget = max > 0 ? clamp01(scrollY / max) : 0;
-  state.gridScroll = Math.max(0, Math.min(gridExtraPx, scrollY - max));
+  // phone: past the end of the grid the cards and the strip keep going up with the page, so the contact section comes in after them, not over them
+  state.gridScroll = Math.max(0, Math.min(PHONE_GRID ? gridExtraPx + innerHeight * 1.5 : gridExtraPx, scrollY - max));
   body.classList.toggle("is-scrolled", scrollY > 8);
 }
 addEventListener("scroll", readScroll, { passive: true });

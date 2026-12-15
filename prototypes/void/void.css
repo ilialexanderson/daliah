@@ -389,4 +389,4 @@ body.phone-grid .chrome::before { content: ""; position: absolute; left: 0; righ
 body.phone-grid.grid-on .chrome::before { opacity: calc(1 - var(--past, 0)); }
 
 /* phone: the grid scrolls beneath the strip, so the strip gets a soft backdrop */
-body.phone-grid .clients { background: linear-gradient(to top, var(--void) 55%, transparent); padding-top: 22px; transform: translateY(var(--below, 0px)); } /* under the last card, not over the grid */
+body.phone-grid .clients { padding-top: 22px; transform: translateY(var(--below, 0px)); } /* under the last card and moving with the page, so it needs no backdrop */
