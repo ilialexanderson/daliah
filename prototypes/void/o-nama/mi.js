@@ -333,7 +333,15 @@
     gl.blendFunc(gl.ONE, gl.ONE);
 
     const NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800, N = NW + NO; // NO grains trace the frame (unseen until they fly)
-    const HD = phone() ? 1000 : 2200; // the air: the home page's dust (its look, depth and focus), spread evenly over the screen at random depths
+    // the air: the home page's dust, drawn the same way. Its grains fill a 30 x 18 box at depths 1.5 to 50, so only part of
+    // them is ever in view, and far fewer near ones than far ones: keep exactly the ones the home camera would see.
+    const HZ = [], ASP = innerWidth / innerHeight, TAN0 = Math.tan(22.5 * Math.PI / 180);
+    for (let c = 0, n = phone() ? 6000 : 16000; c < n; c++) {
+      const near = Math.random() < 0.025, z = 8 - (near ? 2 + Math.random() * 4.5 : -42 + Math.pow(Math.random(), 0.8) * 44);
+      const view = Math.min(1, (2 * z * TAN0 * 1.08) * (2 * z * TAN0 * 1.08 * ASP) / 540); // share of the box this depth shows
+      if (Math.random() < view) HZ.push(z);
+    }
+    const HD = HZ.length;
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
@@ -350,10 +358,7 @@
     // the air, built like the home page's dust: world positions in front of a camera at z 8, focused at 7.2 (fov 45)
     const hx = new Float32Array(HD), hy = new Float32Array(HD), hz = new Float32Array(HD), hs = new Float32Array(HD * 4);
     for (let k = 0; k < HD; k++) {
-      const near = Math.random() < 0.025;
-      // a random spot on screen (as a fraction of the view at its own depth) and a random depth, so near and far are mixed everywhere
-      hx[k] = Math.random() * 2 - 1; hy[k] = Math.random() * 2 - 1;
-      hz[k] = near ? 1.6 + Math.random() * 4.4 : 6 + Math.pow(Math.random(), 1.4) * 40; // distance from the camera
+      hx[k] = Math.random() * 2 - 1; hy[k] = Math.random() * 2 - 1; hz[k] = HZ[k]; // anywhere on screen, at a depth the home page would show
       for (let q = 0; q < 4; q++) hs[k * 4 + q] = Math.random();
     }
     const CAMZ = 8, FOCUS = 17, TAN = Math.tan(22.5 * Math.PI / 180), TAU = Math.PI * 2;
@@ -557,7 +562,7 @@
             if (dl < R && dl > 0.01) { const push = ss(R, 0, dl) * 0.09 * H / 2 * clamp(7 / z, 0.35, 1.6); sx += dx / dl * push; sy += dy / dl * push; }
           }
           const bk = ss(0.08, 0.5, coc); // the home page's grain pass hides most of its soft discs; here they are dimmed instead
-          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a * (1 - 0.85 * bk); out[o++] = bk;
+          out[o++] = sx; out[o++] = sy; out[o++] = size / (dpr * 2.2); out[o++] = a * (1 - 0.5 * bk); out[o++] = bk;
         }
       }
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
