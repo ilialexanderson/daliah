@@ -621,7 +621,9 @@ function startGL() {
         });
         y -= h + (withLabel ? label : 0) + gap * 1.6;
       });
-      const used = Hv / 2 - y, visible = Hv - 40 * py;
+      // the client strip sits under the last card, so the grid stops high enough to leave it room
+      const reserve = Math.max(40, (clientsEl ? clientsEl.offsetHeight : 0) + Math.min(44, Math.max(20, innerHeight * 0.045)) + 14);
+      const used = Hv / 2 - y, visible = Hv - reserve * py;
       gridExtraPx = Math.max(0, (used - visible) / py);
       voidEl.style.height = `calc(500vh + ${gridExtraPx.toFixed(0)}px)`;
       readScroll();
@@ -1177,6 +1179,7 @@ function startGL() {
     const rt = gridExtraPx ? 0 : Math.max(0, Math.min(2, (over - innerHeight * 0.3) / (innerHeight * 0.6))), riseT = 0.9 * (1 - Math.pow(1 - Math.min(1, rt), 2)) + 0.2 * rt; // reaches the middle around 60% of the way, then keeps drifting up at a steady slow pace for as long as it is visible (it never stops) // trails just behind the cards as they leave // eases out: it slows as it reaches the middle and then stays there
     state.rise += (riseT - state.rise) * (1 - Math.exp(-dt * 8));
     clientsEl?.style.setProperty("--rise", state.rise.toFixed(4));
+    if (PHONE_GRID) clientsEl?.style.setProperty("--below", `${(gridExtraPx - state.gridScroll).toFixed(1)}px`); // phone: the strip comes up with the page, right under the last card
     const lift = gridExtraPx ? (state.gridScroll / innerHeight) * gridHv : (state.drift / innerHeight) * gridHv; // phone: the grid scrolls up with the page
     cards.forEach((c, i) => {
       const start = CFG.explode.hold + CFG.form.delay + i * CFG.form.stagger;
