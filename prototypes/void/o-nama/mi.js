@@ -333,7 +333,7 @@
     gl.blendFunc(gl.ONE, gl.ONE);
 
     const NW = phone() ? 5180 : 11100, NO = phone() ? 1300 : 2800, N = NW + NO; // NO grains trace the frame (unseen until they fly)
-    const HD = phone() ? 6000 : 16000; // the air: the home page's dust, same count, depth and focus
+    const HD = phone() ? 2600 : 6000; // the air: the home page's dust (its look, depth and focus), spread evenly over the screen at random depths
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
@@ -343,16 +343,17 @@
     let oOn = false, qs = 0, qStart = Infinity; // qs: how far this case has formed, 0..1, following the scroll (smoothed)
     const sstep = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
-    const gd = new Float32Array(NW), tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
+    const arr = new Uint8Array(NW), gd = new Float32Array(NW), tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
     const out = new Float32Array((N + HD) * 5);
     let psx = 0, psy = 0; // the pointer, smoothed (moves the camera a little, like on the home page)
     // the air, built like the home page's dust: world positions in front of a camera at z 8, focused at 7.2 (fov 45)
     const hx = new Float32Array(HD), hy = new Float32Array(HD), hz = new Float32Array(HD), hs = new Float32Array(HD * 4);
     for (let k = 0; k < HD; k++) {
-      const near = Math.random() < 0.025;
-      hx[k] = (Math.random() * 2 - 1) * 15; hy[k] = (Math.random() * 2 - 1) * 9;
-      hz[k] = near ? 2 + Math.random() * 4.5 : -42 + Math.pow(Math.random(), 0.8) * 44;
+      const near = Math.random() < 0.05;
+      // a random spot on screen (as a fraction of the view at its own depth) and a random depth, so near and far are mixed everywhere
+      hx[k] = Math.random() * 2 - 1; hy[k] = Math.random() * 2 - 1;
+      hz[k] = near ? 1.6 + Math.random() * 4.4 : 6 + Math.pow(Math.random(), 1.4) * 40; // distance from the camera
       for (let q = 0; q < 4; q++) hs[k * 4 + q] = Math.random();
     }
     const CAMZ = 8, FOCUS = 7.2, TAN = Math.tan(22.5 * Math.PI / 180), TAU = Math.PI * 2;
@@ -418,6 +419,7 @@
       lastW = w;
       on = true;
       if (same) return true;
+      arr.fill(0);
       for (let i = 0; i < NW; i++) {
         tx[i] = p[i * 2]; ty[i] = p[i * 2 + 1]; wasRel[i] = 0;
         if (first || !was) continue;
@@ -432,7 +434,7 @@
     }
     // the word lets go: a burst outwards from where it stood (soft when you scroll back up)
     function release(burst) {
-      on = false; lastW = null; solidAt = Infinity;
+      on = false; lastW = null; solidAt = Infinity; arr.fill(0);
       if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = burst ? 1.5 + Math.pow(Math.random(), 1.8) * 22 : rand(0.3, 3); vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
       oOn = false; ost.fill(0); qs = 0;
       const r = wordEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -460,7 +462,7 @@
       if (on && t > solidAt && (err < 2.5 || t > solidAt + 1800)) settle(); // the real letters show once the dust has actually landed
       const hej = !!(cur && cur.hej);
       const pointerLive = fine.matches || t < touchUntil;
-      const withUs = !!(cur && cur.withUs), R = hej ? 380 : withUs ? 480 : 220, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
+      const withUs = !!(cur && cur.withUs), R = (hej ? 380 : withUs ? 480 : 220) * (fine.matches ? 1.45 : 1), F = (hej ? 2.6 : withUs ? -0.55 : 0.9) * (fine.matches ? 1.5 : 1), R2 = R * R; // with a mouse the word reacts from further away, and a bit harder // 's nama': the letters lean toward you
       { const live = pointerLive && mx > -1e3; psx += ((live ? mx / W - 0.5 : 0) - psx) * 0.04 * dt; psy += ((live ? my / H - 0.5 : 0) - psy) * 0.04 * dt; }
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
@@ -501,9 +503,9 @@
             wasRel[i] = 1;
             const lx = tx[i] - hw, ly = ty[i] - hh, gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
             vx[i] += (gx - x[i]) * kk[i] * dt; vy[i] += (gy - y[i]) * kk[i] * dt; vx[i] *= damp; vy[i] *= damp;
-            const e1 = Math.abs(gx - x[i]) + Math.abs(gy - y[i]); errSum += e1; gd[i] = e1;
+            const e1 = Math.abs(gx - x[i]) + Math.abs(gy - y[i]); errSum += e1; gd[i] = e1; if (e1 < 40) arr[i] = 1;
           } else {
-            if (wasRel[i]) { wasRel[i] = 0; vx[i] += rand(-3, 3); vy[i] += rand(-3, 3); } // scrolled back: it lets go again
+            if (wasRel[i]) { wasRel[i] = 0; arr[i] = 0; vx[i] += rand(-3, 3); vy[i] += rand(-3, 3); } // scrolled back: it lets go again
             vx[i] *= hold; vy[i] *= hold; errSum += 99;
           }
         } else {
@@ -522,7 +524,7 @@
         let a;
         if (isW) {
           const sp = Math.abs(vx[i]) + Math.abs(vy[i]);
-          a = on && qs >= thr[i] ? (0.85 + (hej ? 0.15 : 0)) * ss(420, 30, gd[i]) // a grain appears out of the air as it nears its place
+          a = on && qs >= thr[i] ? (0.85 + (hej ? 0.15 : 0)) * (arr[i] ? 1 : ss(420, 30, gd[i])) // a grain appears out of the air as it nears its place
             : Math.min(0.5, Math.max(0, sp - 0.4) * 0.12); // loose grains are invisible, except while a burst throws them
         } else a = 0; // the frame's grains show only while they trace it
         const shk = isW && on ? (hej ? 1.4 : 0.35) : 0;
@@ -540,12 +542,12 @@
         const R = 0.55 * H / 2, live = pointerLive && mx > -1e3;
         for (let k = 0; k < HD; k++) {
           const s0 = hs[k * 4], s1 = hs[k * 4 + 1], s2 = hs[k * 4 + 2], s3 = hs[k * 4 + 3];
-          let wx = hx[k] + Math.sin(T * 0.07 * (0.4 + s0) + s1 * TAU) * 0.9 + T * 0.045;
-          let wy = hy[k] + Math.cos(T * 0.05 * (0.4 + s2) + s0 * TAU) * 0.55 + T * 0.03 * (0.3 + s3) + camS;
-          const wz = hz[k] + Math.sin(T * 0.035 + s3 * TAU) * 0.7;
-          wx = ((wx + 15) % 30 + 30) % 30 - 15; wy = ((wy + 9) % 18 + 18) % 18 - 9;
-          const z = Math.max(0.05, CAMZ - wz);
-          let sx = W / 2 + (wx - camX) * f / z, sy = H / 2 - (wy - camY) * f / z;
+          const z = Math.max(0.3, hz[k] - Math.sin(T * 0.035 + s3 * TAU) * 0.7), vh = z * TAN, vw = vh * W / H; // half the view at this depth, in world units
+          // the home page's drift, in world units, turned into a fraction of the view at this depth (near grains move faster)
+          let nx = hx[k] + (Math.sin(T * 0.07 * (0.4 + s0) + s1 * TAU) * 0.9 + T * 0.045 - camX) / vw;
+          let ny = hy[k] + (Math.cos(T * 0.05 * (0.4 + s2) + s0 * TAU) * 0.55 + T * 0.03 * (0.3 + s3) + camS - camY) / vh;
+          nx = ((nx + 1.08) % 2.16 + 2.16) % 2.16 - 1.08; ny = ((ny + 1.08) % 2.16 + 2.16) % 2.16 - 1.08;
+          let sx = W / 2 + nx * W / 2, sy = H / 2 - ny * H / 2;
           const sharp = (0.5 + 1.8 * s3 * s3) * Hd * 0.0105 / z, coc = clamp(Math.abs(z - FOCUS) / z * 1.35, 0, 1);
           const size = Math.min(sharp + coc * Hd * (0.003 + 0.013 * s1 * s1) * (z < 3 ? 2.5 : 1), z < 3 ? 72 : 34);
           const tw = 0.65 + 0.35 * Math.sin(T * (0.4 + s0 * 1.7) + s2 * 40);
