@@ -163,24 +163,43 @@
     return [x0 - pad, y0 - pad, x1 - pad, y1 - pad];
   }
 
-  // ghost frame, drawn the way the home cards draw theirs: a clean hairline that fades in once the word has landed.
-  // it lives outside the tilted card and gets the tilt from its corners, so the line stays sharp instead of stair-stepping
+  // frames, the way the home cards have them: the word gets its card edge (the same air on all four sides of the letters)
+  // and a ghost frame a little off it, each side inside or outside by its own amount, like a second print slightly out of register.
+  // both come up together with the dust as the letters land. they live outside the tilted card and take the tilt
+  // from their corners, so the lines stay sharp instead of stair-stepping
   const SVGNS = "http://www.w3.org/2000/svg";
   const frSvg = document.createElementNS(SVGNS, "svg"); frSvg.setAttribute("class", "wfr"); frSvg.setAttribute("aria-hidden", "true");
-  const frPath = document.createElementNS(SVGNS, "path"); frSvg.appendChild(frPath); stage.appendChild(frSvg);
-  let inkBox = null;
+  const frEdge = document.createElementNS(SVGNS, "path"), frGhost = document.createElementNS(SVGNS, "path");
+  frEdge.setAttribute("class", "edge"); frGhost.setAttribute("class", "ghost");
+  frSvg.append(frEdge, frGhost); stage.appendChild(frSvg);
+  // each word keeps its own ghost offsets, so coming back to a case shows the same frame
+  const ghostOf = (w) => { let h = [...w].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
+    const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+    return [0, 1, 2, 3].map(() => (r() < 0.5 ? -1 : 1) * (0.02 + r() * 0.05)); };
+  let inkBox = null, frA = 0;
   function placeFrame() {
     if (!inkBox || !cur) return;
-    // the same air on all four sides of the letters
     const [x0, y0, x1, y1] = inkBox, m = clamp(size * 0.13, 14, 40);
     const w = card.offsetWidth, h = card.offsetHeight, cx = card.offsetLeft + w / 2, cy = card.offsetTop + h / 2;
-    const a = cur.tilt * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    const an = cur.tilt * Math.PI / 180, co = Math.cos(an), si = Math.sin(an);
     const pt = (x, y) => { const dx = x - w / 2, dy = y - h / 2; return (cx + dx * co - dy * si).toFixed(2) + " " + (cy + dx * si + dy * co).toFixed(2); };
-    frPath.setAttribute("d", `M${pt(x0 - m, y0 - m)}L${pt(x1 + m, y0 - m)}L${pt(x1 + m, y1 + m)}L${pt(x0 - m, y1 + m)}Z`);
+    const rect = (l, t, r, b) => `M${pt(l, t)}L${pt(r, t)}L${pt(r, b)}L${pt(l, b)}Z`;
+    const L = x0 - m, T = y0 - m, R = x1 + m, B = y1 + m, W = R - L, H = B - T, u = Math.min(W, H);
+    // positive = inside the edge, negative = outside; scaled to the short side so a long word doesn't get a lopsided frame
+    const [gl, gr, gt, gb] = ghostOf(cur.word).map((v) => v * u);
+    frEdge.setAttribute("d", rect(L, T, R, B));
+    frGhost.setAttribute("d", rect(L + gl, T + gt, R - gr, B - gb));
+  }
+  // how far the letters have landed (0..1), from the dust's average distance to its targets
+  function frameLand(err, on) {
+    const tgt = on && cur ? clamp((Math.log(160) - Math.log(Math.max(err, 1))) / (Math.log(160) - Math.log(4)), 0, 1) : 0;
+    frA += (tgt - frA) * (tgt > frA ? 0.09 : 0.3);
+    if (frA < 0.003) frA = 0;
+    frSvg.style.opacity = (frA * frA * (3 - 2 * frA)).toFixed(3);
   }
 
   let current = null, cur = null, settled = false;
-  function clearWord() { settled = false; frSvg.classList.remove("on"); noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
+  function clearWord() { settled = false; if (!dust) frSvg.style.opacity = 0; noteEl.classList.remove("on"); wordEl.classList.remove("solid"); }
   // a scene takes the stage: its word gathers out of the dust (or out of the last word, with a burst)
   function show(sc) {
     cur = sc; current = sc.word;
@@ -190,7 +209,7 @@
     card.style.setProperty("--tilt", sc.tilt + "deg");
     noteEl.innerHTML = entry(sc);
     requestAnimationFrame(() => noteEl.classList.add("on"));
-    if (dust) dust.morph(sc.word, sc.tilt);
+    if (dust) { dust.morph(sc.word, sc.tilt); placeFrame(); }
     else { inkBox = null; requestAnimationFrame(() => { wordEl.classList.add("solid"); settle(); }); }
   }
   // the stage empties: scrolling on, the word bursts into dust; scrolling back, it just lets go
@@ -205,7 +224,7 @@
     settled = true;
     if (!inkBox) inkBox = inkOf(cur.word);
     placeFrame();
-    frSvg.classList.add("on");
+    if (!dust) frSvg.style.opacity = 1;
   }
 
   // ---- scroll: which case is up, how far each line has written ----
@@ -395,7 +414,7 @@
       const ds = scrollY - lastScroll; lastScroll = scrollY;
       const r = wordEl.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2, hw = wordEl.offsetWidth / 2, hh = wordEl.offsetHeight / 2;
-      if (on && t > solidAt && (err < 2.5 || t > solidAt + 1800)) settle(); // the frame draws once the letters have actually landed
+      if (on && t > solidAt && (err < 2.5 || t > solidAt + 1800)) settle(); // the real letters show once the dust has actually landed
       const hej = !!(cur && cur.hej);
       const pointerLive = fine.matches || t < touchUntil;
       const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
@@ -434,6 +453,7 @@
         out[o++] = a;
       }
       err = errSum / NW;
+      frameLand(err, on);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.POINTS, 0, N);
