@@ -4,8 +4,8 @@
 // word was. The seven rules close the page, one per screen. Without WebGL or with reduced motion it simply reads.
 (() => {
   const I18N = {
-    bs: { all: "svi radovi", contact: "kontakt", hint: "skrolaj", foot: "imate projekat? <em>hajmo na kafu</em>.", other: "EN" },
-    en: { all: "all work", contact: "contact", hint: "scroll", foot: "got a project? <em>let's grab a coffee</em>.", other: "BS" },
+    bs: { all: "svi radovi", contact: "kontakt", hint: "skrolaj", foot: "imate projekat? <a href=\"../#kontakt\"><em>hajmo na kafu</em></a>.", other: "EN" },
+    en: { all: "all work", contact: "contact", hint: "scroll", foot: "got a project? <a href=\"../#kontakt\"><em>let's grab a coffee</em></a>.", other: "BS" },
   };
   let LANG = "bs";
   try {
@@ -193,17 +193,16 @@
     edgeLocal = [L - w / 2, T - h / 2, R - w / 2, B - h / 2];
     frGhost.setAttribute("d", back(L + gl, T + gt, R - gr, B - gb));
   }
-  // like the home cards: dust traces the outline first (see makeDust); the sharp line comes up once it is traced,
-  // the ghost frame a beat later, and the letters gather inside
-  function drawFrame(delay) {
+  // like the home cards: everything runs on the scroll (see makeDust): dust traces the outline, the sharp line comes up,
+  // then the ghost frame, while the letters gather inside. scroll back and it all goes back
+  function drawFrame() {
     if (!cur) return;
     placeFrame();
-    for (const p of [frEdge, frGhost]) p.getAnimations().forEach((x) => x.cancel());
     frSvg.style.opacity = 1;
-    if (reduce || !dust) return;
-    frEdge.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: delay + 470, easing: "ease-out", fill: "both" });
-    frGhost.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: delay + 820, easing: "ease-out", fill: "both" });
+    const full = reduce || !dust ? 1 : 0;
+    frEdge.style.opacity = full; frGhost.style.opacity = full;
   }
+
 
 
 
@@ -218,7 +217,7 @@
     card.style.setProperty("--tilt", sc.tilt + "deg");
     noteEl.innerHTML = entry(sc);
     requestAnimationFrame(() => noteEl.classList.add("on"));
-    if (dust) { const same = dust.morph(sc.word, sc.tilt); drawFrame(same ? -1e4 : dust.lineDelay()); }
+    if (dust) { dust.morph(sc.word, sc.tilt); drawFrame(); }
     else { inkBox = null; requestAnimationFrame(() => { wordEl.classList.add("solid"); settle(); }); }
   }
   // the stage empties: scrolling on, the word bursts into dust; scrolling back, it just lets go
@@ -232,7 +231,7 @@
     if (settled || !cur) return;
     settled = true;
     if (!inkBox) inkBox = inkOf(cur.word);
-    if (!dust) drawFrame(0);
+    if (!dust) drawFrame();
   }
 
   // ---- scroll: which case is up, how far each line has written ----
@@ -326,8 +325,10 @@
     const per = new Float32Array(NO), osx = new Float32Array(NO), osy = new Float32Array(NO), owx = new Float32Array(NO), owy = new Float32Array(NO);
     for (let j = 0; j < NO; j++) { per[j] = Math.random(); owx[j] = rand(-1, 1) * 40; owy[j] = rand(-1, 1) * 40; }
     // traced the way the home cards are: around the edge from the top-left corner, each grain flying straight to its spot
-    const SWEEP = 430, FLIGHT = 300;
-    let oOn = false, oStart = Infinity, oGrab = false;
+    const ost = new Uint8Array(NO), thr = new Float32Array(NW), wasRel = new Uint8Array(NW);
+    for (let i = 0; i < NW; i++) thr[i] = 0.3 + Math.random() * 0.55; // like the home cards: the fill starts at 30% of the way
+    let oOn = false, qs = 0; // qs: how far this case has formed, 0..1, following the scroll (smoothed)
+    const sstep = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
     const x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
     const tx = new Float32Array(NW), ty = new Float32Array(NW), rel = new Float32Array(NW), kk = new Float32Array(NW);
     const sz = new Float32Array(N), seed = new Float32Array(N), depth = new Float32Array(N);
@@ -383,26 +384,23 @@
       return out;
     }
 
-    let lineWait = 0, solidAt = Infinity, first = true, on = false, TC = 1, TS = 0, lastW = null;
+    let solidAt = Infinity, first = true, on = false, TC = 1, TS = 0, lastW = null;
     function morph(w, tilt) {
-      const t = performance.now(), s = sample(w), p = s.p;
+      const s = sample(w), p = s.p;
       inkBox = s.box;
       TC = Math.cos(tilt * Math.PI / 180); TS = Math.sin(tilt * Math.PI / 180);
       const was = on, same = was && w === lastW;
       lastW = w;
       on = true;
-      if (same) { solidAt = t + 700; return true; }
+      if (same) return true;
       for (let i = 0; i < NW; i++) {
-        tx[i] = p[i * 2]; ty[i] = p[i * 2 + 1];
-        if (first || !was) { rel[i] = t + rand(first ? 700 : 420, first ? 1600 : 1000); continue; }
+        tx[i] = p[i * 2]; ty[i] = p[i * 2 + 1]; wasRel[i] = 0;
+        if (first || !was) continue;
         const a = rand(0, Math.PI * 2), sp = rand(2, 10);
         vx[i] += Math.cos(a) * sp; vy[i] += Math.sin(a) * sp - 1.5;
-        rel[i] = t + rand(480, 980);
       }
-      solidAt = t + (first ? 2500 : was ? 1750 : 1800);
-      lineWait = first ? 300 : was ? 160 : 80;
       if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = 1.5 + Math.pow(Math.random(), 1.8) * 22; vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
-      oOn = true; oStart = t + lineWait; oGrab = true;
+      ost.fill(0); oOn = true; qs = 0; solidAt = Infinity;
       first = false;
       return false;
     }
@@ -410,7 +408,7 @@
     function release(burst) {
       on = false; lastW = null; solidAt = Infinity;
       if (oOn) for (let j = 0; j < NO; j++) { const a = rand(0, Math.PI * 2), sp = burst ? 1.5 + Math.pow(Math.random(), 1.8) * 22 : rand(0.3, 3); vx[NW + j] = Math.cos(a) * sp; vy[NW + j] = Math.sin(a) * sp; }
-      oOn = false;
+      oOn = false; ost.fill(0); qs = 0;
       const r = wordEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       for (let i = 0; i < NW; i++) {
         let dx = x[i] - cx, dy = y[i] - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
@@ -439,31 +437,48 @@
       const withUs = !!(cur && cur.withUs), R = hej ? 230 : withUs ? 300 : 120, F = hej ? 2.6 : withUs ? -0.55 : 0.9, R2 = R * R; // 's nama': the letters lean toward you
       const damp = Math.pow(0.82, dt), drift = Math.pow(0.985, dt), hold = Math.pow(0.95, dt);
       let o = 0, errSum = 0;
-      const tracing = oOn && on && t >= oStart && edgeLocal;
-      if (tracing && oGrab) { oGrab = false; for (let j = 0; j < NO; j++) { osx[j] = x[NW + j]; osy[j] = y[NW + j]; } }
+      // how far the case has formed: from the moment its text crosses the line, over the next 40% of a screen of scrolling
+      if (on && cur) {
+        const q = clamp(((phone() ? 0.62 : 0.58) * H - cur.sc.getBoundingClientRect().top) / (H * 0.4), 0, 1);
+        qs += (q - qs) * (1 - Math.pow(0.9, dt));
+        if (Math.abs(q - qs) < 0.002) qs = q;
+        frEdge.style.opacity = sstep(0.3, 0.45, qs).toFixed(3);   // the home card's line: right after the dust has traced it
+        frGhost.style.opacity = sstep(0.5, 0.85, qs).toFixed(3);  // and its ghost frame
+        if (qs > 0.97 && solidAt === Infinity) solidAt = t + 250;
+        if (qs < 0.9) { solidAt = Infinity; if (settled) { settled = false; wordEl.classList.remove("solid"); } }
+      }
+      const tracing = oOn && on && edgeLocal;
       let eL = 0, eT = 0, eR = 0, eB = 0, eW = 0, eH = 0, eP = 1;
       if (tracing) { [eL, eT, eR, eB] = edgeLocal; eW = eR - eL; eH = eB - eT; eP = 2 * (eW + eH); }
-      const handoff = 1 - 0.8 * clamp((t - solidAt) / 700, 0, 1); // the traced dust stays until the word is whole, then mostly hands over to the line
+      const handoff = 1 - 0.85 * sstep(0.88, 1, qs); // the traced dust stays until the word is whole, then mostly hands over to the line
       for (let i = 0; i < N; i++) {
         const isW = i < NW, j = i - NW;
         if (tracing && j >= 0 && j < NO) {
           let d = per[j] * eP, lx, ly;
           if (d < eW) { lx = eL + d; ly = eT; } else if ((d -= eW) < eH) { lx = eR; ly = eT + d; } else if ((d -= eH) < eW) { lx = eR - d; ly = eB; } else { lx = eL; ly = eB - (d - eW); }
           const gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
-          const l = clamp((t - oStart - per[j] * SWEEP) / FLIGHT, 0, 1), fe = l * l * (3 - 2 * l), arc = Math.sin(fe * Math.PI);
+          const l = clamp((qs / 0.4 - per[j] * 0.6) / 0.4, 0, 1), fe = l * l * (3 - 2 * l), arc = Math.sin(fe * Math.PI); // Ilia's outline timing, as is
+          if (l <= 0) { if (ost[j]) { ost[j] = 0; vx[i] = rand(-1.5, 1.5); vy[i] = rand(-1.5, 1.5); } }
+          else {
+          if (!ost[j]) { ost[j] = 1; osx[j] = x[i]; osy[j] = y[i]; }
           if (l < 1) { x[j + NW] = osx[j] + (gx - osx[j]) * fe + owx[j] * arc; y[j + NW] = osy[j] + (gy - osy[j]) * fe + owy[j] * arc; }
           else { const k = Math.min(1, 0.35 * dt); x[i] += (gx - x[i]) * k; y[i] += (gy - y[i]) * k; }
           vx[i] = 0; vy[i] = 0;
           out[o++] = x[i]; out[o++] = y[i]; out[o++] = 0.95;
-          out[o++] = l <= 0 ? 0.1 + depth[i] * 0.28 : (0.35 + 0.6 * fe) * (l < 1 ? 1 : handoff);
+          out[o++] = (0.35 + 0.6 * fe) * (l < 1 ? 1 : handoff);
           continue;
+          }
         }
         if (isW && on) {
-          if (t >= rel[i]) {
+          if (qs >= thr[i]) {
+            wasRel[i] = 1;
             const lx = tx[i] - hw, ly = ty[i] - hh, gx = cx + lx * TC - ly * TS, gy = cy + lx * TS + ly * TC;
             vx[i] += (gx - x[i]) * kk[i] * dt; vy[i] += (gy - y[i]) * kk[i] * dt; vx[i] *= damp; vy[i] *= damp;
             errSum += Math.abs(gx - x[i]) + Math.abs(gy - y[i]);
-          } else { vx[i] *= hold; vy[i] *= hold; errSum += 99; }
+          } else {
+            if (wasRel[i]) { wasRel[i] = 0; vx[i] += rand(-3, 3); vy[i] += rand(-3, 3); } // scrolled back: it lets go again
+            vx[i] *= hold; vy[i] *= hold; errSum += 99;
+          }
         } else {
           // free dust: a slow drift, with a little parallax against the scroll
           const k = isW ? 0.45 : depth[i];
@@ -480,7 +495,7 @@
         let a;
         if (isW) {
           const sp = Math.abs(vx[i]) + Math.abs(vy[i]);
-          a = on ? (t >= rel[i] ? 0.85 + (hej ? 0.15 : 0) : 0.45) : Math.min(0.9, 0.16 + sp * 0.06);
+          a = on ? (qs >= thr[i] ? 0.85 + (hej ? 0.15 : 0) : 0.45) : Math.min(0.9, 0.16 + sp * 0.06);
         } else a = 0.1 + depth[i] * 0.28;
         const shk = isW && on ? (hej ? 1.4 : 0.35) : 0;
         out[o++] = x[i] + Math.sin(t * 0.0021 + seed[i]) * shk;
@@ -495,7 +510,7 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    return { morph, release, resize, resample, lineDelay: () => lineWait };
+    return { morph, release, resize, resample };
   }
 
   // the stage leans a little toward the pointer, like the cards on the home page
