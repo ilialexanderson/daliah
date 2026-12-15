@@ -1,12 +1,12 @@
 // radovi: all case studies. Positions are computed (masonry), so filtering can animate tiles to their new places.
 const I18N = {
   bs: {
-    title: "svi <em>radovi</em>", foot: "imate projekat? <em>hajmo na kafu</em>.", contact: "kontakt", other: "EN",
+    title: "svi <em>radovi</em>", foot: "imate projekat? <em>hajmo na kafu</em>.", contact: "kontakt", about: "mi smo", other: "EN",
     all: "sve", count: (n) => `${n} ${n === 1 ? "projekat" : "projekata"}`, doc: "radovi · daliah",
     tags: { integrisane: "integrisane", "foto-video": "foto-video", dizajn: "dizajn", social: "social", web: "web" },
   },
   en: {
-    title: "all <em>work</em>", foot: "got a project? <em>let's grab a coffee</em>.", contact: "contact", other: "BS",
+    title: "all <em>work</em>", foot: "got a project? <em>let's grab a coffee</em>.", contact: "contact", about: "we are", other: "BS",
     all: "all", count: (n) => `${n} ${n === 1 ? "project" : "projects"}`, doc: "work · daliah",
     tags: { integrisane: "integrated", "foto-video": "photo-video", dizajn: "design", social: "social", web: "web" },
   },
@@ -16,7 +16,7 @@ try { LANG = localStorage.getItem("lang") === "en" ? "en" : "bs"; const q = new 
 const T = I18N[LANG];
 document.documentElement.lang = LANG; document.title = T.doc;
 const $ = (id) => document.getElementById(id);
-$("title").innerHTML = T.title; $("foot-line").innerHTML = T.foot; $("nav-contact").textContent = T.contact; $("lang").textContent = T.other; $("lang").setAttribute("aria-label", LANG === "en" ? "BS, bosanski" : "EN, English");
+$("title").innerHTML = T.title; $("foot-line").innerHTML = T.foot; $("nav-contact").textContent = T.contact; $("nav-about").textContent = T.about; $("lang").textContent = T.other; $("lang").setAttribute("aria-label", LANG === "en" ? "BS, bosanski" : "EN, English");
 $("lang").addEventListener("click", () => { try { localStorage.setItem("lang", LANG === "en" ? "bs" : "en"); sessionStorage.setItem("toTop", "1"); } catch {} const u = new URL(location.href); u.hash = ""; u.searchParams.delete("lang"); location.href = u.toString(); });
 try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop"); history.scrollRestoration = "manual"; scrollTo(0, 0); addEventListener("load", () => scrollTo(0, 0)); } } catch {}
 
