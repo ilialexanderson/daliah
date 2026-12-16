@@ -369,9 +369,9 @@
   function makeGrain() {
     const cv = document.createElement("canvas"), g = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
     if (!g) return null;
-    const fs = `precision mediump float;
+    const fs = `precision highp float;
       uniform vec2 uRes; uniform float uT, uAmt;
-      float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } // the home page's hash, at full precision
       void main(){
         vec2 gp = floor(gl_FragCoord.xy / 3.0);
         float gr = h(gp + fract(uT * 0.2317) * 311.0) + h(gp * 1.37 + fract(uT * 0.173) * 97.0) - 1.0;
