@@ -700,7 +700,7 @@
 
   const start = () => {
     fit();
-    if (!reduce) { dust = makeDust(); fog = makeFog(); grain = makeGrain(); if (grain) document.body.classList.add("live-grain"); parallax(); }
+    if (!reduce) { dust = makeDust(); fog = makeFog(); parallax(); }
     document.body.classList.add(dust ? "has-dust" : "no-dust");
     t0 = performance.now();
     onScroll();
