@@ -20,7 +20,7 @@ const CFG = {
   // at this pace (hook fractions per second). Everywhere else (the text writing out, the grid) the
   // playhead simply follows the scroll, both ways.
   pace: { title: 0.05, burst: 0.06 },
-  grain: 0.05,
+  grain: 0.028,
   // timeline, as fractions of the hook scroll (5 screens)
   title: { out: 0.075 },
   text: { start: 0.02, span: 0.41, word: 0.05, blur: 10 },
