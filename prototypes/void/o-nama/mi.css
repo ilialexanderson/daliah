@@ -26,6 +26,11 @@
 .chrome > * { opacity: 0; transition: opacity 1.2s ease .3s; }
 body.is-ready .chrome > * { opacity: 1; }
 .frame { position: absolute; inset: var(--gutter); }
+/* how far down the page, as on the home page: bottom right, inside the frame */
+.progress { position: absolute; right: calc(var(--gutter) + 22px); bottom: calc(var(--gutter) + 18px); display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.progress-track { position: relative; width: 96px; height: 1px; background: var(--hair); }
+.progress-fill { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+@media (max-width: 720px) { .progress-track { width: 48px; } }
 .tick { position: absolute; width: 10px; height: 10px; border-color: var(--hair-strong); border-style: solid; border-width: 0; }
 .tick.tl { left: 0; top: 0; border-left-width: 1px; border-top-width: 1px; }
 .tick.tr { right: 0; top: 0; border-right-width: 1px; border-top-width: 1px; }

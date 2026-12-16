@@ -365,6 +365,19 @@
     return { resize, pulse: () => { pulse = 0.5; } };
   }
 
+  // ---- progress: how far down the page, 000 to 100, as on the home page ----
+  function progress() {
+    const num = $("#progress-num"), fill = $("#progress-fill");
+    if (!num || !fill) return;
+    let last = -1;
+    const set = () => {
+      const p = clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1), n = Math.round(p * 100);
+      fill.style.transform = `scaleX(${p.toFixed(4)})`;
+      if (n !== last) { last = n; num.textContent = String(n).padStart(3, "0"); }
+    };
+    addEventListener("scroll", set, { passive: true }); addEventListener("resize", set); set();
+  }
+
   // ---- grain: the home page's moving film grain (whole 2px cells, a new pattern 12 times a second), over the dust ----
   function makeGrain() {
     const cv = document.createElement("canvas"), g = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
@@ -704,6 +717,7 @@
   const start = () => {
     fit();
     if (!reduce) { dust = makeDust(); fog = makeFog(); grain = makeGrain(); if (grain) document.body.classList.add("live-grain"); parallax(); }
+    progress();
     document.body.classList.add(dust ? "has-dust" : "no-dust");
     t0 = performance.now();
     onScroll();
