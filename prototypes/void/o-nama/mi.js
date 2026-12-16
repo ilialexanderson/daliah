@@ -276,7 +276,7 @@
     const vs = "attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }";
     const fs = `precision highp float;
       varying vec2 vUv;
-      uniform float uTime, uScroll, uPulse;
+      uniform float uTime, uScroll, uPulse, uDim;
       uniform vec2 uRes, uCam, uLight;
       float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float noise(vec3 x){
@@ -317,17 +317,18 @@
         vec2 dir = normalize((uv - uLight) * asp + 1e-5);
         float rays = 0.6 + 0.4 * noise(vec3(dir * 5.0, uTime * 0.05)) * noise(vec3(dir * 11.0, uTime * 0.03 + 4.0));
         rays = mix(1.0, rays, smoothstep(0.04, 0.35, ld));
-        vec3 base = vec3(0.082, 0.043, 0.090) * 1.3;          // the home void's #150b17, a little lighter
-        vec3 fogCol = vec3(0.215, 0.120, 0.235) * 1.12;      // the home fog's colour
-        vec3 lightCol = vec3(0.600, 0.470, 0.660);
+        // the home page's colours and mix, line for line (its hook, once the fog has come up), then its vignette
+        vec3 base = vec3(0.082, 0.043, 0.090);                // #150b17
+        vec3 fogCol = vec3(0.215, 0.120, 0.235);              // #642969, lifted into the fog
+        vec3 lightCol = vec3(0.600, 0.470, 0.660);            // lavender light behind it
         vec3 col = base;
-        col += fogCol * dens * (0.6 + 0.45 * shaft);
-        col += lightCol * glow * shaft * rays * (0.36 + uPulse * 0.5);
-        col += lightCol * exp(-ld * 1.1) * shaft * rays * 0.08;
-        col += lightCol * glow * dens * 0.22;
-        col *= mix(0.78, 1.06, smoothstep(0.0, 1.0, uv.y));
-        col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.18);   // as saturated as the home page (measured)
-        col *= mix(0.72, 1.0, smoothstep(1.2, 0.2, length((uv - 0.5) * 2.0 * asp * vec2(0.45, 0.55)))); // the home page's soft vignette
+        col += fogCol * dens * (0.55 + 0.45 * shaft) * uDim;
+        col += lightCol * glow * shaft * rays * (0.36 + uPulse * 0.3);
+        col += lightCol * exp(-ld * 1.1) * shaft * rays * 0.07;
+        col += lightCol * glow * dens * 0.22 * uDim;
+        col *= mix(0.72, 1.06, smoothstep(0.0, 1.0, uv.y));
+        vec2 q = (uv - 0.5) * asp;
+        col *= mix(0.5, 1.0, smoothstep(1.2, 0.2, length(q * vec2(0.9, 1.1))));
         gl_FragColor = vec4(col, 1.0);
       }`;
     const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
@@ -338,7 +339,7 @@
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     const lp = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 2, g.FLOAT, false, 0, 0);
     const U = (n) => g.getUniformLocation(pr, n);
-    const uTime = U("uTime"), uScroll = U("uScroll"), uPulse = U("uPulse"), uRes = U("uRes"), uCam = U("uCam"), uLight = U("uLight");
+    const uDim = U("uDim"), uTime = U("uTime"), uScroll = U("uScroll"), uPulse = U("uPulse"), uRes = U("uRes"), uCam = U("uCam"), uLight = U("uLight");
     host.textContent = ""; host.appendChild(cv);
     cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     const resize = () => {
@@ -351,10 +352,12 @@
     const frame = (t) => {
       lx += (tx - lx) * 0.02; ly += (ty - ly) * 0.02; pulse *= 0.95;
       g.uniform1f(uTime, (t - t0) / 1000 + 40);
-      g.uniform1f(uScroll, scrollY / innerHeight * 0.12);
-      g.uniform1f(uPulse, pulse);
+      const T = (t - t0) / 1000 + 40;
+      g.uniform1f(uScroll, 0.25 + scrollY / innerHeight * 0.08);
+      g.uniform1f(uPulse, pulse * 2.4);
+      g.uniform1f(uDim, 1);
       g.uniform2f(uCam, (lx - 0.5) * 2, (0.5 - ly) * 2);
-      g.uniform2f(uLight, 0.6 + (lx - 0.5) * 0.18, 0.78 - (ly - 0.5) * 0.14);
+      g.uniform2f(uLight, 0.64 + Math.sin(T * 0.045) * 0.07, 0.8 + Math.cos(T * 0.06) * 0.05); // drifts like the home light
       g.drawArrays(g.TRIANGLES, 0, 3);
       requestAnimationFrame(frame);
     };
@@ -370,7 +373,7 @@
       uniform vec2 uRes; uniform float uT, uAmt;
       float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       void main(){
-        vec2 gp = floor(gl_FragCoord.xy / 2.0);
+        vec2 gp = floor(gl_FragCoord.xy / 3.0);
         float gr = h(gp + fract(uT * 0.2317) * 311.0) + h(gp * 1.37 + fract(uT * 0.173) * 97.0) - 1.0;
         float a = abs(gr) * uAmt;
         gl_FragColor = vec4(vec3(gr > 0.0 ? a : 0.0), a); // premultiplied: light specks and dark specks
@@ -385,7 +388,7 @@
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     const lp = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 2, g.FLOAT, false, 0, 0);
     const uRes = g.getUniformLocation(pr, "uRes"), uT = g.getUniformLocation(pr, "uT"), uAmt = g.getUniformLocation(pr, "uAmt");
-    g.uniform1f(uAmt, 0.11);
+    g.uniform1f(uAmt, 0.018 * 1.6); // the home page's grain (its dark specks show less here, so a touch more)
     cv.id = "grain"; cv.setAttribute("aria-hidden", "true");
     $("#dust").after(cv);
     const resize = () => {
@@ -700,7 +703,7 @@
 
   const start = () => {
     fit();
-    if (!reduce) { dust = makeDust(); fog = makeFog(); parallax(); }
+    if (!reduce) { dust = makeDust(); fog = makeFog(); grain = makeGrain(); if (grain) document.body.classList.add("live-grain"); parallax(); }
     document.body.classList.add(dust ? "has-dust" : "no-dust");
     t0 = performance.now();
     onScroll();

@@ -2,8 +2,8 @@
    "mi" declined through the seven cases gathers out of dust inside a ghost frame, bursts, and the case's
    sentence writes itself where the word was. The seven rules close it, one by one. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mi-page { background: #211126; } /* a little lighter than the home void, so the fog reads warmer */
-.mi-page::before { opacity: .19; } /* grain, a touch heavier, as on the home page */
+.mi-page { background: #150b17; }
+.mi-page::before { display: none; } /* the home page has no still grain; the moving one comes from mi.js */
 .mi-page .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: lowercase; color: var(--ink-dim); }
 
 #fog { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -119,7 +119,7 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
   /* as tall as the word and its entry need (a short screen or a three-line entry would spill out of a fixed height),
      solid all the way under the entry, then a short fade, so the text never shows through it */
   .stage { right: 0; bottom: auto; height: auto; min-height: 40svh; z-index: 5; padding: calc(4svh + 42px) 0 calc(64px + 7svh); /* +42px: clear of the menu up top on short screens */
-    background: linear-gradient(#211126 calc(100% - 64px - 7svh), rgba(33, 17, 38, .85) calc(100% - 34px - 4svh), rgba(33, 17, 38, 0)); } /* page colour; a longer, softer fade */
+    background: linear-gradient(#150b17 calc(100% - 64px - 7svh), rgba(21, 11, 23, .85) calc(100% - 34px - 4svh), rgba(21, 11, 23, 0)); } /* page colour; a longer, softer fade */
   #dust, #grain { z-index: 6; }
   .note { font-size: 13px; }
   .sc { margin-left: 0; padding: 0 var(--gutter) 24vh; }
