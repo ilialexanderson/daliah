@@ -326,6 +326,8 @@
         col += lightCol * exp(-ld * 1.1) * shaft * rays * 0.08;
         col += lightCol * glow * dens * 0.22;
         col *= mix(0.78, 1.06, smoothstep(0.0, 1.0, uv.y));
+        col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.18);   // as saturated as the home page (measured)
+        col *= mix(0.72, 1.0, smoothstep(1.2, 0.2, length((uv - 0.5) * 2.0 * asp * vec2(0.45, 0.55)))); // the home page's soft vignette
         gl_FragColor = vec4(col, 1.0);
       }`;
     const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
@@ -360,8 +362,50 @@
     return { resize, pulse: () => { pulse = 0.5; } };
   }
 
+  // ---- grain: the home page's moving film grain (whole 2px cells, a new pattern 12 times a second), over the dust ----
+  function makeGrain() {
+    const cv = document.createElement("canvas"), g = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
+    if (!g) return null;
+    const fs = `precision mediump float;
+      uniform vec2 uRes; uniform float uT, uAmt;
+      float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      void main(){
+        vec2 gp = floor(gl_FragCoord.xy / 2.0);
+        float gr = h(gp + fract(uT * 0.2317) * 311.0) + h(gp * 1.37 + fract(uT * 0.173) * 97.0) - 1.0;
+        float a = abs(gr) * uAmt;
+        gl_FragColor = vec4(vec3(gr > 0.0 ? a : 0.0), a); // premultiplied: light specks and dark specks
+      }`;
+    const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
+    const pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }"));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null;
+    g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const lp = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 2, g.FLOAT, false, 0, 0);
+    const uRes = g.getUniformLocation(pr, "uRes"), uT = g.getUniformLocation(pr, "uT"), uAmt = g.getUniformLocation(pr, "uAmt");
+    g.uniform1f(uAmt, 0.11);
+    cv.id = "grain"; cv.setAttribute("aria-hidden", "true");
+    $("#dust").after(cv);
+    const resize = () => {
+      const d = Math.min(devicePixelRatio || 1, phone() ? 1.5 : 1.75);
+      cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
+      g.viewport(0, 0, cv.width, cv.height); g.uniform2f(uRes, cv.width, cv.height); last = -1;
+    };
+    let last = -1;
+    resize();
+    const frame = (t) => {
+      const step = Math.floor(t / 1000 * 12);
+      if (step !== last) { last = step; g.uniform1f(uT, step); g.drawArrays(g.TRIANGLES, 0, 3); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return { resize };
+  }
+
   // ---- dust ----
-  let dust = null, fog = null;
+  let dust = null, fog = null, grain = null;
   function makeDust() {
     const canvas = $("#dust");
     const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -656,7 +700,7 @@
 
   const start = () => {
     fit();
-    if (!reduce) { dust = makeDust(); fog = makeFog(); parallax(); }
+    if (!reduce) { dust = makeDust(); fog = makeFog(); grain = makeGrain(); if (grain) document.body.classList.add("live-grain"); parallax(); }
     document.body.classList.add(dust ? "has-dust" : "no-dust");
     t0 = performance.now();
     onScroll();
@@ -666,7 +710,7 @@
     let lastW = innerWidth;
     addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
       const widthChanged = innerWidth !== lastW; lastW = innerWidth;
-      if (dust) dust.resize(); if (fog) fog.resize();
+      if (dust) dust.resize(); if (fog) fog.resize(); if (grain) grain.resize();
       if (widthChanged || !phone()) { fit(); if (dust) dust.resample(); }
       placeFrame();
       onScroll();

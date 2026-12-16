@@ -13,6 +13,8 @@
 #fog i:nth-child(3) { width: 70vmax; height: 60vmax; right: -30vmax; bottom: -34vmax; background: radial-gradient(closest-side, rgba(128, 76, 148, .3), rgba(128, 76, 148, 0)); }
 #fog b { width: 64vmax; height: 50vmax; left: calc(50% - 32vmax); top: calc(48% - 25vmax); background: radial-gradient(closest-side, rgba(205, 166, 214, .24), rgba(205, 166, 214, 0)); }
 #dust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
+#grain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
+.live-grain.mi-page::before { display: none; } /* the moving grain replaces the still one */
 .flash { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   background: radial-gradient(40vmax 30vmax at 50% 50%, rgba(220, 190, 235, .32), transparent 70%); }
 .flash.go { animation: flash .7s ease-out; }
@@ -118,7 +120,7 @@ body.scrolled .scroll-hint { opacity: 0 !important; }
      solid all the way under the entry, then a short fade, so the text never shows through it */
   .stage { right: 0; bottom: auto; height: auto; min-height: 40svh; z-index: 5; padding: calc(4svh + 42px) 0 calc(64px + 7svh); /* +42px: clear of the menu up top on short screens */
     background: linear-gradient(#211126 calc(100% - 64px - 7svh), rgba(33, 17, 38, .85) calc(100% - 34px - 4svh), rgba(33, 17, 38, 0)); } /* page colour; a longer, softer fade */
-  #dust { z-index: 6; }
+  #dust, #grain { z-index: 6; }
   .note { font-size: 13px; }
   .sc { margin-left: 0; padding: 0 var(--gutter) 24vh; }
   .sc--intro { padding-top: 54svh; }
