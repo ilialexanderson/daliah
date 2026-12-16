@@ -20,7 +20,7 @@ const CFG = {
   // at this pace (hook fractions per second). Everywhere else (the text writing out, the grid) the
   // playhead simply follows the scroll, both ways.
   pace: { title: 0.05, burst: 0.06 },
-  grain: 0.028,
+  grain: 0.018,
   // timeline, as fractions of the hook scroll (5 screens)
   title: { out: 0.075 },
   text: { start: 0.02, span: 0.41, word: 0.05, blur: 10 },
@@ -993,8 +993,8 @@ function startGL() {
         vec2 q = dc * asp;
         float v = smoothstep(1.2, 0.2, length(q * vec2(0.9, 1.1)));
         c *= mix(0.5, 1.0, v);
-        // grain in whole 2px cells (fractional cells alias into moire) and a new pattern 12 times a second, not every frame
-        vec2 gp = floor(vUv * uRes / 2.0);
+        // grain in whole 3px cells (fractional cells alias into moire) and a new pattern 12 times a second, not every frame
+        vec2 gp = floor(vUv * uRes / 3.0);
         float gt = floor(uTime * 12.0);
         float g = h(gp + fract(gt * 0.2317) * 311.0) + h(gp * 1.37 + fract(gt * 0.173) * 97.0) - 1.0;
         float luma = dot(c, vec3(0.299, 0.587, 0.114));
