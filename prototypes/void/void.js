@@ -62,7 +62,7 @@ const I18N = {
     formNote: "forma još nije aktivna. pišite nam na hello@daliah.ba",
     formSending: "šaljem…", formOk: "poslano. javit ćemo se uskoro.", formErr: "nije uspjelo. pišite nam na hello@daliah.ba",
     copy: "kopiraj", copied: "kopirano", grid: "radovi", about: "mi smo", other: "EN",
-    tags: { pv: "foto-video", social: "integrisane · social", design: "integrisane · dizajn", web: "integrisane · web" },
+    tags: { pv: "foto-video", social: "integrisane · social", design: "integrisane · dizajn", web: "integrisane · web", brand: "integrisane · brend" },
     all: ["svi", "radovi"],
   },
   en: {
@@ -83,7 +83,7 @@ const I18N = {
     formNote: "the form isn't live yet. write to us at hello@daliah.ba",
     formSending: "sending…", formOk: "sent. we'll be in touch soon.", formErr: "that didn't work. write to us at hello@daliah.ba",
     copy: "copy", copied: "copied", grid: "work", about: "we are", other: "BS",
-    tags: { pv: "photo-video", social: "integrated · social", design: "integrated · design", web: "integrated · web" },
+    tags: { pv: "photo-video", social: "integrated · social", design: "integrated · design", web: "integrated · web", brand: "integrated · brand" },
     all: ["all", "work"],
   },
 };
@@ -116,6 +116,7 @@ if (langBtn) {
 // Masonry: three columns on desktop. `col` is the column, order within a column follows this list;
 // `small` shrinks a card's width (the about card sits small in the middle). The last card links to all case studies.
 const PROJECTS = [
+  { id: "artera", ar: 1.5, col: 1, img: "media/p/artera/vizit-foto.webp", title: "Artera", tags: T.tags.brand, href: "projekat/artera/" },
   { id: "kodeks", ar: 1.5, col: 1, img: "media/kodeks-kejs.jpg", title: "Kodeks", tags: T.tags.social, href: "projekat/kodeks/" },
   { id: "bash", ar: 0.8, col: 0, img: "media/p/bash/bash-kejs.webp", title: "Bash", tags: T.tags.design, href: "projekat/bash/" },
   { id: "sting", ar: 1.5, col: 2, img: "media/sting-card.jpg", title: "O'biljno dobar kejs", tags: T.tags.pv, href: "projekat/sting/" },
@@ -129,7 +130,7 @@ const PROJECTS = [
 // Rows: one full-width card, or a pair of portraits; "mi smo" and "svi radovi" become slim full-width
 // bands. The grid can be taller than the screen; it then scrolls with the page once it's built.
 const PHONE_GRID = innerWidth / innerHeight < 0.8;
-const PHONE_ROWS = [["cupra", "bash"], ["kodeks"], ["mirza", "omg"], ["sting"], ["svi"], ["o-nama"]];
+const PHONE_ROWS = [["cupra", "bash"], ["artera"], ["mirza", "omg"], ["kodeks"], ["sting"], ["svi"], ["o-nama"]];
 if (PHONE_GRID) {
   const set = (id, o) => Object.assign(PROJECTS.find((p) => p.id === id), o);
   set("omg", { ar: 0.8 }); set("o-nama", { ar: 3.4, small: 1 }); set("svi", { ar: 3.4 });
