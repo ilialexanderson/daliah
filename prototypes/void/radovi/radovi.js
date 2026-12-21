@@ -22,9 +22,9 @@ try { if (sessionStorage.getItem("toTop")) { sessionStorage.removeItem("toTop");
 
 // Published case studies (polumaraton stays hidden: it is a draft). `ar` is the tile shape.
 const WORK = [
-  { slug: "artera", title: "Artera", client: "Artera d.o.o.", year: LANG === "en" ? "2026 – now" : "2026 – danas", span: 1, ar: 1.5, img: "../media/p/artera/vizit-foto.webp", tags: ["integrisane", "dizajn", "social", "web"] },
-  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", pos: "50% 72%", span: 1, ar: 1.5, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
-  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 1, ar: 0.65, img: "../media/p/bash/bash-kejs.webp", tags: ["integrisane", "foto-video", "dizajn", "social"] },
+  { slug: "artera", title: "Artera", client: "Artera d.o.o.", year: LANG === "en" ? "2026 – now" : "2026 – danas", span: 1, ar: 0.8, img: "../media/p/artera/vizit-foto.webp", tags: ["integrisane", "dizajn", "social", "web"] },
+  { slug: "cupra", title: "Cupra", client: "Porsche BH", year: "2025 – 2026", pos: "50% 72%", span: 1, ar: 0.8, img: "../media/cupra1-hero.jpg", tags: ["foto-video"] },
+  { slug: "bash", title: "Bash", client: "A.W.G.", year: "08/2025", span: 1, ar: 0.8, img: "../media/p/bash/bash-kejs.webp", tags: ["integrisane", "foto-video", "dizajn", "social"] },
   { slug: "sting", title: "O'biljno dobar kejs", client: "Stingray", year: "05/2026", span: 1, ar: 1.5, img: "../media/sting-card.jpg", tags: ["foto-video"] },
   { slug: "mirza", title: "Mirza Mustafagić", client: "Mirza Mustafagić", year: "2024 – 2026", pos: "50% 30%", span: 1, ar: 0.7, img: "../media/mirza_mustafagic.jpg", tags: ["foto-video"] },
   { slug: "omg", title: "OMG", client: "", year: LANG === "en" ? "2024 – now" : "2024 – danas", span: 1, ar: 0.7, img: "../media/omg.jpg", tags: ["integrisane", "foto-video", "dizajn", "social", "web"] },
