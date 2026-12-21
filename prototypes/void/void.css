@@ -383,10 +383,10 @@ body.grid-on .chrome .skip, body.grid-on .chrome .progress, body.grid-on .chrome
 body.is-ready .chrome .corner-logo { opacity: .5; transition: opacity .3s ease; }
 body.is-ready .chrome .corner-logo:hover, body.is-ready .chrome .corner-logo:focus-visible { opacity: .95; }
 .corner-logo svg { display: block; height: 100%; width: auto; }
-/* phone grid scrolling under the top nav: a soft fade keeps "en / kontakt" and the mark readable */
-body.phone-grid .chrome::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 96px; pointer-events: none; opacity: 0; transition: opacity .5s ease;
-  background: linear-gradient(rgba(21, 11, 23, .92), rgba(21, 11, 23, 0)); }
-body.phone-grid.grid-on .chrome::before { opacity: calc(1 - var(--past, 0)); }
+/* phone: the grid and then the contact section scroll under the top nav; a band of the void colour behind it keeps "mi smo / kontakt / en" and the mark clear of the text underneath */
+body.phone-grid .chrome::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 112px; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+  background: linear-gradient(rgb(21, 11, 23) 52px, rgba(21, 11, 23, .85) 72px, rgba(21, 11, 23, 0)); }
+body.phone-grid.grid-on .chrome::before { opacity: 1; }
 
 /* phone: the grid scrolls beneath the strip, so the strip gets a soft backdrop */
 body.phone-grid .clients { padding-top: 22px; transform: translateY(var(--below, 0px)); } /* under the last card and moving with the page, so it needs no backdrop */
