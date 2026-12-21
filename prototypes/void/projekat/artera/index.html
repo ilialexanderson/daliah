@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="bs" class="tamna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artera: kejs po principu ključ u ruke. · daliah</title>
+<meta name="description" content="od ideje do useljenja. Artera tako radi prostore, mi smo tako napravili brend.">
+<meta name="theme-color" content="#150b17">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/media/daliah-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://www.daliah.ba/projekat/artera/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="daliah">
+<meta property="og:locale" content="bs_BA">
+<meta property="og:title" content="Artera: kejs po principu ključ u ruke.">
+<meta property="og:description" content="od ideje do useljenja. Artera tako radi prostore, mi smo tako napravili brend.">
+<meta property="og:url" content="https://www.daliah.ba/projekat/artera/">
+<meta property="og:image" content="https://www.daliah.ba/media/og/artera.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Artera: kejs po principu ključ u ruke.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/century-gothic-artera.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts.css?v=8">
+<link rel="stylesheet" href="../projekat.css?v=19">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CreativeWork", "@id": "https://www.daliah.ba/projekat/artera/#work", "name": "Artera: kejs po principu ključ u ruke.", "description": "od ideje do useljenja. Artera tako radi prostore, mi smo tako napravili brend.", "url": "https://www.daliah.ba/projekat/artera/", "inLanguage": "bs", "creator": {"@type": "Organization", "@id": "https://www.daliah.ba/#org", "name": "daliah", "url": "https://www.daliah.ba/"}, "image": "https://www.daliah.ba/media/og/artera.jpg", "keywords": "brend, vizualni identitet, web, social media, poslovni dokumenti", "dateCreated": "2026"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "daliah", "item": "https://www.daliah.ba/"}, {"@type": "ListItem", "position": 2, "name": "radovi", "item": "https://www.daliah.ba/radovi/"}, {"@type": "ListItem", "position": 3, "name": "Artera: kejs po principu ključ u ruke.", "item": "https://www.daliah.ba/projekat/artera/"}]}]}</script>
+<script src="/ga.js?v=1" defer></script>
+<style>
+/* ===== Artera case. The Daliah shell (bar, meta, next, footer) keeps projekat.css; everything inside the case is Artera:
+   Century Gothic, slate / krem / clay, the kota from the official symbol. The page stays on Daliah dark (html.tamna) like the
+   sibling cases; krem lives in the fields, the paper and the images.
+   21.12.: Harun chose Daliah dark for the whole case (html.tamna), like the sibling cases; krem lives in fields, paper and images. ===== */
+@font-face { font-family: "Century Gothic Artera"; src: url("/fonts/century-gothic-artera.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+:root {
+  --void: #150b17;
+  --slate: #3A5562; --sage: #7A8A91; --krem: #EFEDE0; --clay: #AC8458; --powder: #B89184; --black: #231f20;
+  --cg: "Century Gothic Artera", "Century Gothic", sans-serif;
+  --bg: #150b17; --t: 0;
+  --slow: cubic-bezier(.22, .61, .18, 1);
+  --kh: 14px;
+  --mark: var(--slate); /* kota, znak, lockup, lamele: krem on Daliah dark (html.tamna), slate on krem */
+}
+body.p--artera { background: var(--bg); background-attachment: scroll; }
+body.p--artera::before { opacity: calc(.09 - .06 * var(--t)); }
+body.p--artera .bar { background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent), transparent); }
+body.p--artera ::selection { background: var(--slate); color: var(--krem); }
+body.p--artera .next-title { mix-blend-mode: normal; }
+body.p--artera .next:hover .next-title { color: var(--clay); }
+body.p--artera .next-arrow { color: var(--clay); top: calc(50% + var(--k-off, 0px)); }
+
+/* html.tamna (the chosen look): the case stays on Daliah dark like the sibling cases; krem lives only in fields, paper and images */
+html.tamna { --mark: #EFEDE0; }
+html.tamna body.p--artera { background:
+    radial-gradient(60vmax 45vmax at 82% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(60vmax 45vmax at 78% -8%, rgba(100, 41, 105, 0.42), transparent 70%),
+    radial-gradient(55vmax 40vmax at 8% 62%, rgba(100, 41, 105, 0.2), transparent 70%),
+    var(--void); background-attachment: fixed; }
+html.tamna body.p--artera::before { opacity: .09; }
+html.tamna .slats { opacity: .07; }
+html.tamna .kn, html.tamna .kn b, html.tamna .strip-k { color: rgba(239, 237, 224, .55); }
+html.tamna .akota { opacity: 1; }
+html.tamna html.tamna .phone { box-shadow: 0 0 0 1px rgba(239, 237, 224, .12), 0 40px 80px -40px rgba(0, 0, 0, .8); }
+
+/* ---------- the kota: end pieces are the official symbol's own shapes ---------- */
+.kota { display: flex; align-items: stretch; height: var(--kh); color: var(--mark); }
+.kota svg { flex: none; height: 100%; width: auto; aspect-ratio: 8.67 / 16.5; overflow: visible; }
+.kota svg:last-child { aspect-ratio: 8.32 / 16.5; }
+.kota i { flex: 1 1 auto; position: relative; min-width: 0; }
+.kota i::before { content: ""; position: absolute; left: -1px; right: -1px; top: 52.2%; height: max(1px, calc(var(--kh) * .0515)); transform: translateY(-50%); background: currentColor; }
+.kota b { flex: none; align-self: center; font: 400 11px/1 var(--mono); letter-spacing: .12em; padding: 0 .9em; }
+
+/* reading progress: fixed at the top, as long as the part of the case already read */
+.akota { position: fixed; z-index: 35; top: 7px; left: var(--gutter); right: var(--gutter); height: 11px; pointer-events: none; --kh: 11px; opacity: var(--t); }
+.akota .kota { width: calc(22px + (100% - 22px) * var(--p, 0)); }
+.akota .kota i::before { height: 1px; }
+
+/* section numbers drawn as dimension callouts */
+.kn { --kh: 13px; width: clamp(128px, 12vw, 176px); margin: 0 0 clamp(26px, 4vh, 44px); color: var(--sage); clip-path: inset(0 50% 0 50%); transition: clip-path 1200ms var(--slow); }
+.kn b { color: var(--sage); }
+.in .kn, .kn.in { clip-path: inset(0 -2px 0 -2px); }
+
+/* ---------- type ---------- */
+.a { font-family: var(--display); color: var(--ink-strong); }
+.a p { margin: 0; text-wrap: pretty; }
+.a-body { font-size: clamp(17px, 1.32vw, 21px); line-height: 1.78; color: var(--ink); max-width: 36em; }
+.a-body p + p { margin-top: 1.1em; }
+.a-body p { text-wrap: balance; }
+.a-h2 { margin: 0; font: 400 clamp(46px, 7.2vw, 104px)/1 var(--display); letter-spacing: -0.04em; color: var(--ink-strong); }
+.a-say { font: 400 clamp(28px, 3.7vw, 58px)/1.28 var(--display); letter-spacing: -0.025em; color: var(--ink-strong); max-width: 21em; text-wrap: balance; }
+.hex { font: 400 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ---------- intro ---------- */
+.a-intro { padding: clamp(130px, 22vh, 240px) 0 clamp(70px, 12vh, 150px); }
+.a-h1 { margin: 0; font: 400 clamp(64px, 11.8vw, 212px)/.92 var(--display); letter-spacing: -0.05em; color: var(--ink-strong); white-space: nowrap; display: inline-block; }
+.a-h1-pre { display: block; font-size: .34em; letter-spacing: -0.035em; line-height: 1; margin: 0 0 .22em .04em; }
+.a-h1-k { --kh: clamp(16px, 1.9vw, 30px); margin: clamp(30px, 0.16em + 2vh, 60px) 0 0; clip-path: inset(0 100% 0 0); color: var(--ink-strong); }
+.a-h1-k.in { clip-path: inset(0 -2px 0 0); transition: clip-path 1700ms var(--slow) 350ms; }
+.a .a-sub { font: 400 clamp(19px, 1.9vw, 30px)/1.5 var(--display); color: var(--ink); max-width: 25em; margin: clamp(40px, 7vh, 80px) 0 0; }
+.a-intro .facts { margin-top: clamp(50px, 9vh, 100px); }
+.a-intro .facts dd [data-tag] + [data-tag]::before { background: var(--clay); }
+
+/* ---------- sections ---------- */
+.s { position: relative; padding: clamp(110px, 18vh, 220px) 0 0; }
+:where(.a figure) { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.slats { position: absolute; pointer-events: none; opacity: .055; color: var(--mark);
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px var(--slat, 34px)); }
+
+/* reveal: slow, short travel */
+[data-r] { opacity: 0; transform: translateY(22px); filter: blur(6px); transition: opacity 1500ms var(--slow), transform 1600ms var(--slow), filter 1300ms var(--slow); transition-delay: calc(var(--d, 0) * 1ms); }
+[data-r].in { opacity: 1; transform: none; filter: none; }
+/* the top of the page arrives the same way, one piece after another */
+.a-intro .hi { opacity: 0; transform: translateY(18px); filter: blur(6px); transition: opacity 1500ms var(--slow), transform 1600ms var(--slow), filter 1300ms var(--slow); transition-delay: calc(var(--d, 0) * 1ms); }
+.a-intro.go-in .hi { opacity: 1; transform: none; filter: none; }
+/* the sentences are written word by word as they rise to the middle of the screen */
+.a-say .w { opacity: .14; filter: blur(5px); transition: opacity 800ms var(--slow), filter 1000ms var(--slow); }
+.a-say .w.on { opacity: 1; filter: none; }
+.ph { position: relative; overflow: hidden; clip-path: inset(100% 0 0 0); transition: clip-path 1200ms var(--slow); transition-delay: calc(var(--d, 0) * 1ms); }
+.ph img, .ph video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 1600ms var(--slow); transition-delay: calc(var(--d, 0) * 1ms); }
+.ph.in { clip-path: inset(0 0 0 0); }
+.ph.in img, .ph.in video { transform: none; }
+
+/* 01 */
+.s1 .a-h2 { grid-column: 1 / span 5; }
+.s1 .a-body { grid-column: 7 / span 5; padding-top: .6em; }
+.s1 .a-say { grid-column: 2 / -1; margin-top: clamp(80px, 14vh, 170px); }
+
+/* 02 */
+.s2-head { position: relative; }
+.s2 .slats { inset: -40px 0 auto 52%; height: 130%; }
+.s2 .a-h2 { grid-column: 6 / -1; }
+.s2 .a-body { grid-column: 6 / span 6; margin-top: clamp(34px, 5vh, 56px); }
+.s2-img { margin: clamp(80px, 13vh, 150px) calc(-1 * var(--gutter)) 0; }
+.s2-img .ph { aspect-ratio: 2 / 1; max-height: 100vh; width: 100%; }
+.s2 .a-say { margin-top: clamp(70px, 12vh, 140px); }
+
+/* 03 znak: pinned, scroll-linked */
+.s3 { padding-top: clamp(60px, 10vh, 120px); }
+.znak { position: relative; height: 290vh; }
+.znak-pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center; }
+.znak-head { grid-column: 1 / -1; align-self: end; padding-bottom: 2vh; }
+.znak-mark { grid-column: 1 / span 6; align-self: center; }
+.znak-mark svg { display: block; width: min(100%, 64vh); height: auto; color: var(--mark); overflow: visible; }
+.znak-text { grid-column: 8 / span 5; align-self: center; }
+.znak-text p { opacity: .14; transform: translateY(10px); transition: opacity 900ms var(--slow), transform 900ms var(--slow); }
+.znak-text p.on { opacity: 1; transform: none; }
+#zk-line { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(var(--k, 0)); }
+#zk-l { transform: translateX(calc((1 - var(--k, 0)) * 38px)); opacity: min(1, calc(var(--k, 0) * 6)); }
+#zk-r { transform: translateX(calc((var(--k, 0) - 1) * 38px)); opacity: min(1, calc(var(--k, 0) * 6)); }
+#zk-arch { transform: translateY(calc((1 - var(--a, 0)) * 58px)); }
+.lock { display: flex; align-items: center; justify-content: center; margin-top: clamp(20px, 4vh, 50px); aspect-ratio: 21 / 9; max-height: 78vh; background: var(--slate); }
+.lock svg { width: min(58%, 640px); height: auto; color: var(--krem); }
+.lock, .lock svg { animation: lock-bg 3s steps(1) infinite; }
+.lock svg { animation-name: lock-fg; }
+@keyframes lock-bg { 0% { background: var(--slate); } 25% { background: var(--krem); } 50% { background: var(--clay); } 75% { background: var(--black); } }
+@keyframes lock-fg { 0% { color: var(--krem); } 25% { color: var(--slate); } 50% { color: var(--krem); } 75% { color: var(--krem); } }
+
+/* 04 boje i slovo */
+.s4 .a-h2, .s4 .a-body { grid-column: 1 / span 7; }
+.s4 .a-body { margin-top: clamp(34px, 5vh, 56px); }
+.fields { margin: clamp(60px, 10vh, 120px) 0 0; display: flex; gap: clamp(8px, 1vw, 14px); height: min(76vh, 660px); }
+.field { position: relative; flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; row-gap: 14px; padding: clamp(10px, 1.1vw, 16px); padding-bottom: 14px; cursor: pointer; transition: flex-grow 1000ms var(--slow); -webkit-tap-highlight-color: transparent; }
+.field .ph { grid-row: 1; height: 100%; overflow: hidden; }
+.field .ph img { width: 100%; height: 100%; object-fit: cover; }
+.field .hex { grid-row: 2; grid-column: 1; padding-left: 2px; }
+.field .f-name { grid-row: 2; grid-column: 1; justify-self: end; align-self: center; font: 400 clamp(13px, 1.05vw, 16px)/1 var(--display); letter-spacing: 0; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity 500ms var(--slow), transform 700ms var(--slow); }
+.fields .field.on .f-name { opacity: 1; transform: none; transition-delay: 450ms; }
+@media (hover: hover) { .fields .field:hover .f-name { opacity: 1; transform: none; transition-delay: 450ms; } }
+/* hex codes in the text: a small chip with the colour itself */
+.chip { display: inline-flex; align-items: center; gap: .5em; padding: .28em .62em .28em .32em; margin: 0 .1em; border: 1px solid rgba(239, 237, 224, .22); border-radius: 6px; font: 400 12px/1 var(--mono); letter-spacing: .06em; font-variant: normal; vertical-align: .12em; color: var(--ink-strong); white-space: nowrap; }
+.chip::before { content: ""; width: 1.15em; height: 1.15em; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.f-slate { background: var(--slate); color: var(--krem); }
+.f-krem { background: var(--krem); color: var(--slate); }
+.f-clay { background: var(--clay); color: #fff; }
+.fields:has(.field.on) .field { flex-grow: .7; }
+.fields:has(.field.on) .field.on { flex-grow: 2.2; }
+@media (hover: hover) and (min-width: 861px) {
+  .fields:hover .field { flex-grow: .7; }
+  .fields:hover .field:hover { flex-grow: 2.2; }
+}
+.slovo { padding-top: clamp(90px, 15vh, 180px); align-items: end; }
+.spec { grid-column: 1 / span 7; }
+.spec-aa.swap { opacity: 0; filter: blur(6px); }
+.spec-aa { display: block; font: 400 clamp(160px, 26vw, 440px)/.82 var(--cg); transition: opacity 200ms ease, filter 200ms ease; letter-spacing: -0.045em; color: var(--ink-strong); margin-left: -0.04em; }
+.spec-abc { display: block; margin-top: clamp(26px, 4.4vh, 48px); font: 400 clamp(12px, 1vw, 15px)/2.1 var(--cg); letter-spacing: .2em; color: var(--ink); opacity: .72; }
+.slovo-t { grid-column: 8 / -1; padding-bottom: .6em; }
+.slovo .a-big { font: 400 clamp(32px, 3.9vw, 64px)/1.24 var(--display); letter-spacing: -0.03em; color: var(--ink-strong); margin-top: clamp(26px, 4.6vh, 52px); text-wrap: balance; }
+
+/* 05 sajt: real slides in a strip, pinned while the page scrolls */
+.s5 .a-h2 { grid-column: 1 / span 6; }
+.s5 .a-body { grid-column: 7 / span 5; padding-top: .6em; }
+.strip { position: relative; height: 340vh; margin-top: clamp(60px, 10vh, 120px); }
+.strip-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; margin: 0 calc(-1 * var(--gutter)); }
+.strip-track { display: flex; gap: clamp(20px, 2.4vw, 40px); padding: 0 var(--gutter); will-change: transform; transform: translate3d(var(--tx, 0), 0, 0); }
+.slide { flex: none; width: min(74vw, calc(78vh * 1.6)); aspect-ratio: 16 / 10; background: #fff; box-shadow: 0 1px 0 rgba(58, 85, 98, .14), 0 30px 60px -30px rgba(35, 31, 32, .28); }
+.slide .ph { width: 100%; height: 100%; }
+.strip-k { display: none; }
+
+/* 06 instagram */
+.s6 .a-h2 { grid-column: 1 / -1; }
+.s6-a { grid-column: 1 / span 5; margin-top: clamp(34px, 5vh, 56px); }
+.s6-b { grid-column: 7 / span 6; margin-top: clamp(34px, 5vh, 56px); }
+.ig { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; margin-top: clamp(80px, 13vh, 150px); }
+.phone { grid-column: 1 / span 4; position: sticky; top: 14vh; width: min(100%, 330px); justify-self: center; aspect-ratio: 9 / 19.5; border-radius: 46px; background: var(--black); padding: 11px; box-shadow: 0 40px 80px -40px rgba(35, 31, 32, .5); }
+.phone .ph { width: 100%; height: 100%; border-radius: 36px; }
+.phone .ph video, .phone .ph img { height: 100%; }
+.feed { grid-column: 6 / span 7; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.feed .ph { aspect-ratio: 4 / 5; }
+
+.sw-ic { display: none; }
+/* magnifier: on a strip that is dragged with a mouse only the swipe sign shows; a narrow tile shows its magnifier once it is wide */
+body:has(.sw-cur.on) .zoom-cur:not(.sw-cur) { opacity: 0; }
+@media (max-width: 860px), (hover: none) { .field:not(.on) .zoom-ic { opacity: 0; } .field .zoom-ic { transition: opacity .5s var(--slow); right: 8px; bottom: 8px; } }
+.go-m { display: none; }
+/* outward links: site, instagram, linkedin */
+.go-p { padding-top: clamp(26px, 4vh, 40px); }
+.go { position: relative; display: inline-flex; align-items: center; gap: .7em; padding: .85em 1.15em; border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); font: 400 15px/1.2 var(--display); letter-spacing: 0; color: var(--ink-strong); text-decoration: none; transition: color .4s var(--slow), border-color .4s var(--slow), background-color .4s var(--slow); }
+.go-i { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.go-a { width: 14px; height: 14px; flex: none; opacity: .7; transition: transform .5s var(--slow), opacity .4s; }
+.go:hover, .go:focus-visible { border-color: var(--accent); background-color: color-mix(in srgb, var(--accent) 16%, transparent); color: #fff; }
+.go .fr { transition: clip-path 1.6s var(--ease) .35s, transform .6s var(--slow), border-color .4s; }
+.go:hover .fr, .go:focus-visible .fr { transform: translate3d(4px, -4px, 0); border-color: var(--accent); }
+.go:hover .go-a, .go:focus-visible .go-a { transform: translate(2px, -2px); opacity: 1; }
+.go-strip { padding-top: clamp(40px, 6vh, 64px); text-align: center; }
+
+/* 07 linkedin: set as on a profile, built in code */
+.s7 .a-h2 { grid-column: 1 / span 6; }
+.s7 .a-body { grid-column: 1 / span 5; margin-top: clamp(34px, 5vh, 56px); }
+/* LinkedIn profile as it really looks: the platform's own type, sizes and colours */
+.li { grid-column: 6 / span 7; grid-row: 1 / span 2; align-self: center; color: rgba(0, 0, 0, .9); font-family: -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; container-type: inline-size; }
+.li > div:not(.li-cover) { background: #fff; }
+.li-cover { aspect-ratio: 4 / 1; background: var(--slate); overflow: hidden; border-radius: 10px 10px 0 0; }
+.li-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.li-me { position: relative; display: flow-root; padding: 0 3cqw 3.4cqw; border-radius: 0 0 10px 10px; }
+.li-av { width: 19cqw; aspect-ratio: 1; border-radius: 50%; border: .55cqw solid #fff; margin-top: -11cqw; overflow: hidden; background: var(--krem); }
+.li-av img { width: 100%; height: 100%; object-fit: cover; }
+.li-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; margin-top: 2.2cqw; }
+.a .li-name, .a .li-role, .a .li-co { display: flex; align-items: center; gap: .3em; margin: 0; font-weight: 600; font-size: max(17px, 3.1cqw); line-height: 1.25; }
+.li-ver { width: .8em; height: .8em; color: rgba(0, 0, 0, .7); }
+.a .li-role { margin-top: .2em; font-size: max(13px, 2.05cqw); line-height: 1.4; }
+.a .li-loc { margin-top: .5em; font-size: max(11px, 1.8cqw); line-height: 1.45; color: rgba(0, 0, 0, .6); max-width: 34em; }
+.li-loc b { font-weight: 600; color: #0a66c2; white-space: nowrap; }
+.li-dot { margin: 0 .2em; }
+.a .li-co { display: flex; align-items: center; gap: .6em; margin-top: .3em; font-weight: 600; font-size: max(12px, 1.9cqw); line-height: 1; white-space: nowrap; }
+.li-co svg { width: 1.3em; height: auto; color: rgba(0, 0, 0, .75); }
+.li-btns { display: flex; gap: 1cqw; margin-top: 2.4cqw; }
+.li-b { padding: .42em 1.1em; border: 1px solid rgba(0, 0, 0, .6); border-radius: 99px; font-weight: 600; font-size: max(11px, 1.8cqw); color: rgba(0, 0, 0, .75); }
+.li-b1 { background: #0a66c2; border-color: #0a66c2; color: #fff; }
+.li.in .kota { clip-path: inset(0 -2px 0 0); }
+
+/* 08 papir: laid flat */
+.s8 .a-h2 { grid-column: 7 / -1; }
+.s8 .a-body { grid-column: 7 / span 5; margin-top: clamp(34px, 5vh, 56px); }
+.desk { position: relative; margin: clamp(80px, 13vh, 150px) 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: clamp(40px, 7vh, 90px); align-items: start; }
+.sheet { position: relative; transform: translate3d(0, var(--y, 0px), 0); }
+.sheet .ph { box-shadow: 0 1px 2px rgba(35, 31, 32, .08), 0 24px 50px -30px rgba(35, 31, 32, .3); clip-path: none; }
+.sheet .ph img { height: auto; }
+.sh-ponuda { grid-column: 5 / span 4; grid-row: 1; }
+/* the offer: cover in every colour, then the first page, cut like a gif */
+.sh-ponuda .ph { position: relative; }
+.sh-ponuda .po-f { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; animation: po-flip 3s steps(1) infinite; animation-delay: calc(var(--i) * 600ms - 3s); }
+@keyframes po-flip { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+.sh-memo { grid-column: 1 / span 4; grid-row: 1; }
+.sh-vizit { grid-column: 9 / span 4; grid-row: 1; align-self: stretch; }
+.sh-vizit .ph { height: 100%; } .sh-vizit .ph img { height: 100%; object-fit: cover; }
+.s8 .a-say { margin-top: clamp(44px, 7vh, 84px); }
+
+/* kraj */
+.kraj { padding: clamp(140px, 24vh, 280px) 0 clamp(80px, 14vh, 160px); }
+.kraj p { font: 400 clamp(26px, 3vw, 48px)/1.3 var(--display); letter-spacing: -0.025em; color: var(--ink-strong); max-width: 19em; text-wrap: balance; }
+
+.kraj p + p { margin-top: .7em; }
+/* the last line cut like the letters of the Artera wordmark, with its dimension line under it */
+.kraj-logo { display: table; margin: clamp(80px, 13vh, 150px) auto 0; text-align: center; }
+/* the quiet-luxury line set like the pull quotes on the other cases: Daliah serif italic in the case accent */
+.kraj p.kraj-pull { font-size: clamp(30px, 3.4vw, 56px); line-height: 1.16; }
+.kraj-pull em { font-family: var(--serif); font-style: italic; color: var(--accent); letter-spacing: -0.005em; padding-right: .04em; }
+.kraj .kl-lead { font-size: clamp(20px, 2vw, 32px); max-width: none; margin: 0 auto clamp(30px, 5vh, 56px); }
+.kl-t { display: block; font: 400 clamp(26px, 4.25vw, 73px)/1 var(--cg); letter-spacing: .05em; -webkit-text-stroke: .03em currentColor; color: var(--ink-strong); white-space: nowrap; height: .66em; overflow: hidden; clip-path: inset(0 100% 0 0); transition: clip-path 1600ms var(--slow); }
+.kraj-logo .kota { --kh: clamp(14px, 1.4vw, 22px); margin-top: .35em; width: 100%; color: var(--ink-strong); clip-path: inset(0 100% 0 0); transition: clip-path 1500ms var(--slow) 700ms; }
+.kraj-logo.lit .kl-t, .kraj-logo.lit .kota { clip-path: inset(0 -2px 0 0); }
+@media (max-width: 860px) { .kl-t { white-space: normal; height: auto; overflow: visible; font-size: 10.6vw; } .kl-t > span { display: block; height: .66em; overflow: hidden; } .kl-t > span + span { margin-top: .32em; } }
+.br-d { display: none; } .nw { white-space: nowrap; }
+@media (min-width: 861px) { .br-m { display: none; } } @media (min-width: 861px) { .br-d { display: inline; } }
+.kraj p { color: var(--sage); transition: color 1200ms var(--slow), opacity 1100ms var(--slow), transform 1300ms var(--slow); }
+.kraj p.lit { color: var(--ink-strong); }
+.kraj-sig { display: block; width: clamp(16px, 1.4vw, 22px); height: auto; aspect-ratio: 8.67 / 16.5; margin-top: clamp(44px, 7vh, 80px); color: var(--krem); opacity: 0; transition: opacity 1400ms var(--slow) 300ms; }
+.kraj-sig.lit { opacity: .9; }
+
+@media (max-width: 860px) {
+  .grid > *, .s1 .a-say { grid-column: 1 / -1 !important; }
+  .a-h1 { font-size: min(64px, 16.4vw); }
+  .s1 .a-body, .s5 .a-body { padding-top: 0; margin-top: 30px; }
+  .s2 .slats { inset: -20px 0 auto 40%; }
+  .s2-img .ph { aspect-ratio: 4 / 5; }
+  .znak { height: 240vh; }
+  .znak-pin { display: flex; flex-direction: column; justify-content: center; gap: 4vh; }
+  .znak-head, .znak-text { align-self: stretch; padding: 0; }
+  .znak-mark { align-self: flex-start; }
+  .znak-mark svg { width: min(62vw, 34vh); }
+  .znak-text p { font-size: 16px; }
+  .kraj { padding-top: clamp(90px, 13vh, 120px); }
+  .go-strip { padding-top: 56px; }
+  .go-p { text-align: center; }
+  .go-d { display: none; }
+  .go-m { display: block; grid-column: 1 / -1; padding-top: 48px; }
+  .ig .go-m { padding-top: 0; }
+  .sw-ic { display: grid; right: calc(var(--gutter) + 10px); left: auto; bottom: auto; top: 22px; transition: opacity .6s ease; }
+  .a-body p, .a-say { text-wrap: pretty; }
+  .fields { height: min(62vh, 520px); gap: 6px; }
+  .slovo-t { margin-top: 48px; padding-bottom: 0; }
+  .spec-aa { font-size: 38vw; }
+  .spec-abc { letter-spacing: .06em; font-size: 10.5px; word-spacing: -.1em; }
+  .field { padding: 6px 6px 12px; row-gap: 10px; }
+  .field .hex { font-size: 10px; letter-spacing: .12em; white-space: nowrap; overflow: hidden; }
+  .field .f-name { display: none; }
+  .fields .field.on .f-name { display: block; grid-row: 3; justify-self: start; font-size: 12px; white-space: normal; }
+  .fields .field.on .hex { font-size: 11px; }
+  .fields { transition: gap 1000ms var(--slow); }
+  .field { transition: flex-grow 1000ms var(--slow), padding 1000ms var(--slow); }
+  .fields:has(.field.on) .field.on { flex-grow: 1; }
+  .fields:has(.field.on) { gap: 0; }
+  .fields:has(.field.on) .field:not(.on) { flex-grow: 0; padding-left: 0; padding-right: 0; }
+  .field .hex { transition: opacity 400ms var(--slow); }
+  .fields:has(.field.on) .field:not(.on) .hex { opacity: 0; }
+  .f-krem .ph { justify-self: end; }
+  .slovo .a-big { line-height: 1.6; }
+  .strip { height: auto; }
+  .strip-pin { position: relative; height: auto; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 10px 0 52px; scrollbar-width: none; }
+  .strip-pin::-webkit-scrollbar { display: none; }
+  .strip-track { transform: none !important; }
+  .strip-pin { scroll-padding-inline: var(--gutter); }
+  .slide { width: 84vw; scroll-snap-align: start; }
+  .strip-k { display: block; margin-top: -18px; --kh: 11px; color: var(--sage); }
+  .strip-k .kota { width: calc(22px + (100% - 22px) * var(--sp, 0)); transition: width 300ms var(--slow); }
+  .strip-k .kota i::before { height: 1px; }
+  .ig { grid-template-columns: 1fr; row-gap: 60px; }
+  .phone { position: relative; top: 0; grid-column: 1; width: min(74vw, 300px); }
+  .feed { grid-column: 1; }
+  .li { grid-row: auto; margin-top: 50px; }
+  /* phone: memo and offer side by side, then the cards, then the screen */
+  .desk { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 10px; row-gap: 22px; }
+  .sh-memo { grid-column: 1 / span 3; grid-row: 1; }
+  .sh-ponuda { grid-column: 4 / span 3; grid-row: 1; }
+  .sh-vizit { grid-column: 1 / -1; grid-row: 2; aspect-ratio: 3 / 2; }
+      .kraj p:nth-child(2) { margin-left: 0; }
+  }
+@media (prefers-reduced-motion: reduce) {
+  [data-r], .ph, .ph img, .ph video, .kn, .a-h1-k, .kraj .kota, .znak-text p, .lock, .lock svg, .kl-t, .kraj-logo .kota, .a-say .w, .a-intro .hi {
+    opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; transition: none !important; }
+  .sh-ponuda .ph .po-f { animation: none; opacity: 0 !important; }
+  .znak { height: auto; }
+  .znak-pin { position: relative; height: auto; padding: 10vh 0; }
+  .strip { height: auto; }
+  .strip-pin { position: relative; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 0 24px; }
+  .strip-track { transform: none !important; }
+  .slide { scroll-snap-align: center; }
+  .sheet { transform: none !important; }
+}
+</style>
+</head>
+<body class="p p--artera has-site" style="--accent:#AC8458">
+<span class="readbar" aria-hidden="true"><i></i></span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- the kota's end pieces, cut from the official Artera symbol (symbol_black.svg), coordinates untouched -->
+  <symbol id="ke-l" viewBox="14.92 75.04 8.67 16.5"><polygon fill="currentColor" points="23.59 91.54 23.59 75.04 15.34 83.29 23.59 91.54"/><rect fill="currentColor" x="14.92" y="75.04" width=".85" height="16.5"/></symbol>
+  <symbol id="ke-r" viewBox="92.86 75.04 8.32 16.5"><polygon fill="currentColor" points="92.86 75.04 92.86 91.54 101.11 83.29 92.86 75.04"/><rect fill="currentColor" x="100.33" y="75.04" width=".85" height="16.5"/></symbol>
+</svg>
+<header class="bar">
+  <a class="brand" href="../../" aria-label="daliah"><svg class="wordmark" viewBox="4.31 868.41 660.46 117.9" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.31,986.3v-117.89h53.55c12.8,0,24.08,2.450,33.85,7.33,9.77,4.88,17.4,11.73,22.9,20.54,5.5,8.810,8.250,19.16,8.250,31.07s-2.760,22.25-8.250,31.07c-5.5,8.810-13.13,15.66-22.9,20.54-9.770,4.880-21.05,7.320-33.85,7.320H4.31ZM31.76,964.07h24.76c7.86,0,14.68-1.49,20.46-4.46,5.78-2.98,10.27-7.24,13.47-12.8,3.2-5.56,4.8-12.04,4.8-19.45s-1.6-14.04-4.8-19.54c-3.2-5.5-7.69-9.73-13.47-12.71-5.78-2.98-12.6-4.47-20.46-4.47h-24.76v73.43Z"/><path fill="currentColor" d="M126.23,986.3l52.37-117.89h26.95l52.88,117.89h-28.63l-43.28-104.07h10.95l-43.28,104.07h-27.96ZM152.67,961.04l6.9-20.71h60.96l7.08,20.71h-74.94Z"/><path fill="currentColor" d="M270.72,986.3v-117.89h27.45v95.66h58.77v22.23h-86.22Z"/><path fill="currentColor" d="M372.43,986.3v-117.89h27.45v117.89h-27.45Z"/><path fill="currentColor" d="M412.17,986.3l52.37-117.89h26.94l52.88,117.89h-28.63l-43.28-104.07h10.950l-43.28,104.07h-27.95ZM438.61,961.04l6.91-20.71h60.96l7.07,20.71h-74.94Z"/><path fill="currentColor" d="M584.11,986.3h-27.45v-117.89h27.45v117.89ZM639.51,937.97h-57.59v-23.07h57.59v23.070ZM637.49,868.42h27.28v117.89h-27.28v-117.89Z"/></svg></a>
+  <nav class="bar-right mono">
+    <a href="../../o-nama/" class="link" data-t="about">mi smo</a>
+    <a href="../../#kontakt" class="link" data-t="contact">kontakt</a>
+    <button type="button" id="lang" class="lang" aria-label="EN, English">EN</button>
+  </nav>
+</header>
+
+<main>
+  <header class="a-intro a">
+    <div class="eyebrow-row hi" style="--d:0"><a class="back-all mono" href="../../radovi/"><span aria-hidden="true">←</span> <span data-t="backall">nazad na sve radove</span></a></div>
+    <h1 class="a-h1 hi" style="--d:150"><span class="a-h1-pre">kejs po principu</span> ključ u ruke.</h1>
+    <div class="kota a-h1-k" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><svg><use href="#ke-r"/></svg></div>
+    <p class="a-sub hi" style="--d:900">od ideje do useljenja.<br class="br-m"> Artera tako radi prostore.<br> Mi smo tako počeli graditi njihov brend.</p>
+    <dl class="facts mono hi" style="--d:1200"><div><dt data-t="client">klijent</dt><dd>Artera d.o.o.</dd></div><div><dt data-t="year">godina</dt><dd>2026 – danas</dd></div><div><dt data-t="services">usluge</dt><dd><span data-tag="brend">brend</span><span data-tag="identitet">vizualni identitet</span><span data-tag="web">web</span><span data-tag="sm">social media</span><span data-tag="dokumenti">poslovni dokumenti</span></dd></div><div><dt data-t="read">čitanje</dt><dd><span data-min="3">3 min</span></dd></div></dl>
+  </header>
+
+  <article class="a">
+    <!-- 01 brief -->
+    <section class="s s1" id="brief" data-sec>
+      <div class="kota kn" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><b>01</b><i></i><svg><use href="#ke-r"/></svg></div>
+      <div class="grid">
+        <h2 class="a-h2" data-r>Brief</h2>
+        <div class="a-body" data-r style="--d:150"><p>Artera dizajnira, renovira i oprema interijere. Preuzima cijeli posao ili samo fazu u kojoj klijent traži podršku, a u oba slučaja radi isto: jasan plan, direktna komunikacija i precizna realizacija. Arterin potpis dosad krasi projekte od Sarajeva i Splita pa sve do Pariza i jezera Tahoe u&nbsp;SAD-u.</p></div>
+        <p class="a-say" data-r>Trebao im je brend koji taj posao<br class="br-d"> nosi bez buke.</p>
+      </div>
+    </section>
+
+    <!-- 02 tiho -->
+    <section class="s s2" id="tiho" data-sec>
+      <div class="s2-head">
+        <span class="slats" aria-hidden="true"></span>
+        <div class="grid">
+          <div class="kota kn" aria-hidden="true" style="grid-column:6 / -1"><svg><use href="#ke-l"/></svg><i></i><b>02</b><i></i><svg><use href="#ke-r"/></svg></div>
+          <h2 class="a-h2" data-r>tiho</h2>
+          <div class="a-body" data-r style="--d:150"><p>Od prvog dana smjer je bio quiet luxury: puno praznog prostora i nijedan zlatni detalj.</p></div>
+        </div>
+      </div>
+      <figure class="s2-img" style="margin-bottom:0"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/tiho.webp" alt="Dnevni boravak s kuhinjom i pogledom na planine, Arterin interijer" width="2400" height="1200" loading="lazy" decoding="async"></div></figure>
+      <p class="a-say" data-r>Pustili smo materijale da kažu ono<br class="br-d"> što se obično kaže pridjevima.</p>
+    </section>
+
+    <!-- 03 znak -->
+    <section class="s s3" id="znak">
+      <div class="znak" data-znak>
+        <div class="znak-pin">
+          <div class="znak-head" data-sec>
+            <div class="kota kn" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><b>03</b><i></i><svg><use href="#ke-r"/></svg></div>
+            <h2 class="a-h2" data-r>simbol</h2>
+          </div>
+          <div class="znak-mark" aria-hidden="true">
+            <!-- the official Artera symbol (symbol_black.svg): arch path and kota group as drawn, only split into parts that move -->
+            <svg viewBox="0 0 113 106">
+              <defs><clipPath id="zk-clip"><rect x="0" y="0" width="113" height="63.62"/></clipPath></defs>
+              <g clip-path="url(#zk-clip)"><path id="zk-arch" fill="currentColor" d="M25.81,53.31c0-5.87,1.48-11.430,4.440-16.69,2.960-5.260,6.940-9.340,11.950-12.250,5.010-2.900,10.470-4.360,16.380-4.360,9.200,0,16.950,3.210,23.250,9.630,6.300,6.420,9.440,14.410,9.440,23.970,0,3.410-.430,6.630-1.260,9.670h11.060V11.890h-10.480v15.190c-4.150-5.770-8.970-10.100-14.470-12.990-5.490-2.890-11.630-4.330-18.410-4.330-11.740,0-21.790,4.230-30.150,12.680-8.350,8.450-12.530,18.630-12.530,30.530,0,3.610,.410,7.030,1.140,10.310h11.200c-1.030-3.240-1.560-6.560-1.560-9.970Z"/></g>
+              <rect id="zk-line" fill="currentColor" x="16.38" y="83.23" width="76.48" height=".85"/>
+              <g id="zk-l"><polygon fill="currentColor" points="23.59 91.54 23.59 75.04 15.34 83.29 23.59 91.54"/><rect fill="currentColor" x="14.92" y="75.04" width=".85" height="16.5"/></g>
+              <g id="zk-r"><polygon fill="currentColor" points="92.86 75.04 92.86 91.54 101.11 83.29 92.86 75.04"/><rect fill="currentColor" x="100.33" y="75.04" width=".85" height="16.5"/></g>
+            </svg>
+          </div>
+          <div class="znak-text a-body">
+            <p>Ime spaja dvije riječi: Art&nbsp;+&nbsp;Tera, umjetnost i temelj.</p>
+            <p>A inspiraciju za simbol posudili smo s arhitektonskog nacrta. Ispod luka stoji kota, linija kojom se mjeri prostor. Ista linija podvlači i ime.</p>
+            <p>U Arteri se sve izmjeri prije nego što se išta napravi. I to smo htjeli da se vidi na logotipu.</p>
+          </div>
+        </div>
+      </div>
+      <div class="lock" data-r aria-label="Artera" role="img"><svg viewBox="0 0 228 68" fill="currentColor" aria-hidden="true" focusable="false"><g><path d="M25.53,38.16c0-2.29,.58-4.46,1.73-6.52,1.16-2.05,2.71-3.65,4.67-4.79,1.96-1.13,4.09-1.7,6.4-1.7,3.59,0,6.62,1.25,9.08,3.76,2.46,2.51,3.69,5.63,3.69,9.36,0,1.33-.17,2.59-.49,3.78h4.32V21.98h-4.09v5.93c-1.62-2.25-3.5-3.94-5.65-5.07-2.15-1.13-4.54-1.69-7.19-1.69-4.59,0-8.51,1.65-11.78,4.95-3.26,3.3-4.89,7.28-4.89,11.92,0,1.41,.16,2.75,.45,4.03h4.37c-.4-1.26-.61-2.56-.61-3.9Z"/><path d="M70.55,32.19c.67-2.39,1.65-4.16,2.94-5.29,1.29-1.14,2.62-1.71,4-1.71,.59,0,1.32,.19,2.19,.56l2.17-3.5c-1.31-.73-2.53-1.1-3.68-1.1-1.52,0-2.99,.46-4.39,1.38-1.4,.92-2.74,2.31-4,4.17v-4.72h-4.24v20.08h4.25c.04-4.88,.29-8.18,.77-9.87Z"/><polygon points="98.13 25.57 104.72 25.57 104.72 21.98 98.13 21.98 98.13 10 93.98 10 93.98 21.98 88.31 21.98 88.31 25.57 93.98 25.57 93.98 42.06 98.13 42.06 98.13 25.57"/><path d="M113.56,38.45h29.04c-.04-4.41-1.23-8.09-3.56-11.03-3.28-4.17-7.68-6.26-13.18-6.26s-9.61,2.04-12.79,6.11c-2.51,3.2-3.77,6.85-3.77,10.95,0,1.33,.16,2.61,.43,3.85h4.33c-.29-1.13-.46-2.33-.49-3.61Zm4.19-10.26c2.28-2.04,5-3.06,8.17-3.06,1.92,0,3.75,.41,5.49,1.22,1.74,.81,3.14,1.88,4.2,3.2,1.06,1.32,1.87,3.09,2.42,5.31h-24.06c.85-2.97,2.11-5.19,3.77-6.67Z"/><path d="M155.52,32.19c.67-2.39,1.65-4.16,2.94-5.29,1.29-1.14,2.62-1.71,4-1.71,.59,0,1.32,.19,2.19,.56l2.17-3.5c-1.31-.73-2.53-1.1-3.68-1.1-1.52,0-2.99,.46-4.39,1.38-1.4,.92-2.74,2.31-4,4.17v-4.72h-4.24v20.08h4.25c.04-4.88,.29-8.18,.77-9.87Z"/><path d="M173.73,38.16c0-2.29,.58-4.46,1.73-6.52,1.16-2.05,2.71-3.65,4.67-4.79,1.96-1.13,4.09-1.7,6.4-1.7,3.59,0,6.62,1.25,9.08,3.76,2.46,2.51,3.69,5.63,3.69,9.36,0,1.33-.17,2.59-.49,3.78h4.32V21.98h-4.09v5.93c-1.62-2.25-3.5-3.94-5.65-5.07-2.15-1.13-4.54-1.69-7.19-1.69-4.59,0-8.51,1.65-11.78,4.95-3.26,3.3-4.89,7.28-4.89,11.92,0,1.41,.16,2.75,.45,4.03h4.37c-.4-1.26-.61-2.56-.61-3.9Z"/></g><g><g><rect x="22.77" y="49.85" width="180.79" height=".33"/><polygon points="25.58 53.09 25.58 46.65 22.36 49.87 25.58 53.09"/><polygon points="200.25 46.65 200.25 53.09 203.47 49.87 200.25 46.65"/><rect x="22.2" y="46.65" width=".33" height="6.44"/><rect x="203.17" y="46.65" width=".33" height="6.44"/></g><g><path d="M75.45,58.85v-4.41h.21v4.41h-.21Z"/><path d="M77.66,58.85v-4.41h.18l3.24,4.16h-.11v-4.16h.21v4.41h-.18l-3.24-4.16h.11v4.16h-.21Z"/><path d="M84.02,58.85v-4.22h-1.62v-.2h3.45v.2h-1.62v4.22h-.21Z"/><path d="M87.27,58.65h2.77v.2h-2.98v-4.41h2.9v.2h-2.68v4.02Zm-.04-2.14h2.43v.2h-2.43v-.2Z"/><path d="M91.65,58.85v-4.41h1.53c.37,0,.68,.06,.94,.18s.46,.28,.6,.5c.14,.22,.21,.48,.21,.78s-.07,.57-.21,.79c-.14,.22-.34,.39-.6,.5s-.58,.18-.94,.18h-1.41l.09-.1v1.58h-.21Zm.21-1.58l-.09-.09h1.43c.5,0,.88-.11,1.14-.33,.26-.22,.39-.54,.39-.94s-.13-.72-.39-.94c-.26-.22-.64-.33-1.14-.33h-1.43l.09-.1v2.74Zm2.89,1.58l-1.15-1.6h.25l1.15,1.6h-.25Z"/><path d="M96.55,58.85v-4.41h.21v4.41h-.21Z"/><path d="M100.59,58.87c-.32,0-.62-.06-.9-.17-.28-.11-.52-.27-.73-.47s-.37-.44-.48-.71c-.11-.27-.17-.57-.17-.89s.06-.61,.17-.89c.11-.27,.27-.51,.48-.71s.45-.36,.73-.47c.28-.11,.58-.17,.91-.17s.62,.06,.9,.17c.28,.11,.52,.27,.72,.47s.36,.44,.48,.71,.17,.57,.17,.89-.06,.62-.17,.89c-.12,.27-.28,.51-.48,.71s-.44,.36-.72,.47c-.28,.11-.58,.17-.91,.17Zm0-.2c.29,0,.57-.05,.82-.15s.47-.24,.66-.43c.19-.18,.33-.4,.44-.65,.1-.25,.15-.52,.15-.81s-.05-.56-.15-.81c-.1-.25-.25-.46-.44-.65-.19-.19-.41-.33-.66-.43-.25-.1-.53-.15-.82-.15s-.56,.05-.81,.15c-.25,.1-.47,.24-.66,.43-.19,.18-.33,.4-.44,.65-.1,.25-.15,.52-.15,.81s.05,.56,.15,.81c.1,.25,.25,.46,.44,.65,.19,.19,.41,.33,.66,.43,.25,.1,.52,.15,.81,.15Z"/><path d="M104.41,58.85v-4.41h1.53c.37,0,.68,.06,.94,.18s.46,.28,.6,.5c.14,.22,.21,.48,.21,.78s-.07,.57-.21,.79-.34,.39-.6,.5-.58,.18-.94,.18h-1.41l.09-.1v1.58h-.21Zm.21-1.58l-.09-.09h1.42c.5,0,.88-.11,1.14-.33,.26-.22,.39-.54,.39-.94s-.13-.72-.39-.94c-.26-.22-.64-.33-1.14-.33h-1.42l.09-.1v2.74Zm2.89,1.58l-1.15-1.6h.25l1.15,1.6h-.25Z"/><path d="M112.41,58.87c-.32,0-.63-.06-.92-.17-.29-.11-.51-.26-.66-.44l.11-.15c.14,.16,.35,.29,.61,.41s.55,.17,.85,.17,.56-.04,.76-.13,.34-.2,.44-.34c.1-.14,.14-.3,.14-.47,0-.2-.05-.36-.15-.49-.1-.12-.23-.22-.4-.29-.17-.07-.35-.13-.54-.18-.2-.05-.39-.1-.59-.15-.2-.05-.38-.12-.55-.2-.17-.08-.3-.2-.4-.34s-.15-.33-.15-.56c0-.2,.05-.38,.16-.55,.1-.17,.27-.31,.49-.42,.22-.11,.51-.16,.86-.16,.24,0,.48,.04,.71,.11,.23,.07,.43,.17,.6,.29l-.09,.17c-.18-.13-.37-.23-.59-.29-.21-.06-.42-.1-.62-.1-.29,0-.54,.04-.73,.13-.2,.09-.34,.2-.43,.34s-.14,.3-.14,.47c0,.21,.05,.37,.15,.49,.1,.12,.23,.22,.4,.29,.17,.07,.35,.13,.55,.18,.2,.05,.4,.1,.59,.15,.2,.05,.38,.12,.55,.21,.17,.08,.3,.2,.4,.34,.1,.14,.15,.32,.15,.55,0,.2-.05,.38-.16,.55-.11,.17-.28,.31-.5,.42-.23,.11-.52,.16-.87,.16Z"/><path d="M117.31,58.87c-.32,0-.62-.06-.9-.17-.28-.11-.52-.27-.73-.47s-.37-.44-.48-.71c-.11-.27-.17-.57-.17-.89s.06-.61,.17-.89c.11-.27,.27-.51,.48-.71s.45-.36,.73-.47c.28-.11,.58-.17,.91-.17s.62,.06,.9,.17c.28,.11,.52,.27,.72,.47s.36,.44,.48,.71,.17,.57,.17,.89-.06,.62-.17,.89c-.12,.27-.28,.51-.48,.71s-.44,.36-.72,.47c-.28,.11-.58,.17-.91,.17Zm0-.2c.29,0,.57-.05,.82-.15s.47-.24,.66-.43c.19-.18,.33-.4,.44-.65,.1-.25,.15-.52,.15-.81s-.05-.56-.15-.81c-.1-.25-.25-.46-.44-.65-.19-.19-.41-.33-.66-.43-.25-.1-.53-.15-.82-.15s-.56,.05-.81,.15c-.25,.1-.47,.24-.66,.43-.19,.18-.33,.4-.44,.65-.1,.25-.15,.52-.15,.81s.05,.56,.15,.81c.1,.25,.25,.46,.44,.65,.19,.19,.41,.33,.66,.43,.25,.1,.52,.15,.81,.15Z"/><path d="M121.14,58.85v-4.41h.21v4.22h2.59v.2h-2.8Z"/><path d="M126.79,58.87c-.54,0-.96-.16-1.27-.47-.31-.32-.46-.79-.46-1.41v-2.55h.21v2.55c0,.57,.13,1,.4,1.28,.26,.28,.64,.42,1.12,.42s.86-.14,1.12-.42c.26-.28,.4-.7,.4-1.28v-2.55h.21v2.55c0,.63-.15,1.1-.46,1.41-.31,.31-.73,.47-1.26,.47Z"/><path d="M131.22,58.85v-4.22h-1.62v-.2h3.45v.2h-1.62v4.22h-.21Z"/><path d="M134.26,58.85v-4.41h.21v4.41h-.21Z"/><path d="M138.3,58.87c-.32,0-.62-.06-.9-.17-.28-.11-.52-.27-.73-.47s-.37-.44-.48-.71c-.11-.27-.17-.57-.17-.89s.06-.61,.17-.89c.11-.27,.27-.51,.48-.71s.45-.36,.73-.47c.28-.11,.58-.17,.91-.17s.62,.06,.9,.17c.28,.11,.52,.27,.72,.47s.36,.44,.48,.71,.17,.57,.17,.89-.06,.62-.17,.89c-.12,.27-.28,.51-.48,.71s-.44,.36-.72,.47c-.28,.11-.58,.17-.91,.17Zm0-.2c.29,0,.57-.05,.82-.15s.47-.24,.66-.43c.19-.18,.33-.4,.44-.65,.1-.25,.15-.52,.15-.81s-.05-.56-.15-.81c-.1-.25-.25-.46-.44-.65-.19-.19-.41-.33-.66-.43-.25-.1-.53-.15-.82-.15s-.56,.05-.81,.15c-.25,.1-.47,.24-.66,.43-.19,.18-.33,.4-.44,.65-.1,.25-.15,.52-.15,.81s.05,.56,.15,.81c.1,.25,.25,.46,.44,.65,.19,.19,.41,.33,.66,.43,.25,.1,.52,.15,.81,.15Z"/><path d="M142.12,58.85v-4.41h.18l3.24,4.16h-.11v-4.16h.21v4.41h-.18l-3.24-4.16h.11v4.16h-.21Z"/><path d="M148.76,58.87c-.32,0-.63-.06-.92-.17-.29-.11-.51-.26-.66-.44l.11-.15c.14,.16,.35,.29,.61,.41s.55,.17,.85,.17,.56-.04,.76-.13,.34-.2,.44-.34c.1-.14,.14-.3,.14-.47,0-.2-.05-.36-.15-.49-.1-.12-.23-.22-.4-.29-.17-.07-.35-.13-.54-.18-.2-.05-.39-.1-.59-.15-.2-.05-.38-.12-.55-.2-.17-.08-.3-.2-.4-.34s-.15-.33-.15-.56c0-.2,.05-.38,.16-.55,.1-.17,.27-.31,.49-.42,.22-.11,.51-.16,.86-.16,.24,0,.48,.04,.71,.11,.23,.07,.43,.17,.6,.29l-.09,.17c-.18-.13-.37-.23-.59-.29-.21-.06-.42-.1-.62-.1-.29,0-.54,.04-.73,.13-.2,.09-.34,.2-.43,.34s-.14,.3-.14,.47c0,.21,.05,.37,.15,.49,.1,.12,.23,.22,.4,.29,.17,.07,.35,.13,.55,.18,.2,.05,.4,.1,.59,.15,.2,.05,.38,.12,.55,.21,.17,.08,.3,.2,.4,.34,.1,.14,.15,.32,.15,.55,0,.2-.05,.38-.16,.55-.11,.17-.28,.31-.5,.42-.23,.11-.52,.16-.87,.16Z"/></g></g></svg></div>
+    </section>
+
+    <!-- 04 boje i slovo -->
+    <section class="s s4" id="boje-i-slovo" data-sec>
+      <div class="kota kn" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><b>04</b><i></i><svg><use href="#ke-r"/></svg></div>
+      <div class="grid">
+        <h2 class="a-h2" data-r>boje i slovo</h2>
+        <div class="a-body" data-r style="--d:150"><p>Boje smo uzeli iz Arterinih prostora: krem terrazza, med hrastovine, tamni orah i crni metal. Na ekranu postaju <span class="nw">slate <span class="hex chip" style="--c:#3A5562">#3A5562</span>,</span> <span class="nw">krem <span class="hex chip" style="--c:#EFEDE0">#EFEDE0</span></span> i <span class="nw">clay <span class="hex chip" style="--c:#AC8458">#AC8458</span>.</span></p></div>
+      </div>
+      <div class="fields">
+        <div class="field f-slate"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/m-slate.webp" alt="Terasa s trpezarijskim stolom uz zeleni zid" loading="lazy" decoding="async"></div><span class="hex" data-r>#3A5562</span><span class="f-name">slate · tamni orah i crni metal</span></div>
+        <div class="field f-krem"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/m-krem.webp" alt="Sto od mermera s keramikom i suhim cvijećem" loading="lazy" decoding="async"></div><span class="hex" data-r>#EFEDE0</span><span class="f-name">krem · terrazzo</span></div>
+        <div class="field f-clay"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/m-clay.webp" alt="Mermerni kamin između perforiranih hrastovih panela" loading="lazy" decoding="async"></div><span class="hex" data-r>#AC8458</span><span class="f-name">clay · med hrastovine</span></div>
+      </div>
+      <div class="slovo grid">
+        <div class="spec" data-r aria-hidden="true"><span class="spec-aa" data-aa>Aa</span><span class="spec-abc">A B C Č Ć D Đ E F G H I J K L M N O P R S Š T U V Z Ž<br>a b c č ć d đ e f g h i j k l m n o p r s š t u v z ž</span></div>
+        <div class="slovo-t">
+          <div class="a-body" data-r style="--d:120"><p>Slovo je Century Gothic, svuda i uvijek, s dosta zraka između redova.</p></div>
+          <p class="a-big" data-r style="--d:260">Zrak je ovdje dio identiteta.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 sajt -->
+    <section class="s s5" id="sajt" data-sec>
+      <div class="kota kn" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><b>05</b><i></i><svg><use href="#ke-r"/></svg></div>
+      <div class="grid">
+        <h2 class="a-h2" data-r>sajt</h2>
+        <div class="a-body" data-r style="--d:150"><p>artera.design smo napravili kao šetnju kroz stan. Ide se slajd po slajd: pristup, usluge, proces, projekti, kontakt. Bijela traka s logom prati posjetioca na svakom koraku.</p></div>
+      </div>
+      <div class="strip" data-strip>
+        <div class="strip-pin">
+          <div class="strip-track">
+            <figure class="slide"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/site-pocetna.webp" alt="artera.design, početna stranica" width="2160" height="1350" loading="lazy" decoding="async"></div></figure>
+            <figure class="slide"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/site-pristup.webp" alt="artera.design, stranica Naš pristup" width="2160" height="1350" loading="lazy" decoding="async"></div></figure>
+            <figure class="slide"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/site-usluge.webp" alt="artera.design, stranica Usluge" width="2160" height="1350" loading="lazy" decoding="async"></div></figure>
+            <figure class="slide"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/site-proces.webp" alt="artera.design, stranica Proces" width="2160" height="1350" loading="lazy" decoding="async"></div></figure>
+            <figure class="slide"><div class="ph" data-r-img data-lb><img src="../../media/p/artera/site-kontakt.webp" alt="artera.design, stranica Kontakt" width="2160" height="1350" loading="lazy" decoding="async"></div></figure>
+          </div>
+        </div>
+        <div class="strip-k" aria-hidden="true"><div class="kota"><svg><use href="#ke-l"/></svg><i></i><svg><use href="#ke-r"/></svg></div></div>
+      </div>
+      <p class="go-p go-strip" data-r><a class="go" data-frame href="https://artera.design/" target="_blank" rel="noopener"><svg class="go-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9Z"/></svg><span>posjeti artera.design</span><svg class="go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+      </div>
+    </section>
+
+    <!-- 06 instagram -->
+    <section class="s s6" id="instagram" data-sec>
+      <div class="kota kn" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><b>06</b><i></i><svg><use href="#ke-r"/></svg></div>
+      <div class="grid">
+        <h2 class="a-h2" data-r>instagram</h2>
+        <div class="a-body s6-a" data-r><p>Profil je na engleskom, jer Arterini klijenti ne žive svi u Sarajevu.</p><p class="go-p go-d"><a class="go" data-frame href="https://www.instagram.com/artera.interiors/" target="_blank" rel="noopener"><svg class="go-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" stroke="none"/></svg><span>@artera.interiors</span><svg class="go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p></div>
+        <div class="a-body s6-b" data-r style="--d:150"><p>Svaki projekat ima ime i svoj karusel: Villa Paris u Saint-Cloudu, Mountain Cabin na jezeru Tahoe, Black i White Apartment, City Center Apartment. Reelovi idu sporo, kamera klizi kroz sobu kao na šini. Mjesec se planira unaprijed, naslovnica po naslovnica, da grid izgleda kao jedan prostor.</p></div>
+      </div>
+      <div class="ig">
+        <div class="phone" data-r><div class="ph" data-r-img><video src="../../media/p/artera/park-reel.mp4" poster="../../media/p/artera/park-reel.webp" width="720" height="1280" muted loop playsinline autoplay preload="none"></video></div></div>
+        <div class="feed"><div class="ph" style="--d:0" data-lb><img src="../../media/p/artera/ig-1.webp" alt="Instagram objava: Materials" width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:90" data-lb><img src="../../media/p/artera/ig-2.webp" alt="Instagram objava: Handover" width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:180" data-lb><img src="../../media/p/artera/ig-3.webp" alt="Instagram objava: Park Residence" width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:120" data-lb><img src="../../media/p/artera/ig-4.webp" alt="Instagram objava: Black Apartment" width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:210" data-lb><img src="../../media/p/artera/ig-5.webp" alt="Instagram objava: Your presence on site is entirely optional." width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:300" data-lb><img src="../../media/p/artera/ig-6.webp" alt="Instagram objava: Mountain Cabin" width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:240" data-lb><img src="../../media/p/artera/ig-7.webp" alt="Instagram objava: Before the first meeting." width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:330" data-lb><img src="../../media/p/artera/ig-8.webp" alt="Instagram objava: Park Residence" width="540" height="675" loading="lazy" decoding="async"></div><div class="ph" style="--d:420" data-lb><img src="../../media/p/artera/ig-9.webp" alt="Instagram objava: Black Apartment" width="540" height="675" loading="lazy" decoding="async"></div></div>
+        <p class="go-p go-m" data-r><a class="go" data-frame href="https://www.instagram.com/artera.interiors/" target="_blank" rel="noopener"><svg class="go-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" stroke="none"/></svg><span>@artera.interiors</span><svg class="go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+      </div>
+    </section>
+
+    <!-- 07 linkedin -->
+    <section class="s s7" id="linkedin" data-sec>
+      <div class="kota kn" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><b>07</b><i></i><svg><use href="#ke-r"/></svg></div>
+      <div class="grid">
+        <h2 class="a-h2" data-r>linkedin</h2>
+        <div class="a-body" data-r style="--d:150"><p>Azra je lice Artere, pa LinkedIn ide s njenog profila, njenim glasom, na engleskom.</p><p>Piše o odlukama koje klijent nikad ne vidi, a od kojih zavisi sve što vidi.</p><p class="go-p go-d"><a class="go" data-frame href="https://www.linkedin.com/in/azra-hadzic-69912310/" target="_blank" rel="noopener"><svg class="go-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 10.5V17M8 7.2v.1M11.8 17v-6.5M11.8 13.4c0-1.7 1-2.9 2.4-2.9s2.1 1 2.1 2.7V17"/></svg><span>poveži se s Azrom na LinkedInu</span><svg class="go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p></div>
+        <div class="li" data-r aria-hidden="true">
+          <div class="li-cover"><img src="../../media/p/artera/li-cover.webp" alt="" width="1584" height="396" loading="lazy" decoding="async"></div>
+          <div class="li-me">
+            <div class="li-av"><img src="../../media/p/artera/azra.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></div>
+            <div class="li-row">
+              <div>
+                <p class="li-name">Azra Hadzic <svg class="li-ver" viewBox="0 0 24 24"><path d="M12 2.5 4 5.6v6.1c0 4.7 3.3 8.6 8 9.8 4.7-1.2 8-5.1 8-9.8V5.6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.4 12.2 2.5 2.5 4.9-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></p>
+                <p class="li-role">Founder &amp; CEO at Artera</p>
+                <p class="li-loc">Sarajevo, Federation of Bosnia and Herzegovina, Bosnia and Herzegovina <span class="li-dot">·</span> <b>Contact info</b></p>
+              </div>
+              <p class="li-co"><svg viewBox="10 10 103 60"><path d="M25.81,53.31c0-5.87,1.48-11.43,4.44-16.69,2.96-5.26,6.94-9.34,11.95-12.250,5.01-2.9,10.470-4.36,16.38-4.36,9.2,0,16.95,3.21,23.25,9.63,6.3,6.42,9.44,14.41,9.44,23.970,0,3.41-.43,6.63-1.26,9.67h11.06V11.89h-10.48v15.19c-4.15-5.77-8.97-10.1-14.47-12.99-5.49-2.89-11.63-4.33-18.41-4.33-11.74,0-21.79,4.23-30.15,12.68-8.35,8.45-12.53,18.63-12.53,30.53,0,3.61,.41,7.030,1.14,10.31h11.2c-1.03-3.24-1.56-6.56-1.56-9.970Z" fill="currentColor"/></svg>Artera</p>
+            </div>
+            <div class="li-btns"><span class="li-b li-b1">Message</span><span class="li-b">Save</span><span class="li-b">More</span></div>
+          </div>
+        </div>
+        <p class="go-p go-m" data-r><a class="go" data-frame href="https://www.linkedin.com/in/azra-hadzic-69912310/" target="_blank" rel="noopener"><svg class="go-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 10.5V17M8 7.2v.1M11.8 17v-6.5M11.8 13.4c0-1.7 1-2.9 2.4-2.9s2.1 1 2.1 2.7V17"/></svg><span>poveži se s Azrom na LinkedInu</span><svg class="go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+      </div>
+    </section>
+
+    <!-- 08 papir -->
+    <section class="s s8" id="papir" data-sec>
+      <div class="grid">
+        <div class="kota kn" aria-hidden="true" style="grid-column:7 / -1"><svg><use href="#ke-l"/></svg><i></i><b>08</b><i></i><svg><use href="#ke-r"/></svg></div>
+        <h2 class="a-h2" data-r>papir</h2>
+        <div class="a-body" data-r style="--d:150"><p>I ponuda mora izgledati kao Artera. Memorandum, ponuda i vizit karta dobili su isti sistem kao sajt: isto slovo i iste boje.</p><p>Za ponude smo napravili i digitalni alat. Artera ih sada slaže sama, a svaka izlazi u brendu.</p></div>
+      </div>
+      <div class="desk" data-desk>
+        <figure class="sheet sh-memo"><div class="ph" data-lb><img src="../../media/p/artera/memo.webp" alt="Arterin memorandum" width="520" height="735" loading="lazy" decoding="async"></div></figure>
+        <figure class="sheet sh-ponuda"><div class="ph" data-lb><img src="../../media/p/artera/ponuda-slate.webp" alt="Arterina ponuda, naslovnica" width="780" height="1103" loading="lazy" decoding="async"><img class="po-f" style="--i:1" src="../../media/p/artera/ponuda-cream.webp" alt="" width="780" height="1103" loading="lazy" decoding="async"><img class="po-f" style="--i:2" src="../../media/p/artera/ponuda-teal.webp" alt="" width="780" height="1103" loading="lazy" decoding="async"><img class="po-f" style="--i:3" src="../../media/p/artera/ponuda-white.webp" alt="" width="780" height="1103" loading="lazy" decoding="async"><img class="po-f" style="--i:4" src="../../media/p/artera/ponuda-strana.webp" alt="" width="780" height="1103" loading="lazy" decoding="async"></div></figure>
+        <figure class="sheet sh-vizit"><div class="ph" data-lb><img src="../../media/p/artera/vizit-foto.webp" alt="Arterine vizit karte na tlocrtu" width="1200" height="800" loading="lazy" decoding="async"></div></figure>
+      </div>
+      <p class="a-say" data-r>Klijent koji otvori ponudu<br class="br-d"> već zna s&nbsp;kim razgovara.</p>
+    </section>
+
+    <!-- kraj -->
+    <section class="kraj" data-sec>
+      <p data-r>Artera ne podiže glas.<br> A i ne treba.</p>
+      <p class="kraj-pull" data-r style="--d:200">Luksuz je nekad najglasniji kad se izgovori&nbsp;<em>tiho.</em></p>
+      <div class="kraj-logo" aria-label="Danas se u tu ideju uselio cijeli brend.">
+        <p class="kl-lead" data-r>A sve je krenulo od Azrine ideje<br class="br-m"> da može drugačije.</p>
+        <span class="kl-t" aria-hidden="true"><span>danas se u tu</span> <span>ideju uselio</span> <span>cijeli brend</span></span>
+        <div class="kota" aria-hidden="true"><svg><use href="#ke-l"/></svg><i></i><svg><use href="#ke-r"/></svg></div>
+      </div>
+    </section>
+  </article>
+
+  <a class="next" href="../omg/" style="--accent:#C9B95F" data-others='[{&quot;slug&quot;: &quot;omg&quot;, &quot;title&quot;: &quot;omg kejs&quot;, &quot;accent&quot;: &quot;#C9B95F&quot;, &quot;img&quot;: &quot;omg1-hero-spray.webp&quot;, &quot;title_en&quot;: &quot;omg case&quot;}, {&quot;slug&quot;: &quot;cupra&quot;, &quot;title&quot;: &quot;cupra kejs&quot;, &quot;accent&quot;: &quot;#EBA342&quot;, &quot;img&quot;: &quot;cupra1-hero.webp&quot;, &quot;title_en&quot;: &quot;cupra case&quot;}, {&quot;slug&quot;: &quot;bash&quot;, &quot;title&quot;: &quot;bash dobar kejs.&quot;, &quot;accent&quot;: &quot;#E0714E&quot;, &quot;img&quot;: &quot;bash-kejs.webp&quot;, &quot;title_en&quot;: &quot;bash, a really good case.&quot;}, {&quot;slug&quot;: &quot;mirza&quot;, &quot;title&quot;: &quot;frame by frame: Mirza Mustafagić&quot;, &quot;accent&quot;: &quot;#DF769C&quot;, &quot;img&quot;: &quot;mirza_mustafagic.webp&quot;, &quot;title_en&quot;: &quot;frame by frame: Mirza Mustafagić&quot;}, {&quot;slug&quot;: &quot;kodeks&quot;, &quot;title&quot;: &quot;Kodeks kejs&quot;, &quot;accent&quot;: &quot;#8FB3CC&quot;, &quot;img&quot;: &quot;kodeks-kejs.webp&quot;, &quot;title_en&quot;: &quot;Kodeks case&quot;}, {&quot;slug&quot;: &quot;sting&quot;, &quot;title&quot;: &quot;o&#x27;biljno dobar kejs&quot;, &quot;accent&quot;: &quot;#8DBE6A&quot;, &quot;img&quot;: &quot;sting-card.jpg&quot;, &quot;title_en&quot;: &quot;o&#x27;biljno dobar case&quot;}]'>
+    <span class="next-k mono" data-t="next">još jedan projekat</span>
+    <span class="next-title">omg kejs</span>
+    <span class="next-img" aria-hidden="true"><img src="../../media/p/omg/omg1-hero-spray.webp" alt="" loading="lazy" decoding="async"></span>
+    <span class="next-arrow" aria-hidden="true">→</span>
+  </a>
+</main>
+
+<footer class="foot">
+  <p class="foot-line" data-t-html="foot">imate projekat? <a href="../../#kontakt"><em>hajmo na kafu</em></a>.</p>
+  <div class="foot-links mono">
+    <a class="link" href="mailto:hello@daliah.ba">hello@daliah.ba</a>
+    <a class="link" href="tel:+38761919909">+387 61 919 909</a>
+    <a class="link" href="https://www.instagram.com/daliah.agency/" rel="noopener">instagram ↗</a>
+    <a class="link" href="https://www.linkedin.com/company/100072371/" rel="noopener">linkedin ↗</a>
+  </div>
+</footer>
+<script src="../projekat.js?v=19" data-slug="artera"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = matchMedia("(max-width: 860px)");
+  const root = document.documentElement;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // ---- reveals: one observer, slow eases, short travel ----
+  // elements hidden by their own clip-path never report as intersecting, so their parent is watched instead
+  const marks = new Map();
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { marks.get(e.target).forEach((el) => el.classList.add("in")); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0 });
+  $$("[data-r], .ph, .kn, [data-r-k], .li").forEach((el) => {
+    if (reduce) return el.classList.add("in");
+    const t = el.matches(".ph, .kn, [data-r-k]") ? el.parentElement : el;
+    if (!marks.has(t)) { marks.set(t, []); io.observe(t); }
+    marks.get(t).push(el);
+  });
+  const h1k = $(".a-h1-k");
+  const sizeH1 = () => { h1k.style.width = $(".a-h1").getBoundingClientRect().width + "px"; };
+  sizeH1(); document.fonts?.ready.then(sizeH1); addEventListener("resize", sizeH1);
+  requestAnimationFrame(() => requestAnimationFrame(() => { h1k.classList.add("in"); $(".a-intro").classList.add("go-in"); }));
+
+  // ---- the sentences are written word by word as they rise to the middle of the screen ----
+  const says = $$(".a-say").map((p) => {
+    const html = p.innerHTML.split(/(<br[^>]*>)/).map((part) => part.startsWith("<br") ? part : part.split(/ +/).map((w) => w ? `<span class="w">${w}</span>` : "").join(" ")).join("");
+    p.innerHTML = html; return { p, ws: [...p.querySelectorAll(".w")] };
+  });
+  const sayFrame = () => says.forEach(({ p, ws }) => {
+    if (reduce) return ws.forEach((w) => w.classList.add("on"));
+    const r = p.getBoundingClientRect(), vh = innerHeight;
+    const n = Math.round(cl((vh * .92 - (r.top + r.height / 2)) / (vh * .4)) * ws.length);
+    ws.forEach((w, i) => w.classList.toggle("on", i < n));
+  });
+  addEventListener("scroll", sayFrame, { passive: true }); sayFrame();
+
+  // ---- colour tiles: hover widens one on desktop, a tap does it on touch screens ----
+  //      the photo of a widened tile opens full size (magnifier); where a tap widens, the first tap widens and the next one opens it
+  const hov = matchMedia("(hover: hover)");
+  const tapMode = () => !(hov.matches && !narrow.matches);
+  const fields = $$(".field");
+  const syncLb = () => fields.forEach(x => x.querySelector(".ph")?.toggleAttribute("data-lb", !tapMode() || x.classList.contains("on")));
+  fields.forEach(f => f.addEventListener("click", (e) => {
+    if (!tapMode()) return;
+    const on = f.classList.contains("on");
+    if (on && e.target.closest(".ph")) return;   // already wide: the magnifier opens it
+    e.stopPropagation();
+    fields.forEach(x => x.classList.remove("on"));
+    if (!on) f.classList.add("on");
+    syncLb();
+  }, true));
+  syncLb(); narrow.addEventListener?.("change", syncLb);
+
+  // ---- the closing lines light up one at a time as they reach the middle of the screen ----
+  const lit = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("lit"); lit.unobserve(e.target); } }), { rootMargin: "0px 0px -38% 0px" });
+  document.querySelectorAll(".kraj p, .kraj-sig, .kraj-logo").forEach((el) => reduce ? el.classList.add("lit") : lit.observe(el));
+
+  // ---- no single word alone on the last line, even where text-wrap: balance is not applied ----
+  document.querySelectorAll(".a p, .a h2, .a figcaption").forEach((el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let last = null;
+    while (w.nextNode()) if (w.currentNode.nodeValue.trim()) last = w.currentNode;
+    if (!last) return;
+    const t = last.nodeValue.replace(/\s+$/, ""), i = t.lastIndexOf(" ");
+    if (i > 0 && t.length - i < 14) last.nodeValue = t.slice(0, i) + "\u00a0" + t.slice(i + 1) + last.nodeValue.slice(t.length);
+  });
+
+  // ---- the type specimen walks through our own letters while it is on screen ----
+  const aa = document.querySelector("[data-aa]");
+  if (aa && !reduce) {
+    const pairs = ["Aa", "Tt", "Ss", "Kk", "Gg", "Ll", "Mm", "Rr"]; let i = 0, timer = 0;
+    const tick = () => { aa.classList.add("swap"); setTimeout(() => { i = (i + 1) % pairs.length; aa.textContent = pairs[i]; aa.classList.remove("swap"); }, 200); };
+    new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(tick, 1100); }).observe(aa);
+  }
+
+  // ---- the reel plays only while it is on screen ----
+  $$("video").forEach((v) => {
+    if (reduce) { v.removeAttribute("autoplay"); v.pause(); return; }
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: .25 }).observe(v);
+  });
+
+  // ---- the strip, when it is swiped (narrow screens): a square swipe sign like the magnifier on the other cases;
+  //      with a mouse it follows the pointer and the strip can be dragged, on touch it sits in the corner until the first swipe ----
+  const SW_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4"/></svg>';
+  const stripEl = $(".strip"), spin = $(".strip-pin");
+  if (spin && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const cur = document.createElement("div"); cur.className = "zoom-cur sw-cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = SW_SVG; document.body.appendChild(cur);
+    let on = false, x = 0, y = 0, tx = 0, ty = 0, raf = 0, drag = null, moved = false;
+    // a drag is not a click: after dragging, the slide under the pointer does not open
+    spin.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`; raf = on || Math.hypot(tx - x, ty - y) > .5 ? requestAnimationFrame(loop) : 0; };
+    spin.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || !narrow.matches) return; tx = e.clientX; ty = e.clientY; if (!on) { on = true; x = tx; y = ty; cur.classList.add("on"); spin.style.cursor = "none"; } if (!raf) raf = requestAnimationFrame(loop); });
+    spin.addEventListener("pointerleave", () => { on = false; cur.classList.remove("on"); spin.style.cursor = ""; });
+    spin.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || !narrow.matches) return; drag = { x: e.clientX, s: spin.scrollLeft }; moved = false; spin.style.scrollSnapType = "none"; cur.classList.add("press"); e.preventDefault(); });
+    addEventListener("pointermove", (e) => { if (!drag) return; if (Math.abs(e.clientX - drag.x) > 6) moved = true; spin.scrollLeft = drag.s - (e.clientX - drag.x); });
+    addEventListener("pointerup", () => { if (!drag) return; drag = null; spin.style.scrollSnapType = ""; cur.classList.remove("press"); });
+  } else if (spin && stripEl) {
+    const ic = document.createElement("span"); ic.className = "zoom-ic sw-ic"; ic.setAttribute("aria-hidden", "true"); ic.innerHTML = SW_SVG; stripEl.appendChild(ic);
+  }
+
+  // ---- next card: the arrow sits on the title's middle, not the middle of label + title ----
+  const nk = $(".next-k");
+  if (nk) { const setK = () => { const cs = getComputedStyle(nk); $(".next").style.setProperty("--k-off", ((nk.offsetHeight + parseFloat(cs.marginBottom)) / 2).toFixed(1) + "px"); }; setK(); addEventListener("resize", setK); }
+
+  // ---- on a phone the strip is swiped; a thin kota under it measures how far ----
+  const sp = $(".strip-pin"), sk = $(".strip-k");
+  if (sp && sk) sp.addEventListener("scroll", () => { sk.style.setProperty("--sp", (sp.scrollLeft / Math.max(1, sp.scrollWidth - sp.clientWidth)).toFixed(3)); }, { passive: true });
+
+  // ---- palette: stays Daliah dark with html.tamna; the krem path (dark → krem → dark) is kept for reference ----
+  const D = { bg: [21, 11, 23], ink: [232, 222, 236], st: [246, 239, 248], dim: [214, 198, 222] };
+  const K = root.classList.contains("tamna") ? D : { bg: [239, 237, 224], ink: [58, 85, 98], st: [58, 85, 98], dim: [122, 138, 145] };
+  const mx = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",");
+  const foot = $(".foot"), next = $(".next"), prog = $(".akota"), theme = $('meta[name="theme-color"]');
+  const znak = $("[data-znak]"), zsvg = $(".znak-mark svg"), zps = $$(".znak-text p");
+  const strip = $("[data-strip]"), track = $(".strip-track"), pin = $(".strip-pin");
+  let lastT = -1, ticking = false;
+
+  function frame() {
+    ticking = false;
+    const vh = innerHeight, y = scrollY;
+    const tin = ease(cl(y / vh));
+    const ft = foot.getBoundingClientRect().top;
+    const tout = ease(cl((vh * .92 - ft) / (vh * .42)));
+    const t = tin * (1 - tout);
+    if (Math.abs(t - lastT) > .001) {
+      lastT = t;
+      root.style.setProperty("--t", t.toFixed(3));
+      root.style.setProperty("--bg", `rgb(${mx(D.bg, K.bg, t)})`);
+      root.style.setProperty("--ink", `rgba(${mx(D.ink, K.ink, t)},${(.9 + .1 * t).toFixed(3)})`);
+      root.style.setProperty("--ink-strong", `rgb(${mx(D.st, K.st, t)})`);
+      root.style.setProperty("--ink-dim", `rgba(${mx(D.dim, K.dim, t)},${(.62 + .38 * t).toFixed(3)})`);
+      root.style.setProperty("--hair", `rgba(${mx(D.dim, K.ink, t)},${(.18 + .04 * t).toFixed(3)})`);
+      theme?.setAttribute("content", `rgb(${mx(D.bg, K.bg, t)})`);
+    }
+    // reading progress: from the top to the next-project card
+    const end = next.getBoundingClientRect().top + y - vh * .5;
+    if (prog) prog.style.setProperty("--p", cl(y / Math.max(1, end)).toFixed(4));
+
+    if (reduce) return;
+    // 03: the kota draws first, then the arch rises above it
+    if (znak) {
+      const r = znak.getBoundingClientRect(), p = cl(-r.top / Math.max(1, r.height - vh));
+      const k = ease(cl((p - .04) / .36)), a = ease(cl((p - .42) / .34));
+      zsvg.style.setProperty("--k", k.toFixed(4)); zsvg.style.setProperty("--a", a.toFixed(4));
+      zps.forEach((el, i) => el.classList.toggle("on", p > [.02, .36, .74][i]));
+    }
+    // 05: the strip moves sideways while the page goes down
+    if (strip && !narrow.matches) {
+      const r = strip.getBoundingClientRect(), p = cl(-r.top / Math.max(1, r.height - vh));
+      const max = track.scrollWidth - pin.clientWidth;
+      track.style.setProperty("--tx", (-ease(p) * max).toFixed(1) + "px");
+    }
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener("scroll", req, { passive: true });
+  addEventListener("resize", req);
+  frame();
+  if (reduce) zps.forEach((el) => el.classList.add("on"));
+})();
+</script>
+</body>
+</html>
