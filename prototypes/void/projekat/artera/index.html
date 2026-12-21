@@ -624,6 +624,11 @@ body:has(.sw-cur.on) .zoom-cur:not(.sw-cur) { opacity: 0; }
     if (!on) f.classList.add("on");
     syncLb();
   }, true));
+  // a tap anywhere outside the tiles (or closing the photo) narrows the wide one again
+  document.addEventListener("click", (e) => {
+    if (!tapMode() || e.target.closest(".fields") || !fields.some(x => x.classList.contains("on"))) return;
+    fields.forEach(x => x.classList.remove("on")); syncLb();
+  });
   syncLb(); narrow.addEventListener?.("change", syncLb);
 
   // ---- the closing lines light up one at a time as they reach the middle of the screen ----
