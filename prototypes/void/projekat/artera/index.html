@@ -281,11 +281,11 @@ body:has(.sw-cur.on) .zoom-cur:not(.sw-cur) { opacity: 0; }
 .kraj p.kraj-pull { font-size: clamp(30px, 3.4vw, 56px); line-height: 1.16; }
 .kraj-pull em { font-family: var(--serif); font-style: italic; color: var(--accent); letter-spacing: -0.005em; padding-right: .04em; }
 .kraj .kl-lead { font-size: clamp(20px, 2vw, 32px); max-width: none; margin: 0 auto clamp(30px, 5vh, 56px); }
-.kl-t { display: block; font-size: clamp(26px, 4.25vw, 73px); line-height: 1; color: var(--ink-strong); white-space: nowrap; height: .66em; overflow: hidden; clip-path: inset(0 100% 0 0); transition: clip-path 1600ms var(--slow); }
+.kl-t { display: block; font-size: clamp(26px, 4.25vw, 73px); line-height: 1; color: var(--ink-strong); white-space: nowrap; height: .78em; overflow: hidden; clip-path: inset(0 100% 0 0); transition: clip-path 1600ms var(--slow); }
 .kraj-logo .kota { --kh: clamp(14px, 1.4vw, 22px); margin-top: .35em; width: 100%; color: var(--ink-strong); clip-path: inset(0 100% 0 0); transition: clip-path 1500ms var(--slow) 700ms; }
 .kl-t > span { display: inline-block; vertical-align: top; } .kl-t > span + span { margin-left: 0.327em; } .kl-t svg { display: block; height: 1em; width: auto; overflow: visible; }
 .kraj-logo.lit .kl-t, .kraj-logo.lit .kota { clip-path: inset(0 -2px 0 0); }
-@media (max-width: 860px) { .kl-t { white-space: normal; height: auto; overflow: visible; font-size: 10.6vw; } .kl-t > span { display: block; height: .66em; overflow: hidden; } .kl-t > span + span { margin-top: .32em; margin-left: 0; } }
+@media (max-width: 860px) { .kl-t { white-space: normal; height: auto; overflow: visible; font-size: 10.6vw; } .kl-t > span { display: block; height: .78em; overflow: hidden; } .kl-t > span + span { margin-top: .32em; margin-left: 0; } }
 .br-d { display: none; } .nw { white-space: nowrap; }
 @media (min-width: 861px) { .br-m { display: none; } } @media (min-width: 861px) { .br-d { display: inline; } }
 .kraj p { color: var(--sage); transition: color 1200ms var(--slow), opacity 1100ms var(--slow), transform 1300ms var(--slow); }
@@ -735,10 +735,10 @@ body:has(.sw-cur.on) .zoom-cur:not(.sw-cur) { opacity: 0; }
     // screen before it pins), speeds up gently, and is still moving as the pin lets go, so the page carries on down
     // without a dead stop; the motion itself is smoothed toward the scroll so it glides rather than ticks.
     if (strip && !narrow.matches) {
-      const r = strip.getBoundingClientRect(), lead = vh * .5, tail = vh * .22; // tail: the last bit slides while the page already moves on
+      const r = strip.getBoundingClientRect(), lead = vh * .5, tail = vh * .45; // lead/tail: it starts and settles while the page itself is moving
       const p = cl((lead - r.top) / Math.max(1, r.height - vh + lead + tail));
       stripMax = track.scrollWidth - pin.clientWidth;
-      stripGoal = Math.pow(p, 1.35) * stripMax;
+      stripGoal = p * p * (3 - 2 * p) * stripMax; // eases in as it arrives and out into the page scrolling on
       if (!stripRaf) stripRaf = requestAnimationFrame(glide);
     }
   }
