@@ -185,6 +185,7 @@ html.tamna html.tamna .phone { box-shadow: 0 0 0 1px rgba(239, 237, 224, .12), 0
 .spec-aa { display: block; font-size: clamp(160px, 26vw, 440px); line-height: 0; transition: opacity 200ms ease, filter 200ms ease; color: var(--ink-strong); margin-left: -0.04em; }
 /* the Century Gothic lines are drawn as outlines (svg), so no font file goes with the page */
 .spec-aa svg { display: block; height: .82em; width: auto; overflow: visible; }
+.spec-aa { padding-bottom: .24em; } /* room for the descenders of g, j, p, q, y (and the tail of Q) above the alphabet */
 .spec-abc { display: block; margin-top: clamp(26px, 4.4vh, 48px); font-size: clamp(12px, 1vw, 15px); line-height: 0; color: var(--ink); opacity: .72; }
 .spec-abc svg { display: block; height: 4.2em; width: auto; overflow: visible; } .spec-abc .cg-m { display: none; }
 .slovo-t { grid-column: 8 / -1; padding-bottom: .6em; }
@@ -692,7 +693,14 @@ body:has(.sw-cur.on) .zoom-cur:not(.sw-cur) { opacity: 0; }
   const foot = $(".foot"), next = $(".next"), prog = $(".akota"), theme = $('meta[name="theme-color"]');
   const znak = $("[data-znak]"), zsvg = $(".znak-mark svg"), zps = $$(".znak-text p");
   const strip = $("[data-strip]"), track = $(".strip-track"), pin = $(".strip-pin");
-  let lastT = -1, ticking = false;
+  let lastT = -1, ticking = false, stripX = 0, stripGoal = 0, stripMax = 0, stripRaf = 0, stripFirst = true;
+  function glide() {
+    if (stripFirst) { stripFirst = false; stripX = stripGoal; } // no slide-in on load if the page opens mid-strip
+    stripX += (stripGoal - stripX) * .12;
+    if (Math.abs(stripGoal - stripX) < .3) stripX = stripGoal;
+    track.style.setProperty("--tx", (-stripX).toFixed(1) + "px");
+    stripRaf = stripX === stripGoal ? 0 : requestAnimationFrame(glide);
+  }
 
   function frame() {
     ticking = false;
@@ -723,11 +731,15 @@ body:has(.sw-cur.on) .zoom-cur:not(.sw-cur) { opacity: 0; }
       zsvg.style.setProperty("--k", k.toFixed(4)); zsvg.style.setProperty("--a", a.toFixed(4));
       zps.forEach((el, i) => el.classList.toggle("on", p > [.02, .36, .74][i]));
     }
-    // 05: the strip moves sideways while the page goes down
+    // 05: the strip moves sideways while the page goes down. It starts while the strip is still coming up (half a
+    // screen before it pins), speeds up gently, and is still moving as the pin lets go, so the page carries on down
+    // without a dead stop; the motion itself is smoothed toward the scroll so it glides rather than ticks.
     if (strip && !narrow.matches) {
-      const r = strip.getBoundingClientRect(), p = cl(-r.top / Math.max(1, r.height - vh));
-      const max = track.scrollWidth - pin.clientWidth;
-      track.style.setProperty("--tx", (-ease(p) * max).toFixed(1) + "px");
+      const r = strip.getBoundingClientRect(), lead = vh * .5, tail = vh * .22; // tail: the last bit slides while the page already moves on
+      const p = cl((lead - r.top) / Math.max(1, r.height - vh + lead + tail));
+      stripMax = track.scrollWidth - pin.clientWidth;
+      stripGoal = Math.pow(p, 1.35) * stripMax;
+      if (!stripRaf) stripRaf = requestAnimationFrame(glide);
     }
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
